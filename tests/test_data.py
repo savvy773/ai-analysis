@@ -33,6 +33,12 @@ class SourceNumbersTest(unittest.TestCase):
         self.assertEqual(d.cells(model)["time"], "-")
         self.assertEqual(d.cells(model)["tb"], "0.0%")
 
+    def test_nested_scores_object_is_parsed(self):
+        html = r'{\"slug\":\"nested\",\"intelligenceIndex\":45,\"scores\":{\"terminalbench-4-0\":0.25},\"intelligenceIndexCostPerTask\":0.2}'
+        models = d.to_models(d.parse(html))
+        self.assertEqual([model.name for model in models], ["nested"])
+        self.assertEqual(models[0].tb, 0.25)
+
     def test_invalid_required_metrics_are_excluded_and_numeric_strings_work(self):
         base = {"slug": "model", "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2}
         for key in ["intelligenceIndex", "intelligenceIndexCostPerTask"]:
