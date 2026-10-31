@@ -43,7 +43,7 @@ def render_table(rows: list[d.Model], title: str) -> Table:
             text = v[k]
             row.append(f"[{style}]{text}[/]" if style else text)
         table.add_row(*row)
-    table.caption = f"[{st.BEST}]best[/]  [{st.GOOD}]top 30%[/]  [{st.POOR}]bottom 30%[/]  · Agentic = LiveBench Agentic Coding"
+    table.caption = f"[{st.BEST}]best[/]  [{st.GOOD}]top 30%[/]  [{st.POOR}]bottom 30%[/]  · Agentic = LiveBench Long Agentic (v1: Agentic Coding)"
     return table
 
 
