@@ -79,44 +79,61 @@ def model_key(name: str) -> tuple[str, str | None]:
     return "-".join(t for t in tokens if t not in EFFORTS), effort
 
 
+def livebench_sources(bundle: str) -> list[tuple[str, str, str]]:
+    """최신순 (표 URL, 카테고리 URL, 표 날짜). LiveBench 2.0(data/YYYYMMDD/) 다음에 v1(v1/table_YYYY_MM_DD)."""
+    v2 = sorted(set(re.findall(r'"(20\d{6})"', bundle)), reverse=True)
+    v1 = sorted(set(re.findall(r"20\d\d-\d\d-\d\d", bundle)), reverse=True)
+    sources = [(f"{LB_URL}/data/{r}/table.csv", f"{LB_URL}/data/{r}/categories.json", f"{r[:4]}-{r[4:6]}-{r[6:]}") for r in v2]
+    for date in v1[:40]:
+        tag = date.replace("-", "_")
+        for base in (f"{LB_URL}/v1", LB_URL):
+            sources.append((f"{base}/table_{tag}.csv", f"{base}/categories_{tag}.json", date))
+    return sources
+
+
 def fetch_livebench() -> tuple[dict[str, dict], str]:
     """LiveBench 최신 표 → {"base|effort": {"agentic": .., "coding": ..}}, 표 날짜."""
     index = fetch(f"{LB_URL}/")
     bundle = fetch(f"{LB_URL}/" + re.search(r"static/js/main\.[0-9a-f]+\.js", index).group(0))
-    for date in sorted(set(re.findall(r"20\d\d-\d\d-\d\d", bundle)), reverse=True)[:40]:
-        tag = date.replace("-", "_")
+    for table_url, categories_url, date in livebench_sources(bundle):
         try:
-            table = fetch(f"{LB_URL}/table_{tag}.csv")
-            categories = json.loads(fetch(f"{LB_URL}/categories_{tag}.json"))
-        except OSError:
+            table = fetch(table_url)
+            categories = json.loads(fetch(categories_url))
+        except (OSError, json.JSONDecodeError):
             continue  # 표가 없는 날짜(모델 출시일 등)
-        scores = {}
+        if not isinstance(categories, dict):
+            raise ValueError("LiveBench 카테고리 형식이 올바르지 않습니다.")
+        # "_overall_weights" 같은 메타 키는 카테고리가 아니다
+        categories = {k: v for k, v in categories.items() if not k.startswith("_")}
+        if any(not isinstance(tasks, list) or any(not isinstance(task, str) for task in tasks)
+               for tasks in categories.values()):
+            raise ValueError("LiveBench 카테고리 형식이 올바르지 않습니다.")
         reader = csv.DictReader(io.StringIO(table))
         if not reader.fieldnames or "model" not in reader.fieldnames:
             raise ValueError("LiveBench CSV에 model 열이 없습니다.")
-        if not isinstance(categories, dict) or any(
-            not isinstance(tasks, list) or any(not isinstance(task, str) for task in tasks)
-            for tasks in categories.values()
-        ):
-            raise ValueError("LiveBench 카테고리 형식이 올바르지 않습니다.")
+        # 2.0은 "Agentic Coding" 대신 "Long Agentic"
+        agentic = next((c for c in ("Agentic Coding", "Long Agentic") if c in categories), None)
+        scores = {}
         for row in reader:
             if not row.get("model"):
                 raise ValueError("LiveBench CSV에 모델명이 없는 행이 있습니다.")
-            def avg(cat: str) -> float | None:
+            def avg(cat: str | None) -> float | None:
                 vals = [float(row[t]) for t in categories.get(cat, []) if row.get(t)]
                 return sum(vals) / len(vals) if vals else None
             base, effort = model_key(row["model"])
-            scores[f"{base}|{effort}"] = {"agentic": avg("Agentic Coding"), "coding": avg("Coding")}
+            scores[f"{base}|{effort}"] = {"agentic": avg(agentic), "coding": avg("Coding")}
         return scores, date
     raise ValueError("LiveBench 표를 찾지 못했습니다.")
 
 
 def parse(html: str) -> list[dict]:
-    # 페이지에 내장된 Next.js 데이터: {\"slug\":...} 형태의 평평한 객체들
+    # 페이지에 내장된 Next.js 데이터: {\"slug\":...} 객체 (scores 같은 중첩 객체 포함)
+    text = html.replace('\\"', '"')
+    decoder = json.JSONDecoder()
     raw_models: dict[str, dict] = {}
-    for raw in re.findall(r'\{\\"slug\\":[^{}]*\}', html):
+    for match in re.finditer(r'\{"slug":', text):
         try:
-            obj = json.loads(raw.replace('\\"', '"'))
+            obj, _ = decoder.raw_decode(text, match.start())
         except json.JSONDecodeError:
             continue
         raw_models.setdefault(obj["slug"], {}).update(obj)
@@ -144,7 +161,8 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
             continue
         name = m.get("shortName") or m.get("name") or m["slug"]
         base, effort = model_key(name)
-        lb = livebench.get(f"{base}|{effort}", {})
+        # LiveBench 2.0은 effort 없이 모델당 한 줄이라 기본 이름으로도 찾는다
+        lb = livebench.get(f"{base}|{effort}") or livebench.get(f"{base}|None", {})
         context = numeric(m.get("contextWindowTokens"))
         out.append(Model(
             name=name.replace(" (with fallback)", "").replace(" with fallback", ""),
@@ -152,7 +170,9 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
             score=score,
             cost=cost,
             time=numeric(m.get("medianEndToEndResponseTimeSeconds")),
-            tb=numeric(m.get("terminalBench40")),
+            # 예전엔 최상위 terminalBench40, 지금은 scores["terminalbench-4-0"]
+            tb=numeric(m.get("terminalBench40")) if m.get("terminalBench40") is not None
+            else numeric((m.get("scores") or {}).get("terminalbench-4-0")),
             tps=numeric(m.get("medianOutputTokensPerSecond")),
             ttft=numeric(m.get("medianTimeToFirstTokenSeconds")),
             price_in=numeric(m.get("price1mInputTokens")),
