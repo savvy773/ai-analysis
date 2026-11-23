@@ -7,7 +7,7 @@ import os
 import re
 import urllib.request
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 URL = os.environ.get("AA_URL", "https://artificialanalysis.ai/leaderboards/models")
@@ -127,16 +127,17 @@ def fetch_livebench() -> tuple[dict[str, dict], str]:
 
 
 def parse(html: str) -> list[dict]:
-    # 페이지에 내장된 Next.js 데이터: {\"slug\":...} 객체 (scores 같은 중첩 객체 포함)
+    # 페이지에 내장된 Next.js 데이터: 모델 객체 (scores 같은 중첩 객체 포함).
+    # 예전엔 {\"slug\":...}, 지금은 {\"id\":\"<uuid>\",\"release\":{\"slug\":...},...} (effort별로 id가 다르다)
     text = html.replace('\\"', '"')
     decoder = json.JSONDecoder()
     raw_models: dict[str, dict] = {}
-    for match in re.finditer(r'\{"slug":', text):
+    for match in re.finditer(r'\{"slug":|\{"id":"[0-9a-f-]{36}","release":', text):
         try:
             obj, _ = decoder.raw_decode(text, match.start())
         except json.JSONDecodeError:
             continue
-        raw_models.setdefault(obj["slug"], {}).update(obj)
+        raw_models.setdefault(obj.get("slug") or obj["id"], {}).update(obj)
     return [m for m in raw_models.values() if m.get("intelligenceIndex") is not None]
 
 
@@ -151,6 +152,11 @@ def numeric(value) -> float | None:
     return number if math.isfinite(number) else None
 
 
+def first_numeric(m: dict, *keys: str) -> float | None:
+    """키 이름이 바뀐 값: 앞 키부터 처음 나오는 유효한 수."""
+    return next((v for k in keys if (v := numeric(m.get(k))) is not None), None)
+
+
 def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list[Model]:
     livebench = livebench or {}
     out = []
@@ -159,7 +165,7 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
         score = numeric(m.get("intelligenceIndex"))
         if cost is None or cost <= 0 or score is None:
             continue
-        name = m.get("shortName") or m.get("name") or m["slug"]
+        name = m.get("shortName") or m.get("name") or m.get("slug") or m["id"]
         base, effort = model_key(name)
         # LiveBench 2.0은 effort 없이 모델당 한 줄이라 기본 이름으로도 찾는다
         lb = livebench.get(f"{base}|{effort}") or livebench.get(f"{base}|None", {})
@@ -169,12 +175,13 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
             creator=m.get("modelCreatorName", ""),
             score=score,
             cost=cost,
-            time=numeric(m.get("medianEndToEndResponseTimeSeconds")),
+            # 예전 키 → 지금 키 (응답 시간은 이제 Intelligence Index 과제당 시간)
+            time=first_numeric(m, "medianEndToEndResponseTimeSeconds", "intelligenceIndexTimePerTask"),
             # 예전엔 최상위 terminalBench40, 지금은 scores["terminalbench-4-0"]
             tb=numeric(m.get("terminalBench40")) if m.get("terminalBench40") is not None
             else numeric((m.get("scores") or {}).get("terminalbench-4-0")),
-            tps=numeric(m.get("medianOutputTokensPerSecond")),
-            ttft=numeric(m.get("medianTimeToFirstTokenSeconds")),
+            tps=first_numeric(m, "medianOutputTokensPerSecond", "outputSpeed"),
+            ttft=first_numeric(m, "medianTimeToFirstTokenSeconds", "timeToFirstToken"),
             price_in=numeric(m.get("price1mInputTokens")),
             price_out=numeric(m.get("price1mOutputTokens")),
             context=int(context) if context is not None else None,
@@ -190,7 +197,7 @@ def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Mode
         try:
             data = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
             fetched_at = datetime.fromisoformat(data["fetched_at"])
-            age = (datetime.now(timezone.utc) - fetched_at).total_seconds()
+            age = (datetime.now(UTC) - fetched_at).total_seconds()
             if 0 <= age < CACHE_TTL_HOURS * 3600:
                 models = to_models(data["models"], data.get("livebench"))
                 if models:
@@ -209,7 +216,7 @@ def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Mode
         livebench, lb_date = {}, None  # LiveBench가 없어도 나머지 열은 보여 준다
     if livebench:
         models = to_models(raw, livebench)
-    fetched_at = datetime.now(timezone.utc)
+    fetched_at = datetime.now(UTC)
     if not html_path:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         CACHE_FILE.write_text(json.dumps({"fetched_at": fetched_at.isoformat(), "models": raw,
@@ -229,7 +236,7 @@ def select(models: list[Model], maker: str = "all", top: int = 20, min_score: fl
            pattern: str | None = None, sort: str = "cost", reverse: bool = False,
            min_terminal: float = 0) -> list[Model]:
     """제조사·검색어로 거른 뒤 점수 상위 top개를 골라 sort 기준으로 나열한다."""
-    rx = re.compile(pattern, re.I) if pattern else None
+    rx = re.compile(pattern, re.IGNORECASE) if pattern else None
     rows = [
         m for m in models
         if m.score >= min_score and matches_maker(m, maker)

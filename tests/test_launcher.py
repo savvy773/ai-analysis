@@ -4,7 +4,7 @@ import contextlib
 import io
 import runpy
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -73,7 +73,7 @@ class ReportErrorsTest(unittest.TestCase):
         args = SimpleNamespace(html=None, refresh=True, maker="all", sort="cost", top=20,
                                filter=None, min=40, min_terminal=0, out=None)
         stderr = io.StringIO()
-        with (patch.object(data, "load", return_value=([], datetime.now(timezone.utc), None)),
+        with (patch.object(data, "load", return_value=([], datetime.now(UTC), None)),
               patch.object(web, "write", side_effect=PermissionError("output denied")),
               patch("webbrowser.open") as browser,
               contextlib.redirect_stderr(stderr)):

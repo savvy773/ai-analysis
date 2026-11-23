@@ -51,6 +51,20 @@ class SourceNumbersTest(unittest.TestCase):
         self.assertEqual(d.cells(model)["time"], "15.9s")
         self.assertEqual(model.score, 45.2)
 
+    def test_release_shaped_models_are_parsed_per_effort(self):
+        # 2026-11 페이지: slug가 release 안으로 들어가고 effort별 객체는 id로 구분, 지표 키 이름도 바뀜
+        html = (
+            r'{\"id\":\"00000000-0000-0000-0000-000000000001\",\"release\":{\"slug\":\"m\",\"name\":\"M\"},'
+            r'\"shortName\":\"M (low)\",\"intelligenceIndex\":40,\"intelligenceIndexCostPerTask\":0.1,'
+            r'\"intelligenceIndexTimePerTask\":120.5,\"outputSpeed\":90,\"timeToFirstToken\":3,\"scores\":{\"terminalbench-4-0\":0.5}}'
+            r'{\"id\":\"00000000-0000-0000-0000-000000000002\",\"release\":{\"slug\":\"m\",\"name\":\"M\"},'
+            r'\"shortName\":\"M (high)\",\"intelligenceIndex\":50,\"intelligenceIndexCostPerTask\":0.3}'
+        )
+        models = d.to_models(d.parse(html))
+        self.assertEqual([model.name for model in models], ["M (low)", "M (high)"])
+        low = models[0]
+        self.assertEqual((low.time, low.tps, low.ttft, low.tb), (120.5, 90, 3, 0.5))
+
 
 if __name__ == "__main__":
     unittest.main()

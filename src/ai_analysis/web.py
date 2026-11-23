@@ -7,7 +7,6 @@ from pathlib import Path
 from . import data as d
 from . import style as st
 
-
 # 기본 저장 위치: 프로젝트 루트
 REPORT_PATH = d.PROJECT_ROOT / "report.html"
 

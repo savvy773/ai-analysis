@@ -109,7 +109,7 @@ def main() -> int:
         ap.error("Top must be non-negative; use 0 for all models.")
     if args.filter:
         try:
-            re.compile(args.filter, re.I)
+            re.compile(args.filter, re.IGNORECASE)
         except re.error as e:
             ap.error(f"검색 정규식이 올바르지 않습니다: {e}")
     if not (0 <= args.min < float("inf")) or not (0 <= args.min_terminal <= 100):
