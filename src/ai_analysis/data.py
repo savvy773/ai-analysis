@@ -58,6 +58,7 @@ class Model:
     context: int | None
     agentic: float | None = None  # LiveBench Agentic Coding
     lb_coding: float | None = None  # LiveBench Coding
+    old: bool = False  # 같은 브랜드의 최신 두 버전보다 오래됨
 
     def get(self, key: str):
         return getattr(self, key)
@@ -168,6 +169,27 @@ def terminal_key(raw: list[dict]) -> str | None:
     return max(counts, key=lambda k: (counts[k], [int(n) for n in k.split("-")[1:]]), default=None)
 
 
+def version(name: str) -> tuple[str, tuple[int, ...]] | None:
+    """"GPT-6.3 Astra (max)" → ("gpt", (6, 3)). 크기(120b)·날짜(1017)는 버전이 아니며, 버전이 없으면 None."""
+    brand = re.match(r"[A-Za-z]+", name)
+    number = re.search(r"(?<![\d.])\d{1,2}(?:\.\d+)?(?![\w.])", name.split(" (")[0])
+    if not brand or not number:
+        return None
+    major, _, minor = number.group().partition(".")
+    return brand.group().lower(), (int(major), int(minor or 0))
+
+
+def mark_old(models: list[Model]) -> None:
+    """브랜드별로 버전을 줄 세워 최신 두 버전보다 뒤에 있는 모델에 표시한다."""
+    versions: dict[str, set] = {}
+    for m in models:
+        if v := version(m.name):
+            versions.setdefault(v[0], set()).add(v[1])
+    for m in models:
+        v = version(m.name)
+        m.old = bool(v) and v[1] not in sorted(versions[v[0]])[-2:]
+
+
 def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list[Model]:
     livebench = livebench or {}
     tb_key = terminal_key(raw)
@@ -200,6 +222,7 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
             agentic=numeric(lb.get("agentic")),
             lb_coding=numeric(lb.get("coding")),
         ))
+    mark_old(out)
     return out
 
 
@@ -256,12 +279,12 @@ def matches_maker(m: Model, maker: str) -> bool:
 
 def select(models: list[Model], maker: str = "all", top: int = 20, min_score: float = 0,
            pattern: str | None = None, sort: str = "cost", reverse: bool = False,
-           min_terminal: float = 0, min_agentic: float = 0) -> list[Model]:
+           min_terminal: float = 0, min_agentic: float = 0, older: bool = True) -> list[Model]:
     """제조사·검색어로 거른 뒤 점수 상위 top개를 골라 sort 기준으로 나열한다."""
     rx = re.compile(pattern, re.IGNORECASE) if pattern else None
     rows = [
         m for m in models
-        if m.score >= min_score and matches_maker(m, maker)
+        if m.score >= min_score and matches_maker(m, maker) and (older or not m.old)
         and (min_terminal <= 0 or (m.tb is not None and m.tb * 100 >= min_terminal))
         and (min_agentic <= 0 or (m.agentic is not None and m.agentic >= min_agentic))
         and (not rx or rx.search(f"{m.name} {m.creator}"))

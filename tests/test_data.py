@@ -65,6 +65,15 @@ class SourceNumbersTest(unittest.TestCase):
         self.assertEqual([m.name for m in d.select(models, min_agentic=70)], ["a"])
         self.assertEqual(len(d.select(models)), 3)
 
+    def test_models_two_versions_behind_their_brand_are_old(self):
+        names = ["GPT-6.3 Astra (max)", "GPT-6.2 Sol (low)", "GPT-6.1 Terra (max)", "GPT-6 Luna (low)", "gpt-oss-120b (high)",
+                 "DeepSeek V4.1 Flash 1017 (max)", "DeepSeek V4 Pro 0813 (max)", "Qwen4 35B A3B (high)", "Qwen3.8-Flash-Next",
+                 "LFM3-1.7B", "X 5.10", "X 5.9", "X 5.2", "Inkling (high)"]
+        models = d.to_models([{"slug": str(i), "shortName": n, "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2}
+                              for i, n in enumerate(names)])
+        self.assertEqual([m.name for m in models if m.old], ["GPT-6.1 Terra (max)", "GPT-6 Luna (low)", "X 5.2"])
+        self.assertEqual(len(d.select(models, older=False)), len(names) - 3)
+
     def test_invalid_required_metrics_are_excluded_and_numeric_strings_work(self):
         base = {"slug": "model", "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2}
         for key in ["intelligenceIndex", "intelligenceIndexCostPerTask"]:

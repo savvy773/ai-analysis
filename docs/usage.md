@@ -40,6 +40,7 @@ ai-analysis --markdown --sort agentic     # 마크다운 표 출력
 | 상단 탭 | 제조사: All · Claude · OpenAI · Google · Other |
 | Top 선택 | 점수 상위 20 / 30 / 40 / 50 (기본 20) |
 | 기본 표 높이 | 20개 행을 내부 세로 스크롤 없이 표시. Top 30 / 40 / 50에서는 표 내부 스크롤 사용 |
+| Older (n) | 브랜드별 최신 두 버전보다 오래된 모델 표시 (기본 꺼짐 = 숨김, 괄호는 해당 모델 수). 예: GPT 6.3·6.2는 남고 6.1·6은 숨김. CLI는 `--older` |
 | 검색창 | 모델명 검색(정규식, 예: `opus\|sol`) |
 | Intelligence / Terminal / Agentic | Intelligence·Terminal은 Any · 40 · 45 · 50 · 55 · 60, Agentic은 Any · 50 · 60 · 70 · 75 · 80. Any는 해당 제한만 해제 |
 | ↺ (점수 초기화) | Intelligence·Terminal·Agentic을 모두 Any로 변경. 제조사·검색·Top·정렬·즐겨찾기·VS 선택은 유지 |
@@ -48,7 +49,7 @@ ai-analysis --markdown --sort agentic     # 마크다운 표 출력
 | Clear | 비교 선택만 초기화 |
 | Clear fav | 즐겨찾기만 초기화. 저장된 Save 기본값은 유지 |
 | Save | 현재 필터·검색·정렬·추천 비중·즐겨찾기를 Reset의 기본값으로 저장. VS 선택은 기본값에 포함하지 않음 |
-| Reset | 마지막 Save의 설정과 즐겨찾기 복원 및 VS 선택 해제. 저장한 기본값이 없으면 Intelligence 40, Terminal·Agentic Any, All 제조사, Top 20, 비용 정렬, Multi-sort 꺼짐·즐겨찾기 없음으로 복원 |
+| Reset | 마지막 Save의 설정과 즐겨찾기 복원 및 VS 선택 해제. 저장한 기본값이 없으면 Intelligence 40, Terminal·Agentic Any, All 제조사, Top 20, 비용 정렬, Multi-sort·Older 꺼짐·즐겨찾기 없음으로 복원 |
 | Multi-sort | 켜면 헤더 클릭 순서대로 정렬 기준 추가. Cost → Time → Intelligence 순으로 누르면 비용 동률에서 시간, 시간도 동률이면 점수 적용 |
 | 비교표 순위 색상 | 지표별 1위 초록 · 중간 파랑/연한 노랑 · 꼴찌 주황. 2~4개 비교 수에 맞춰 적용하며 동점은 같은 순위·색, 모두 동점이거나 값이 하나뿐이면 강조 없음. 툴팁에 순위와 Time 증가율 표시 |
 | 열 제목 클릭 | 그 열로 정렬, 다시 클릭하면 역순 |
