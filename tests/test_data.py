@@ -75,16 +75,25 @@ class SourceNumbersTest(unittest.TestCase):
         self.assertEqual([m.name for m in models if m.old], ["GPT-6.1 Terra (max)", "GPT-6 Luna (low)", "X 5.2"])
         self.assertEqual(len(d.select(models, released="latest")), len(names) - 3)
 
+    def test_opus_is_not_pushed_out_by_other_claude_tiers(self):
+        names = ["Claude Fable 5.7", "Claude Sonnet 5.6", "Claude Haiku 5.5", "Claude Opus 5.5 (max)"]
+        models = d.to_models([{"slug": n, "shortName": n, "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2} for n in names])
+        self.assertEqual([m.name for m in models if m.old], ["Claude Haiku 5.5"])
+        # Opus도 자기 새 버전이 두 번 나오면 구형으로 빠진다
+        models = d.to_models([{"slug": n, "shortName": n, "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2}
+                              for n in ("Claude Opus 5.5 (max)", "Claude Opus 5.6", "Claude Opus 6")])
+        self.assertEqual([m.name for m in models if m.old], ["Claude Opus 5.5 (max)"])
+
     def test_release_dates_are_joined_and_filtered_by_age(self):
-        recent, past = ((datetime.now(UTC).date() - timedelta(days=n)).isoformat() for n in (29, 31))
+        recent, past = ((datetime.now(UTC).date() - timedelta(days=n)).isoformat() for n in (179, 181))
         html = "".join(f'{{"slug":"{s}","name":"{s}","deprecated":false,"releaseDate":"{day}"}}' for s, day in (("a", recent), ("b", past)))
         html += "".join(f'{{"id":"00000000-0000-0000-0000-00000000000{i}","release":{{"slug":"{s}","name":"{s}"}},'
                         f'"shortName":"{s}","intelligenceIndex":45,"intelligenceIndexCostPerTask":0.2}}' for i, s in enumerate("abc"))
         models = d.to_models(d.parse(html))
         self.assertEqual([m.released for m in models], [recent, past, None])
         # 날짜를 모르는 모델은 말없이 숨기지 않는다
-        self.assertEqual([m.name for m in d.select(models, released="1")], ["a", "c"])
-        self.assertEqual(len(d.select(models, released="2")), 3)
+        self.assertEqual([m.name for m in d.select(models, released="6")], ["a", "c"])
+        self.assertEqual(len(d.select(models, released="12")), 3)
 
     def test_invalid_required_metrics_are_excluded_and_numeric_strings_work(self):
         base = {"slug": "model", "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2}

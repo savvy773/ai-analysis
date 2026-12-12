@@ -39,7 +39,9 @@ SORTS = {
 }
 
 # 출시 시기 필터: latest = 브랜드별 최신 두 버전, 숫자 = 최근 N개월(30일 단위)
-RELEASED = ("latest", "1", "2", "3", "6", "all")
+RELEASED = ("latest", "6", "12", "all")
+# 다른 등급의 새 버전에 밀려 숨지 않도록 버전을 따로 세는 등급
+OWN_LINES = ("claude opus",)
 
 EFFORTS = {"minimal", "low", "medium", "high", "xhigh", "max"}
 # 이름 정규화 때 버리는 토큰 (사이트마다 붙이는 수식어)
@@ -184,7 +186,8 @@ def version(name: str) -> tuple[str, tuple[int, ...]] | None:
     if not brand or not number:
         return None
     major, _, minor = number.group().partition(".")
-    return brand.group().lower(), (int(major), int(minor or 0))
+    line = next((l for l in OWN_LINES if name.lower().startswith(l)), brand.group().lower())
+    return line, (int(major), int(minor or 0))
 
 
 def mark_old(models: list[Model]) -> None:

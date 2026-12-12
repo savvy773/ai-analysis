@@ -261,8 +261,8 @@ a { color: var(--accent); }
     <div class="score-filter">
       <label for="released" title="Latest = each brand's two newest versions; months = released within that time.">Released</label>
       <select id="released" title="Latest = each brand's two newest versions; months = released within that time.">
-        <option value="latest">Latest</option><option value="1">1 mo</option><option value="2">2 mo</option>
-        <option value="3">3 mo</option><option value="6">6 mo</option><option value="all">All</option>
+        <option value="latest">Latest</option><option value="6">6 mo</option>
+        <option value="12">12 mo</option><option value="all">All</option>
       </select>
     </div>
     <div class="score-filter">

@@ -40,7 +40,7 @@ ai-analysis --markdown --sort agentic     # 마크다운 표 출력
 | 상단 탭 | 제조사: All · Claude · OpenAI · Google · Other |
 | Top 선택 | 점수 상위 20 / 30 / 40 / 50 (기본 20) |
 | 기본 표 높이 | 20개 행을 내부 세로 스크롤 없이 표시. Top 30 / 40 / 50에서는 표 내부 스크롤 사용 |
-| Released | 출시 시기. Latest(기본)는 브랜드별 최신 두 버전만 표시(예: GPT 6.3·6.2는 남고 6.1·6은 숨김), 1·2·3·6 mo는 최근 N개월(30일 단위) 출시, All은 전부. 숨긴 수는 오른쪽에 표시. CLI는 `--released` |
+| Released | 출시 시기. Latest(기본)는 브랜드별 최신 두 버전만 표시(예: GPT 6.3·6.2는 남고 6.1·6은 숨김), Claude Opus는 따로 세어 다른 Claude 새 버전에 밀려 숨지 않는다. 6·12 mo는 최근 N개월(30일 단위) 출시, All은 전부. 숨긴 수는 오른쪽에 표시. CLI는 `--released` |
 | 검색창 | 모델명 검색(정규식, 예: `opus\|sol`) |
 | Intelligence / Terminal / Agentic | Intelligence·Terminal은 Any · 40 · 45 · 50 · 55 · 60, Agentic은 Any · 50 · 60 · 70 · 75 · 80. Any는 해당 제한만 해제 |
 | ↺ (점수 초기화) | Intelligence·Terminal·Agentic을 모두 Any로 변경. 제조사·검색·Top·정렬·즐겨찾기·VS 선택은 유지 |
