@@ -59,6 +59,12 @@ class SourceNumbersTest(unittest.TestCase):
         raw[1]["scores"] = {}
         self.assertRegex(d.coverage_warnings(d.to_models(raw))[0], r"^Terminal missing for 2/10")
 
+    def test_agentic_minimum_excludes_low_and_unscored_models(self):
+        raw = [{"slug": s, "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2} for s in ("a", "b", "c")]
+        models = d.to_models(raw, {"a|None": {"agentic": 70}, "b|None": {"agentic": 69.9}})
+        self.assertEqual([m.name for m in d.select(models, min_agentic=70)], ["a"])
+        self.assertEqual(len(d.select(models)), 3)
+
     def test_invalid_required_metrics_are_excluded_and_numeric_strings_work(self):
         base = {"slug": "model", "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2}
         for key in ["intelligenceIndex", "intelligenceIndexCostPerTask"]:

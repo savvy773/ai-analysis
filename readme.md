@@ -6,7 +6,7 @@ Compare AI models by cost, response time, and coding performance in a local brow
 
 ![AI model leaderboard, favorites, comparison, and recommendations](docs/images/overview.png)
 
-- Filter by provider, model name, and minimum Intelligence and Terminal scores. Both score thresholds must be met.
+- Filter by provider, model name, and minimum Intelligence, Terminal, and Agentic scores. All score thresholds must be met.
 - Sort by individual metrics or combine multiple sort criteria. Compare up to four models side by side.
 - Mark favorites and keep your filters, sorting, and recommendation weights between sessions in the same browser.
 - Use **Save** to store current settings and favorites as defaults. **Reset** restores those defaults and clears comparison selections. Both buttons provide visual feedback and a confirmation message.

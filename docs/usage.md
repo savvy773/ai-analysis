@@ -12,7 +12,7 @@
 
 색: 굵은 초록은 열 최고 값 · 연두 상위 30% · 회색 하위 30%. 모델명은 Claude 주황 · OpenAI 민트 · Google 파랑. 숫자는 별표 없이 오른쪽으로 정렬한다.
 수치는 소수 첫째 자리로 표시한다. 필터·단일 정렬·우위 판정은 원본 값, Multi-sort의 동률 판정은 표시값을 사용한다.
-기본 최소 Intel는 40이며, `Min → Int` 또는 `--min`으로 바꿀 수 있다. `Min → Terminal %`과 `--min-terminal`은 최소 Terminal 백분율이며 기본값은 제한 없음이다. 두 조건은 AND로 적용한다.
+기본 최소 Intel는 40이며, `Min → Int` 또는 `--min`으로 바꿀 수 있다. `Min → Terminal %`과 `--min-terminal`은 최소 Terminal 백분율이며 기본값은 제한 없음이다. Agentic과 `--min-agentic`도 기본값은 제한 없음이다. 세 조건은 AND로 적용한다.
 LiveBench에 모델명과 추론 강도가 일치하는 값이 없으면 Agentic 칸이 `–`로 나온다.
 
 ## 실행
@@ -27,6 +27,7 @@ ai-analysis --maker claude --sort tb      # 브라우저에서 처음 보일 탭
 ai-analysis --refresh                     # 캐시 무시하고 데이터 새로 받기
 ai-analysis --cached                      # 유효한 캐시 사용 (기본 실행은 새로 수집)
 ai-analysis --min 40 --min-terminal 50     # Intelligence >= 40 AND Terminal >= 50%
+ai-analysis --min-agentic 70              # Agentic >= 70
 ai-analysis --out 경로.html               # 다른 위치에 저장 (브라우저는 열지 않음)
 ai-analysis --print --top 10              # 브라우저 대신 터미널에 표 출력
 ai-analysis --markdown --sort agentic     # 마크다운 표 출력
@@ -40,14 +41,14 @@ ai-analysis --markdown --sort agentic     # 마크다운 표 출력
 | Top 선택 | 점수 상위 20 / 30 / 40 / 50 (기본 20) |
 | 기본 표 높이 | 20개 행을 내부 세로 스크롤 없이 표시. Top 30 / 40 / 50에서는 표 내부 스크롤 사용 |
 | 검색창 | 모델명 검색(정규식, 예: `opus\|sol`) |
-| Intelligence / Terminal | 공통 선택지 Any · 40 · 45 · 50 · 55 · 60. Any는 해당 제한만 해제 |
-| ↺ (점수 초기화) | Intelligence와 Terminal을 모두 Any로 변경. 제조사·검색·Top·정렬·즐겨찾기·VS 선택은 유지 |
+| Intelligence / Terminal / Agentic | Intelligence·Terminal은 Any · 40 · 45 · 50 · 55 · 60, Agentic은 Any · 50 · 60 · 70 · 75 · 80. Any는 해당 제한만 해제 |
+| ↺ (점수 초기화) | Intelligence·Terminal·Agentic을 모두 Any로 변경. 제조사·검색·Top·정렬·즐겨찾기·VS 선택은 유지 |
 | Fav 체크 칸 | 즐겨찾기 지정·해제. 체크한 행은 금색 배경·왼쪽 표시선·굵은 모델명으로 강조. 브라우저에 자동 저장되며 새로고침·다음 실행·VS Clear 후에도 유지. Reset은 마지막 Save의 즐겨찾기로 복원 |
 | VS 체크 칸 | 최대 4개 선택. 두 개 이상이면 비교표가 나타나며 지표별 순위에 따라 색으로 강조 |
 | Clear | 비교 선택만 초기화 |
 | Clear fav | 즐겨찾기만 초기화. 저장된 Save 기본값은 유지 |
 | Save | 현재 필터·검색·정렬·추천 비중·즐겨찾기를 Reset의 기본값으로 저장. VS 선택은 기본값에 포함하지 않음 |
-| Reset | 마지막 Save의 설정과 즐겨찾기 복원 및 VS 선택 해제. 저장한 기본값이 없으면 Intelligence 40, Terminal Any, All 제조사, Top 20, 비용 정렬, Multi-sort 꺼짐·즐겨찾기 없음으로 복원 |
+| Reset | 마지막 Save의 설정과 즐겨찾기 복원 및 VS 선택 해제. 저장한 기본값이 없으면 Intelligence 40, Terminal·Agentic Any, All 제조사, Top 20, 비용 정렬, Multi-sort 꺼짐·즐겨찾기 없음으로 복원 |
 | Multi-sort | 켜면 헤더 클릭 순서대로 정렬 기준 추가. Cost → Time → Intelligence 순으로 누르면 비용 동률에서 시간, 시간도 동률이면 점수 적용 |
 | 비교표 순위 색상 | 지표별 1위 초록 · 중간 파랑/연한 노랑 · 꼴찌 주황. 2~4개 비교 수에 맞춰 적용하며 동점은 같은 순위·색, 모두 동점이거나 값이 하나뿐이면 강조 없음. 툴팁에 순위와 Time 증가율 표시 |
 | 열 제목 클릭 | 그 열로 정렬, 다시 클릭하면 역순 |
@@ -70,7 +71,7 @@ ai-analysis --markdown --sort agentic     # 마크다운 표 출력
 
 `Value = 100 / (비용 비중 × 모델 비용 / 최저 비용 + 시간 비중 × (모델 시간 / 최단 시간)^1.5)`
 
-비용·시간이 모두 양수인 모델만 계산한다. 비용 부담은 최저 비용 대비 배수, 시간 부담은 최단 시간 대비 배수의 1.5승으로 반영한다. 시간이 2배면 시간 부담 약 2.8배, 10배면 약 31.6배이므로 매우 느린 모델은 저렴해도 추천 점수가 크게 내려간다. 점수는 해당 필터 결과 안에서의 상대값이므로 필터가 달라지면 바뀐다. Intelligence·Terminal은 최소 조건으로만 적용하며 종합값에 다시 더하지 않는다. 추천 비중도 자동 저장되고 Save·Reset에 포함된다.
+비용·시간이 모두 양수인 모델만 계산한다. 비용 부담은 최저 비용 대비 배수, 시간 부담은 최단 시간 대비 배수의 1.5승으로 반영한다. 시간이 2배면 시간 부담 약 2.8배, 10배면 약 31.6배이므로 매우 느린 모델은 저렴해도 추천 점수가 크게 내려간다. 점수는 해당 필터 결과 안에서의 상대값이므로 필터가 달라지면 바뀐다. Intelligence·Terminal·Agentic은 최소 조건으로만 적용하며 종합값에 다시 더하지 않는다. 추천 비중도 자동 저장되고 Save·Reset에 포함된다.
 
 VS 칸에서 2~4개를 체크한 뒤 표 위의 `VS n/4 ↓`를 누르면 비교표로 이동한다. `Clear`는 선택만 지운다.
 
@@ -84,7 +85,7 @@ flowchart LR
     F --> G[VS 선택 해제]
 ```
 
-상단은 12px AI Comparison 제목·제조사 탭·검색·Save·Reset 한 줄, Top·최소 조건·Multi-sort·결과 수·정렬 상태·VS·Clear fav | Clear 한 줄로 배치한다. Top·Intelligence·Terminal 설명은 각 드롭다운 위에 표시한다. 최소 조건은 Intelligence·Terminal의 마우스 호버 설명으로 안내한다. 검색창은 최대 200px이며 결과 수와 정렬 상태는 오른쪽에 표시한다. 좁은 화면에서는 줄바꿈한다. 수집 시각과 출처는 페이지 맨 아래의 작은 footer에 가운데 정렬하여 표시한다. Top·최소 조건 드롭다운은 같은 80px 너비·26px 높이를 사용하며 Fav·VS 열 제목과 체크 칸은 가운데 정렬한다. 즐겨찾기 변경은 해당 행만 갱신하며, 추천 결과는 후보 모델·비중이 바뀔 때만 다시 만들고 동일한 설정의 중복 저장을 생략한다.
+상단은 12px AI Comparison 제목·제조사 탭·검색·Save·Reset 한 줄, Top·최소 조건·Multi-sort·결과 수·정렬 상태·VS·Clear fav | Clear 한 줄로 배치한다. Top·Intelligence·Terminal·Agentic 설명은 각 드롭다운 위에 표시한다. 최소 조건은 각 항목의 마우스 호버 설명으로 안내한다. 검색창은 최대 200px이며 결과 수와 정렬 상태는 오른쪽에 표시한다. 좁은 화면에서는 줄바꿈한다. 수집 시각과 출처는 페이지 맨 아래의 작은 footer에 가운데 정렬하여 표시한다. Top·최소 조건 드롭다운은 같은 64px 너비·26px 높이를 사용하며 Fav·VS 열 제목과 체크 칸은 가운데 정렬한다. 즐겨찾기 변경은 해당 행만 갱신하며, 추천 결과는 후보 모델·비중이 바뀔 때만 다시 만들고 동일한 설정의 중복 저장을 생략한다.
 
 필터 라벨과 숫자는 가운데 정렬하며, Multi-sort는 간격과 구분선을 두고 드롭다운 중앙 높이에 맞춘다. 호버 설명은 짧게 표시하고 상세 계산식은 이 문서에서 설명한다.
 

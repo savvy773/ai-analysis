@@ -78,10 +78,10 @@ def open_report(args) -> int:
         print(f"불러오지 못했습니다: {e}", file=sys.stderr)
         return 1
     view = {"maker": args.maker, "sort": args.sort, "top": args.top, "q": args.filter or "",
-            "min": args.min, "terminalMin": args.min_terminal}
+            "min": args.min, "terminalMin": args.min_terminal, "agenticMin": args.min_agentic}
     view["explicit"] = [key for flag, key in (("--maker", "maker"), ("--sort", "sort"),
                         ("--top", "top"), ("--filter", "q"), ("--min", "min"),
-                        ("--min-terminal", "terminalMin"))
+                        ("--min-terminal", "terminalMin"), ("--min-agentic", "agenticMin"))
                         if any(arg == flag or arg.startswith(flag + "=") for arg in sys.argv[1:])]
     path = Path(args.out).resolve() if args.out else web.REPORT_PATH
     try:
@@ -103,6 +103,7 @@ def main() -> int:
     ap.add_argument("--top", type=int, default=20, help="점수 상위 N개만 표시 (기본 20, 0=전부)")
     ap.add_argument("--min", type=float, choices=[0, 40, 45, 50, 55, 60], default=40.0, help="Minimum Intelligence (default 40; 0=Any)")
     ap.add_argument("--min-terminal", type=float, choices=[0, 40, 45, 50, 55, 60], default=0.0, help="Minimum Terminal percentage, AND with --min (default 0)")
+    ap.add_argument("--min-agentic", type=float, choices=[0, 50, 60, 70, 75, 80], default=0.0, help="Minimum Agentic, AND with the other minimums (default 0)")
     ap.add_argument("--filter", help="모델명/제작사 정규식 필터 (예: 'opus|sol')")
     ap.add_argument("--refresh", action="store_true", default=True, help="Fetch current source data (default)")
     ap.add_argument("--cached", dest="refresh", action="store_false", help="Use cached data while valid")
@@ -118,8 +119,6 @@ def main() -> int:
             re.compile(args.filter, re.IGNORECASE)
         except re.error as e:
             ap.error(f"검색 정규식이 올바르지 않습니다: {e}")
-    if not (0 <= args.min < float("inf")) or not (0 <= args.min_terminal <= 100):
-        ap.error("Minimum Intelligence must be non-negative and finite; Terminal must be between 0 and 100.")
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
 
     if not (args.print or args.markdown):
@@ -132,12 +131,14 @@ def main() -> int:
         return 1
     warn(models)
     rows = d.select(models, args.maker, args.top, args.min, args.filter, args.sort,
-                    min_terminal=args.min_terminal)
+                    min_terminal=args.min_terminal, min_agentic=args.min_agentic)
     scope = f"top {args.top}" if args.top else "all"
     if args.min:
         scope += f" · score ≥ {args.min:.1f}"
     if args.min_terminal:
         scope += f" · Terminal ≥ {args.min_terminal:.1f}%"
+    if args.min_agentic:
+        scope += f" · Agentic ≥ {args.min_agentic:.1f}"
     title = f"{d.MAKERS[args.maker][0]} · {scope} by score · sort: {args.sort} · {len(rows)} models"
     print_table(args, rows, title)
     return 0
