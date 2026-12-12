@@ -67,7 +67,7 @@ Windows 탐색기 더블클릭 감지는 `ctypes`의 Windows API로 처리하며
 
 ## 수집 원본과 계산 기준
 
-공식 API로 모델을 평가하는 방식이 아니라 공개 웹 페이지와 CSV를 읽는다. Artificial Analysis의 `intelligenceIndex`, `intelligenceIndexCostPerTask`, `medianEndToEndResponseTimeSeconds`, `terminalBench40`을 각각 Intelligence, Cost, Time, Terminal에 연결한다. Terminal 원본은 0~1 비율이며 화면 표시와 필터에는 100을 곱한 백분율을 사용한다.
+공식 API로 모델을 평가하는 방식이 아니라 공개 웹 페이지와 CSV를 읽는다. Artificial Analysis의 `intelligenceIndex`, `intelligenceIndexCostPerTask`, `intelligenceIndexTimePerTask`, `scores["terminalbench-<버전>"]`을 각각 Intelligence, Cost, Time, Terminal에 연결한다. Terminal 버전은 가장 많은 모델이 가진 것(같으면 최신) 하나를 모든 모델에 쓴다. Terminal 원본은 0~1 비율이며 화면 표시와 필터에는 100을 곱한 백분율을 사용한다.
 
 LiveBench는 `table_YYYY_MM_DD.csv`와 `categories_YYYY_MM_DD.json`을 읽고, 해당 범주의 값이 있는 하위 작업 점수만 산술평균한다. 모델명과 추론 강도가 정규화 후 일치하는 경우에만 결합한다. 매칭 실패나 결측값은 0점으로 대체하지 않고 `–`로 표시한다.
 
@@ -77,7 +77,7 @@ LiveBench는 `table_YYYY_MM_DD.csv`와 `categories_YYYY_MM_DD.json`을 읽고, �
 
 ## 필터와 비교 동작
 
-Intelligence 기본 하한은 40, Terminal 기본 하한은 0.0이다. Terminal이 0이면 제한을 해제하며, 양수이면 Terminal 값이 없는 모델도 제외한다. 필터·단일 정렬·우위 판정은 원본 값을 사용하고 표시만 소수 첫째 자리로 반올림한다. 다중 정렬의 동률 처리는 아래 규칙을 따른다.
+Intelligence 기본 하한은 40, Terminal 기본 하한은 0.0이다. Terminal이 0이면 제한을 해제하며, 양수이면 Terminal 값이 없는 모델도 제외하고, 이렇게 숨긴 모델 수를 결과 수 옆에 표시한다(마우스를 올리면 모델명). Time이나 Terminal이 전체의 10%를 넘게 비면 원본 형식이 바뀐 것으로 보고 터미널과 footer에 경고한다. 필터·단일 정렬·우위 판정은 원본 값을 사용하고 표시만 소수 첫째 자리로 반올림한다. 다중 정렬의 동률 처리는 아래 규칙을 따른다.
 
 두 최소값은 공통 선택지 `Any`, `40`, `45`, `50`, `55`, `60`으로 제한한다. `Any`는 0에 대응한다. 이전 저장값이 선택지에 없으면 바로 아래 선택지로 맞춘다. 예를 들어 49.2는 45가 되며 별도 항목으로 추가하지 않는다.
 

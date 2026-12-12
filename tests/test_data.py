@@ -39,6 +39,26 @@ class SourceNumbersTest(unittest.TestCase):
         self.assertEqual([model.name for model in models], ["nested"])
         self.assertEqual(models[0].tb, 0.25)
 
+    def test_terminal_uses_one_version_covering_most_models(self):
+        def models(*scores):
+            return d.to_models([{"slug": f"m{i}", "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2, "scores": s}
+                                for i, s in enumerate(scores)])
+        old, new, next_ = "terminalbench-4-0", "terminalbench-4-1", "terminalbench-4-10"
+        # 새 모델은 4.1만 있다 → 모두 4.1
+        self.assertEqual([m.tb for m in models({old: 0.5, new: 0.4}, {new: 0.6})], [0.4, 0.6])
+        # 막 나온 버전이 일부 모델에만 있으면 아직 바꾸지 않고, 모두 갖추면 최신(숫자 비교)으로 바꾼다
+        self.assertEqual([m.tb for m in models({new: 0.4, next_: 0.3}, {new: 0.6})], [0.4, 0.6])
+        self.assertEqual([m.tb for m in models({new: 0.4, next_: 0.3}, {new: 0.6, next_: 0.2})], [0.3, 0.2])
+
+    def test_warns_when_an_expected_metric_goes_missing(self):
+        raw = [{"slug": f"m{i}", "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2,
+                "intelligenceIndexTimePerTask": 10, "scores": {"terminalbench-4-1": 0.5}} for i in range(10)]
+        self.assertEqual(d.coverage_warnings(d.to_models(raw)), [])
+        raw[0]["scores"] = {}
+        self.assertEqual(d.coverage_warnings(d.to_models(raw)), [])  # 한두 개는 정상
+        raw[1]["scores"] = {}
+        self.assertRegex(d.coverage_warnings(d.to_models(raw))[0], r"^Terminal missing for 2/10")
+
     def test_invalid_required_metrics_are_excluded_and_numeric_strings_work(self):
         base = {"slug": "model", "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2}
         for key in ["intelligenceIndex", "intelligenceIndexCostPerTask"]:

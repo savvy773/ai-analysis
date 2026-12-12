@@ -61,6 +61,11 @@ def print_table(args, rows: list[d.Model], title: str) -> None:
     console.print(f"[dim]source: {d.URL}[/]")
 
 
+def warn(models: list[d.Model]) -> None:
+    for message in d.coverage_warnings(models):
+        print(f"Warning: {message}", file=sys.stderr)
+
+
 def open_report(args) -> int:
     import webbrowser
     from pathlib import Path
@@ -84,6 +89,7 @@ def open_report(args) -> int:
     except OSError as e:
         print(f"리포트를 저장하지 못했습니다 ({path}): {e}", file=sys.stderr)
         return 1
+    warn(models)
     print(f"HTML 리포트: {path}")
     if not args.out:
         webbrowser.open(path.as_uri())
@@ -124,6 +130,7 @@ def main() -> int:
     except (OSError, ValueError) as e:
         print(f"불러오지 못했습니다: {e}", file=sys.stderr)
         return 1
+    warn(models)
     rows = d.select(models, args.maker, args.top, args.min, args.filter, args.sort,
                     min_terminal=args.min_terminal)
     scope = f"top {args.top}" if args.top else "all"

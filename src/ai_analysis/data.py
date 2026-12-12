@@ -6,6 +6,7 @@ import math
 import os
 import re
 import urllib.request
+from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -157,8 +158,19 @@ def first_numeric(m: dict, *keys: str) -> float | None:
     return next((v for k in keys if (v := numeric(m.get(k))) is not None), None)
 
 
+def terminal_key(raw: list[dict]) -> str | None:
+    """가장 많은 모델이 가진 Terminal-Bench 버전의 scores 키 (같으면 최신).
+
+    새 모델은 최신 버전 점수만 받으므로 버전을 고정하면 빠진다. 버전끼리는 비교할 수 없어 하나만 쓴다.
+    """
+    counts = Counter(k for m in raw for k, v in (m.get("scores") or {}).items()
+                     if re.fullmatch(r"terminalbench-\d+-\d+", k) and numeric(v) is not None)
+    return max(counts, key=lambda k: (counts[k], [int(n) for n in k.split("-")[1:]]), default=None)
+
+
 def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list[Model]:
     livebench = livebench or {}
+    tb_key = terminal_key(raw)
     out = []
     for m in raw:
         cost = numeric(m.get("intelligenceIndexCostPerTask"))
@@ -177,9 +189,9 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
             cost=cost,
             # 예전 키 → 지금 키 (응답 시간은 이제 Intelligence Index 과제당 시간)
             time=first_numeric(m, "medianEndToEndResponseTimeSeconds", "intelligenceIndexTimePerTask"),
-            # 예전엔 최상위 terminalBench40, 지금은 scores["terminalbench-4-0"]
+            # 예전엔 최상위 terminalBench40, 지금은 scores["terminalbench-<버전>"]
             tb=numeric(m.get("terminalBench40")) if m.get("terminalBench40") is not None
-            else numeric((m.get("scores") or {}).get("terminalbench-4-0")),
+            else numeric((m.get("scores") or {}).get(tb_key)),
             tps=first_numeric(m, "medianOutputTokensPerSecond", "outputSpeed"),
             ttft=first_numeric(m, "medianTimeToFirstTokenSeconds", "timeToFirstToken"),
             price_in=numeric(m.get("price1mInputTokens")),
@@ -189,6 +201,16 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
             lb_coding=numeric(lb.get("coding")),
         ))
     return out
+
+
+def coverage_warnings(models: list[Model]) -> list[str]:
+    """원본 형식이 바뀌면 값이 조용히 비므로, 거의 모든 모델에 있어야 할 지표가 10% 넘게 비면 알린다."""
+    warnings = []
+    for label, key in (("Time", "time"), ("Terminal", "tb")):
+        missing = sum(m.get(key) is None for m in models)
+        if missing > len(models) * 0.1:
+            warnings.append(f"{label} missing for {missing}/{len(models)} models; the source format may have changed")
+    return warnings
 
 
 def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Model], datetime, str | None]:

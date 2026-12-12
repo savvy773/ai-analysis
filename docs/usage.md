@@ -7,7 +7,7 @@
 | Cost | 작업당 비용 (Intelligence Index 실행 비용 / 작업) | Artificial Analysis |
 | Time | 총 응답 시간 (요청 1회 중앙값) | Artificial Analysis |
 | Intelligence | Intelligence Index | Artificial Analysis |
-| Terminal | Terminal-Bench 4.0 — 터미널 에이전트 코딩 | Artificial Analysis |
+| Terminal | Terminal-Bench — 터미널 에이전트 코딩. 가장 많은 모델이 가진 버전 하나를 자동 선택 (2026-12 기준 4.1) | Artificial Analysis |
 | Agentic | Agentic Coding (JS/TS/Python 저장소 작업) 평균 | LiveBench |
 
 색: 굵은 초록은 열 최고 값 · 연두 상위 30% · 회색 하위 30%. 모델명은 Claude 주황 · OpenAI 민트 · Google 파랑. 숫자는 별표 없이 오른쪽으로 정렬한다.

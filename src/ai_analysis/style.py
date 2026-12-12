@@ -7,7 +7,7 @@ METRIC_HELP = {
     "cost": "Artificial Analysis cost per Intelligence Index task (USD). Lower is better.",
     "time": "Median end-to-end response time (seconds). Lower is better.",
     "score": "Artificial Analysis Intelligence Index. Higher is better.",
-    "tb": "Terminal-Bench 4.0 score (%). Higher is better.",
+    "tb": "Terminal-Bench score (%), one version for all models. Higher is better.",
     "agentic": "LiveBench agentic score (2.0: Long Agentic, v1: Agentic Coding). Higher is better.",
 }
 HEAD = ["#", "Model", *(h for h, _ in METRICS)]

@@ -21,6 +21,7 @@ def build(models: list[d.Model], fetched_at: datetime, lb_date: str | None, view
         "metrics": [{"head": h, "key": k, "high": d.SORTS[k][1], "help": st.METRIC_HELP[k]} for h, k in st.METRICS],
         "fetched": fetched_at.astimezone().strftime("%y%m%d %H:%M"),
         "lbDate": lb_date,
+        "warnings": d.coverage_warnings(models),
         "sources": {"aa": d.URL, "lb": d.LB_URL},
     }
     data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
@@ -391,13 +392,14 @@ function matchesMaker(m) {
   return m.creator === D.makers[state.maker][1];
 }
 
-function matchingModels() {
+function matchingModels(hidden = []) {
   let rx = null;
   $("q").setAttribute("aria-invalid", "false");
   try { rx = state.q ? new RegExp(state.q, "i") : null; } catch { $("q").setAttribute("aria-invalid", "true"); return []; }
-  return D.models.filter((m) => m.score >= state.min &&
-    (state.terminalMin <= 0 || (m.tb != null && m.tb * 100 >= state.terminalMin)) &&
-    matchesMaker(m) && (!rx || rx.test(m.name + " " + m.creator)));
+  const list = D.models.filter((m) => m.score >= state.min && matchesMaker(m) && (!rx || rx.test(m.name + " " + m.creator)));
+  if (state.terminalMin <= 0) return list;
+  hidden.push(...list.filter((m) => m.tb == null));
+  return list.filter((m) => m.tb != null && m.tb * 100 >= state.terminalMin);
 }
 function rows(list = matchingModels()) {
   list.sort((a, b) => b.score - a.score);
@@ -450,12 +452,13 @@ function render() {
     compareX: comparison.scrollLeft, compareY: comparison.scrollTop };
   const focused = document.activeElement;
   const focusHeader = focused?.closest("#head th[data-k]")?.dataset.k;
-  const candidates = matchingModels();
+  const unscored = [], candidates = matchingModels(unscored);
   const list = rows([...candidates]), t = tiers(list);
   const sorts = activeSorts();
   $("sort-order").textContent = sorts.map(({ key, desc }) => `${metric(key).head} ${metric(key).high !== desc ? "↓" : "↑"}`).join(" › ");
   $("multi-sort").checked = state.multi;
-  $("result-count").textContent = $("q").getAttribute("aria-invalid") === "true" ? "Invalid search pattern" : `${list.length} shown / ${D.models.length} models`;
+  $("result-count").textContent = $("q").getAttribute("aria-invalid") === "true" ? "Invalid search pattern" : `${list.length} shown / ${D.models.length} models` + (unscored.length ? ` · ${unscored.length} without Terminal hidden` : "");
+  $("result-count").title = unscored.map((m) => m.name).join("\n");
   $("head").innerHTML = `<th>#</th><th>Model</th>` + D.metrics.map(({ head, key, high }) => {
     const priority = sorts.findIndex((s) => s.key === key), active = priority >= 0, descending = active && high !== sorts[priority].desc;
     return `<th data-k="${key}" class="${active ? "sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><button class="sort-button" title="${escapeHTML(metric(key).help)}">${head}<span class="sort-indicator">${active ? (descending ? " ↓" : " ↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button></th>`;
@@ -742,7 +745,8 @@ $("save-defaults").addEventListener("click", () => {
 });
 
 $("sub").innerHTML = `Collected ${D.fetched} · <a href="${D.sources.aa}" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>` +
-  (D.lbDate ? ` · <a href="${D.sources.lb}" target="_blank" rel="noopener noreferrer">LiveBench</a>` : " · LiveBench unavailable");
+  (D.lbDate ? ` · <a href="${D.sources.lb}" target="_blank" rel="noopener noreferrer">LiveBench</a>` : " · LiveBench unavailable") +
+  D.warnings.map((w) => ` · <strong>${escapeHTML(w)}</strong>`).join("");
 $("q").value = state.q;
 $("min-score").value = String(state.min);
 if (![...$("top").options].some((o) => +o.value === state.top)) $("top").add(new Option(state.top === 0 ? "All" : String(state.top), state.top));
