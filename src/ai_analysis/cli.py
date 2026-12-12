@@ -78,10 +78,10 @@ def open_report(args) -> int:
         print(f"불러오지 못했습니다: {e}", file=sys.stderr)
         return 1
     view = {"maker": args.maker, "sort": args.sort, "top": args.top, "q": args.filter or "",
-            "min": args.min, "terminalMin": args.min_terminal, "agenticMin": args.min_agentic, "older": args.older}
+            "min": args.min, "terminalMin": args.min_terminal, "agenticMin": args.min_agentic, "released": args.released}
     view["explicit"] = [key for flag, key in (("--maker", "maker"), ("--sort", "sort"),
                         ("--top", "top"), ("--filter", "q"), ("--min", "min"),
-                        ("--min-terminal", "terminalMin"), ("--min-agentic", "agenticMin"), ("--older", "older"))
+                        ("--min-terminal", "terminalMin"), ("--min-agentic", "agenticMin"), ("--released", "released"))
                         if any(arg == flag or arg.startswith(flag + "=") for arg in sys.argv[1:])]
     path = Path(args.out).resolve() if args.out else web.REPORT_PATH
     try:
@@ -104,7 +104,7 @@ def main() -> int:
     ap.add_argument("--min", type=float, choices=[0, 40, 45, 50, 55, 60], default=40.0, help="Minimum Intelligence (default 40; 0=Any)")
     ap.add_argument("--min-terminal", type=float, choices=[0, 40, 45, 50, 55, 60], default=0.0, help="Minimum Terminal percentage, AND with --min (default 0)")
     ap.add_argument("--min-agentic", type=float, choices=[0, 50, 60, 70, 75, 80], default=0.0, help="Minimum Agentic, AND with the other minimums (default 0)")
-    ap.add_argument("--older", action="store_true", help="Include models two or more versions behind their brand's newest")
+    ap.add_argument("--released", choices=d.RELEASED, default="latest", help="latest = each brand's two newest versions (default), 1/2/3/6 = last N months, all = no limit")
     ap.add_argument("--filter", help="모델명/제작사 정규식 필터 (예: 'opus|sol')")
     ap.add_argument("--refresh", action="store_true", default=True, help="Fetch current source data (default)")
     ap.add_argument("--cached", dest="refresh", action="store_false", help="Use cached data while valid")
@@ -132,7 +132,7 @@ def main() -> int:
         return 1
     warn(models)
     rows = d.select(models, args.maker, args.top, args.min, args.filter, args.sort,
-                    min_terminal=args.min_terminal, min_agentic=args.min_agentic, older=args.older)
+                    min_terminal=args.min_terminal, min_agentic=args.min_agentic, released=args.released)
     scope = f"top {args.top}" if args.top else "all"
     if args.min:
         scope += f" · score ≥ {args.min:.1f}"

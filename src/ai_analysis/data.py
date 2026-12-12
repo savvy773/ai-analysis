@@ -8,7 +8,7 @@ import re
 import urllib.request
 from collections import Counter
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 URL = os.environ.get("AA_URL", "https://artificialanalysis.ai/leaderboards/models")
@@ -38,6 +38,9 @@ SORTS = {
     "agentic": ("agentic", True),
 }
 
+# 출시 시기 필터: latest = 브랜드별 최신 두 버전, 숫자 = 최근 N개월(30일 단위)
+RELEASED = ("latest", "1", "2", "3", "6", "all")
+
 EFFORTS = {"minimal", "low", "medium", "high", "xhigh", "max"}
 # 이름 정규화 때 버리는 토큰 (사이트마다 붙이는 수식어)
 NOISE = {"effort", "thinking", "auto", "with", "fallback", "default", "reasoning", "preview"}
@@ -58,6 +61,7 @@ class Model:
     context: int | None
     agentic: float | None = None  # LiveBench Agentic Coding
     lb_coding: float | None = None  # LiveBench Coding
+    released: str | None = None  # 출시일 YYYY-MM-DD
     old: bool = False  # 같은 브랜드의 최신 두 버전보다 오래됨
 
     def get(self, key: str):
@@ -140,6 +144,10 @@ def parse(html: str) -> list[dict]:
         except json.JSONDecodeError:
             continue
         raw_models.setdefault(obj.get("slug") or obj["id"], {}).update(obj)
+    # 출시일은 모델 객체가 아니라 검색용 목록({"slug":..,"name":..,"releaseDate":..})에 있다
+    dates = dict(re.findall(r'\{"slug":"([^"]+)","name":"[^"]*"[^{}]*?"releaseDate":"(\d{4}-\d\d-\d\d)"', text))
+    for m in raw_models.values():
+        m.setdefault("releaseDate", dates.get((m.get("release") or m).get("slug")))
     return [m for m in raw_models.values() if m.get("intelligenceIndex") is not None]
 
 
@@ -221,6 +229,7 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
             context=int(context) if context is not None else None,
             agentic=numeric(lb.get("agentic")),
             lb_coding=numeric(lb.get("coding")),
+            released=m.get("releaseDate"),
         ))
     mark_old(out)
     return out
@@ -229,7 +238,7 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
 def coverage_warnings(models: list[Model]) -> list[str]:
     """원본 형식이 바뀌면 값이 조용히 비므로, 거의 모든 모델에 있어야 할 지표가 10% 넘게 비면 알린다."""
     warnings = []
-    for label, key in (("Time", "time"), ("Terminal", "tb")):
+    for label, key in (("Time", "time"), ("Terminal", "tb"), ("Release date", "released")):
         missing = sum(m.get(key) is None for m in models)
         if missing > len(models) * 0.1:
             warnings.append(f"{label} missing for {missing}/{len(models)} models; the source format may have changed")
@@ -277,14 +286,23 @@ def matches_maker(m: Model, maker: str) -> bool:
     return m.creator == MAKERS[maker][1]
 
 
+def matches_release(m: Model, released: str) -> bool:
+    if released == "all":
+        return True
+    if released == "latest":
+        return not m.old
+    since = datetime.now(UTC).date() - timedelta(days=30 * int(released))
+    return m.released is None or m.released >= since.isoformat()
+
+
 def select(models: list[Model], maker: str = "all", top: int = 20, min_score: float = 0,
            pattern: str | None = None, sort: str = "cost", reverse: bool = False,
-           min_terminal: float = 0, min_agentic: float = 0, older: bool = True) -> list[Model]:
+           min_terminal: float = 0, min_agentic: float = 0, released: str = "all") -> list[Model]:
     """제조사·검색어로 거른 뒤 점수 상위 top개를 골라 sort 기준으로 나열한다."""
     rx = re.compile(pattern, re.IGNORECASE) if pattern else None
     rows = [
         m for m in models
-        if m.score >= min_score and matches_maker(m, maker) and (older or not m.old)
+        if m.score >= min_score and matches_maker(m, maker) and matches_release(m, released)
         and (min_terminal <= 0 or (m.tb is not None and m.tb * 100 >= min_terminal))
         and (min_agentic <= 0 or (m.agentic is not None and m.agentic >= min_agentic))
         and (not rx or rx.search(f"{m.name} {m.creator}"))

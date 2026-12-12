@@ -1,6 +1,7 @@
 """공개 페이지의 Next.js 누락 값 때문에 표 생성이 중단된 오류의 회귀 검사."""
 import math
 import unittest
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
 from ai_analysis import data as d
@@ -52,7 +53,7 @@ class SourceNumbersTest(unittest.TestCase):
 
     def test_warns_when_an_expected_metric_goes_missing(self):
         raw = [{"slug": f"m{i}", "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2,
-                "intelligenceIndexTimePerTask": 10, "scores": {"terminalbench-4-1": 0.5}} for i in range(10)]
+                "intelligenceIndexTimePerTask": 10, "releaseDate": "2026-12-01", "scores": {"terminalbench-4-1": 0.5}} for i in range(10)]
         self.assertEqual(d.coverage_warnings(d.to_models(raw)), [])
         raw[0]["scores"] = {}
         self.assertEqual(d.coverage_warnings(d.to_models(raw)), [])  # 한두 개는 정상
@@ -72,7 +73,18 @@ class SourceNumbersTest(unittest.TestCase):
         models = d.to_models([{"slug": str(i), "shortName": n, "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2}
                               for i, n in enumerate(names)])
         self.assertEqual([m.name for m in models if m.old], ["GPT-6.1 Terra (max)", "GPT-6 Luna (low)", "X 5.2"])
-        self.assertEqual(len(d.select(models, older=False)), len(names) - 3)
+        self.assertEqual(len(d.select(models, released="latest")), len(names) - 3)
+
+    def test_release_dates_are_joined_and_filtered_by_age(self):
+        recent, past = ((datetime.now(UTC).date() - timedelta(days=n)).isoformat() for n in (29, 31))
+        html = "".join(f'{{"slug":"{s}","name":"{s}","deprecated":false,"releaseDate":"{day}"}}' for s, day in (("a", recent), ("b", past)))
+        html += "".join(f'{{"id":"00000000-0000-0000-0000-00000000000{i}","release":{{"slug":"{s}","name":"{s}"}},'
+                        f'"shortName":"{s}","intelligenceIndex":45,"intelligenceIndexCostPerTask":0.2}}' for i, s in enumerate("abc"))
+        models = d.to_models(d.parse(html))
+        self.assertEqual([m.released for m in models], [recent, past, None])
+        # 날짜를 모르는 모델은 말없이 숨기지 않는다
+        self.assertEqual([m.name for m in d.select(models, released="1")], ["a", "c"])
+        self.assertEqual(len(d.select(models, released="2")), 3)
 
     def test_invalid_required_metrics_are_excluded_and_numeric_strings_work(self):
         base = {"slug": "model", "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2}

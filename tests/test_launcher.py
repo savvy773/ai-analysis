@@ -71,7 +71,7 @@ class LauncherTest(unittest.TestCase):
 class ReportErrorsTest(unittest.TestCase):
     def test_write_error_returns_failure_without_opening_browser(self):
         args = SimpleNamespace(html=None, refresh=True, maker="all", sort="cost", top=20,
-                               filter=None, min=40, min_terminal=0, min_agentic=0, older=False, out=None)
+                               filter=None, min=40, min_terminal=0, min_agentic=0, released="latest", out=None)
         stderr = io.StringIO()
         with (patch.object(data, "load", return_value=([], datetime.now(UTC), None)),
               patch.object(web, "write", side_effect=PermissionError("output denied")),

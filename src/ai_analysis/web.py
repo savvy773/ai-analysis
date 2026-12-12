@@ -99,6 +99,7 @@ input { flex: 1; min-width: 160px; }
 .score-filter { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 64px; }
 .score-filter > label { color: var(--muted); font-size: 11px; line-height: 14px; text-align: center; white-space: nowrap; }
 .toolbar-top .score-filter select { width: 64px; min-width: 64px; height: 26px; text-align: center; padding: 2px 4px; }
+.score-filter:has(#released), .toolbar-top #released { width: 74px; }
 .toolbar-top #reset-scores { width: 24px; height: 24px; padding: 0; border-radius: 5px; font-size: 16px; line-height: 1; }
 .quiet-button { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
   font: inherit; color: var(--text); background: var(--panel); cursor: pointer; }
@@ -258,6 +259,13 @@ a { color: var(--accent); }
       </select>
     </div>
     <div class="score-filter">
+      <label for="released" title="Latest = each brand's two newest versions; months = released within that time.">Released</label>
+      <select id="released" title="Latest = each brand's two newest versions; months = released within that time.">
+        <option value="latest">Latest</option><option value="1">1 mo</option><option value="2">2 mo</option>
+        <option value="3">3 mo</option><option value="6">6 mo</option><option value="all">All</option>
+      </select>
+    </div>
+    <div class="score-filter">
       <label for="min-score" title="Minimum Intelligence; Any = no limit.">Intelligence</label>
       <select id="min-score" title="Minimum Intelligence; Any = no limit."></select>
     </div>
@@ -273,7 +281,6 @@ a { color: var(--accent); }
     </div>
     <div class="sort-settings">
       <label class="toggle" title="Sort by multiple columns; ties use displayed values."><input id="multi-sort" type="checkbox" role="switch">Multi-sort</label>
-      <label class="toggle" id="older-label"><input id="older" type="checkbox" role="switch"><span></span></label>
     </div>
     <div class="result-summary"><span id="result-count" role="status"></span><span id="sort-order"></span></div>
     <div class="compare-shortcuts"><button class="quiet-button" id="jump-compare" type="button" title="Jump to comparison.">VS 0/4 ↓</button>
@@ -307,7 +314,7 @@ a { color: var(--accent); }
 <div id="settings-status" class="settings-toast" role="status"></div>
 <script>
 const D = /*DATA*/null;
-const state = { maker: "all", top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, older: false, sort: "cost", desc: false, sel: null, ...D.view, compare: [], multi: false, sortKeys: [], costWeight: 60 };
+const state = { maker: "all", top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, released: "latest", sort: "cost", desc: false, sel: null, ...D.view, compare: [], multi: false, sortKeys: [], costWeight: 60 };
 const $ = (id) => document.getElementById(id);
 const metric = (k) => D.metrics.find((m) => m.key === k);
 const modelIndexes = new Map(D.models.map((model, index) => [model, index]));
@@ -351,10 +358,11 @@ function restoreSettings(source, useExplicit = true) {
       if (Object.hasOwn(D.makers, saved.maker)) state.maker = saved.maker;
       if (Number.isInteger(saved.top) && saved.top >= 0) state.top = saved.top;
       if (typeof saved.q === "string") state.q = saved.q;
+      if ([...$("released").options].some((o) => o.value === saved.released)) state.released = saved.released;
       if (Number.isFinite(saved.costWeight) && saved.costWeight >= 0 && saved.costWeight <= 100) state.costWeight = saved.costWeight;
       for (const { key } of MINIMUMS) if (Number.isFinite(saved[key])) state[key] = saved[key];
       if (metric(saved.sort)) state.sort = saved.sort;
-      state.desc = saved.desc === true; state.older = saved.older === true; state.multi = saved.multi === true;
+      state.desc = saved.desc === true; state.multi = saved.multi === true;
       if (Array.isArray(saved.sortKeys)) {
         state.sortKeys = saved.sortKeys.filter((s, i, all) => s && metric(s.key) && all.findIndex((x) => x?.key === s.key) === i)
           .map((s) => ({ key: s.key, desc: s.desc === true }));
@@ -366,7 +374,7 @@ function restoreSettings(source, useExplicit = true) {
     }
   } catch { /* Storage may be unavailable or contain invalid JSON. */ }
   const explicit = useExplicit ? D.view.explicit || [] : [];
-  for (const key of explicit) if (["maker", "sort", "top", "q", "min", "terminalMin", "agenticMin", "older"].includes(key)) state[key] = D.view[key];
+  for (const key of explicit) if (["maker", "sort", "top", "q", "min", "terminalMin", "agenticMin", "released"].includes(key)) state[key] = D.view[key];
   for (const { key, options } of MINIMUMS) state[key] = options.filter((v) => v <= state[key]).at(-1) ?? 0;
   if (explicit.includes("sort")) state.desc = false;
   if (!state.sortKeys.length || explicit.includes("sort")) state.sortKeys = [{ key: state.sort, desc: state.desc }];
@@ -374,7 +382,7 @@ function restoreSettings(source, useExplicit = true) {
 }
 function settingsSnapshot() {
   return { maker: state.maker, top: state.top, q: state.q,
-      min: state.min, terminalMin: state.terminalMin, agenticMin: state.agenticMin, older: state.older, sort: state.sort, desc: state.desc,
+      min: state.min, terminalMin: state.terminalMin, agenticMin: state.agenticMin, released: state.released, sort: state.sort, desc: state.desc,
       multi: state.multi, sortKeys: state.sortKeys, costWeight: state.costWeight,
       compare: state.compare.map((i) => JSON.stringify([D.models[i].creator, D.models[i].name])) };
 }
@@ -400,17 +408,24 @@ function matchesMaker(m) {
   return m.creator === D.makers[state.maker][1];
 }
 
-function matchingModels(hidden = []) {
+function matchesRelease(m) {
+  if (state.released === "all") return true;
+  if (state.released === "latest") return !m.old;
+  return !m.released || m.released >= new Date(Date.now() - state.released * 30 * 864e5).toISOString().slice(0, 10);
+}
+
+function matchingModels(hidden = { older: [], unscored: [] }) {
   let rx = null;
   $("q").setAttribute("aria-invalid", "false");
   try { rx = state.q ? new RegExp(state.q, "i") : null; } catch { $("q").setAttribute("aria-invalid", "true"); return []; }
   // A source outage leaves a whole metric empty; skip its minimum instead of hiding every model.
   const active = MINIMUMS.filter((f) => f.available && state[f.key] > 0);
-  const list = D.models.filter((m) => (state.older || !m.old) && matchesMaker(m) && (!rx || rx.test(m.name + " " + m.creator)) &&
+  const list = D.models.filter((m) => matchesMaker(m) && (!rx || rx.test(m.name + " " + m.creator)) &&
     active.every((f) => f.value(m) == null || f.value(m) >= state[f.key]));
   const scored = (m) => active.every((f) => f.value(m) != null);
-  hidden.push(...list.filter((m) => !scored(m)));
-  return list.filter(scored);
+  hidden.older = list.filter((m) => !matchesRelease(m));
+  hidden.unscored = list.filter((m) => matchesRelease(m) && !scored(m));
+  return list.filter((m) => matchesRelease(m) && scored(m));
 }
 function rows(list = matchingModels()) {
   list.sort((a, b) => b.score - a.score);
@@ -463,14 +478,15 @@ function render() {
     compareX: comparison.scrollLeft, compareY: comparison.scrollTop };
   const focused = document.activeElement;
   const focusHeader = focused?.closest("#head th[data-k]")?.dataset.k;
-  const unscored = [], candidates = matchingModels(unscored);
+  const hidden = { older: [], unscored: [] }, candidates = matchingModels(hidden);
   const list = rows([...candidates]), t = tiers(list);
   const sorts = activeSorts();
   $("sort-order").textContent = sorts.map(({ key, desc }) => `${metric(key).head} ${metric(key).high !== desc ? "↓" : "↑"}`).join(" › ");
   $("sort-order").title = $("sort-order").textContent;
-  $("multi-sort").checked = state.multi; $("older").checked = state.older;
-  $("result-count").textContent = $("q").getAttribute("aria-invalid") === "true" ? "Invalid search pattern" : `${list.length} shown / ${D.models.length} models` + (unscored.length ? ` · ${unscored.length} unscored hidden` : "");
-  $("result-count").title = unscored.map((m) => m.name).join("\n");
+  $("multi-sort").checked = state.multi; $("released").value = state.released;
+  const reasons = Object.entries(hidden).filter(([, v]) => v.length);
+  $("result-count").textContent = $("q").getAttribute("aria-invalid") === "true" ? "Invalid search pattern" : `${list.length} / ${D.models.length} models` + (reasons.length ? ` · hidden: ${reasons.map(([k, v]) => `${v.length} ${k}`).join(", ")}` : "");
+  $("result-count").title = reasons.map(([k, v]) => `${k}:\n${v.map((m) => m.name).join("\n")}`).join("\n\n");
   $("head").innerHTML = `<th>#</th><th>Model</th>` + D.metrics.map(({ head, key, high }) => {
     const priority = sorts.findIndex((s) => s.key === key), active = priority >= 0, descending = active && high !== sorts[priority].desc;
     return `<th data-k="${key}" class="${active ? "sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><button class="sort-button" title="${escapeHTML(metric(key).help)}">${head}<span class="sort-indicator">${active ? (descending ? " ↓" : " ↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button></th>`;
@@ -537,7 +553,7 @@ function renderDetail(m) {
     ["Context", f(m.context, (v) => (v / 1000).toLocaleString() + "K")], ["LiveBench Coding", f(m.lb_coding, (v) => v.toFixed(1))],
   ];
   $("detail").innerHTML = `<div class="name" style="color:${D.colors[m.creator] || "inherit"}">${escapeHTML(m.name)}
-    <span style="color:var(--muted);font-weight:400"> · ${escapeHTML(m.creator)}</span></div>` +
+    <span style="color:var(--muted);font-weight:400"> · ${escapeHTML(m.creator)}${m.released ? " · " + escapeHTML(m.released) : ""}</span></div>` +
     items.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
 }
 
@@ -692,10 +708,7 @@ $("body").addEventListener("click", (e) => {
 $("body").addEventListener("keydown", (e) => {
   if (e.target.matches("tr[data-i]") && ["Enter", " "].includes(e.key)) { e.preventDefault(); selectModel(+e.target.dataset.i); }
 });
-const oldModels = D.models.filter((m) => m.old);
-$("older-label").lastElementChild.textContent = `Older (${oldModels.length})`;
-$("older-label").title = ["Show models two or more versions behind their brand's newest.", ...new Set(oldModels.map((m) => m.name.split(" (")[0]))].join("\n");
-$("older").addEventListener("change", (e) => { state.older = e.target.checked; state.sel = null; render(); });
+$("released").addEventListener("change", (e) => { state.released = e.target.value; state.sel = null; render(); });
 $("top").addEventListener("change", (e) => { state.top = +e.target.value; render(); });
 $("q").addEventListener("input", (e) => { state.q = e.target.value; scheduleRender(); });
 for (const { id, key, options, available } of MINIMUMS) {
@@ -714,7 +727,7 @@ $("reset-scores").addEventListener("click", () => {
   settingsFeedback("reset-scores", "Minimum scores set to Any");
 });
 $("reset-filters").addEventListener("click", () => {
-  Object.assign(state, { maker: "all", top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, older: false, sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 });
+  Object.assign(state, { maker: "all", top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 });
   let defaults = null;
   try { defaults = localStorage.getItem(DEFAULT_KEY); } catch { /* Built-in defaults remain available. */ }
   restoreSettings(defaults, false);
