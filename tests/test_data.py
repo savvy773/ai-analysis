@@ -121,6 +121,26 @@ class SourceNumbersTest(unittest.TestCase):
         low = models[0]
         self.assertEqual((low.time, low.tps, low.ttft, low.tb), (120.5, 90, 3, 0.5))
 
+    def test_lb_shared_marks_effort_fallback_scores(self):
+        raw = [
+            {"slug": "a", "shortName": "Model A (low)", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2},
+            {"slug": "a2", "shortName": "Model A (high)", "intelligenceIndex": 55, "intelligenceIndexCostPerTask": 0.5},
+            {"slug": "b", "shortName": "Model B", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2},
+        ]
+        lb = {"model-a|None": {"agentic": 80.0, "coding": 70.0}, "model-a|high": {"agentic": 85.0, "coding": 75.0},
+              "model-b|None": {"agentic": 60.0, "coding": 50.0}}
+        models = d.to_models(raw, lb)
+        self.assertEqual([(m.agentic, m.lb_shared) for m in models], [(80.0, True), (85.0, False), (60.0, False)])
+
+    def test_release_date_keeps_newer_lower_numbered_line_in_latest(self):
+        raw = [
+            {"slug": "a", "shortName": "Claude Sonnet 5.5", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2, "releaseDate": "2026-09-22"},
+            {"slug": "b", "shortName": "Claude Fable 5.2", "intelligenceIndex": 60, "intelligenceIndexCostPerTask": 0.2, "releaseDate": "2026-11-09"},
+            {"slug": "c", "shortName": "Claude 5.6", "intelligenceIndex": 62, "intelligenceIndexCostPerTask": 0.2, "releaseDate": "2026-12-01"},
+        ]
+        models = d.to_models(raw)
+        self.assertEqual([m.name for m in models if m.old], ["Claude Sonnet 5.5"])
+
 
 if __name__ == "__main__":
     unittest.main()

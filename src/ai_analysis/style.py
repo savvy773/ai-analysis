@@ -5,10 +5,10 @@ from . import data as d
 METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("Agentic", "agentic")]
 METRIC_HELP = {
     "cost": "Artificial Analysis cost per Intelligence Index task (USD). Lower is better.",
-    "time": "Median end-to-end response time (seconds). Lower is better.",
+    "time": "Total time per Intelligence Index task (seconds; fallback: median response time). Lower is better.",
     "score": "Artificial Analysis Intelligence Index. Higher is better.",
     "tb": "Terminal-Bench score (%), one version for all models. Higher is better.",
-    "agentic": "LiveBench agentic score (2.0: Long Agentic, v1: Agentic Coding). Higher is better.",
+    "agentic": "LiveBench agentic score (2.0: Long Agentic, v1: Agentic Coding). * = model-level score shared across efforts.",
 }
 HEAD = ["#", "Model", *(h for h, _ in METRICS)]
 

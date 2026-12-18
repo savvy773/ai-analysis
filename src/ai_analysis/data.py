@@ -1,5 +1,6 @@
 """리더보드 수집·파싱·선별. 화면(HTML/표)과 무관한 데이터 계층."""
 import csv
+import gzip
 import io
 import json
 import math
@@ -7,11 +8,13 @@ import os
 import re
 import urllib.request
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 URL = os.environ.get("AA_URL", "https://artificialanalysis.ai/leaderboards/models")
+DATES_URL = os.environ.get("AA_DATES_URL", "https://artificialanalysis.ai/models/comparisons")
 LB_URL = os.environ.get("LB_URL", "https://livebench.ai")
 # src/ai_analysis/data.py → 프로젝트 루트
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -63,7 +66,9 @@ class Model:
     context: int | None
     agentic: float | None = None  # LiveBench Agentic Coding
     lb_coding: float | None = None  # LiveBench Coding
+    lb_shared: bool = False  # LiveBench 2.0 대표 점수가 effort별로 공유됨
     released: str | None = None  # 출시일 YYYY-MM-DD
+    slug: str | None = None  # Artificial Analysis 모델 페이지 슬러그
     old: bool = False  # 같은 브랜드의 최신 두 버전보다 오래됨
 
     def get(self, key: str):
@@ -71,9 +76,12 @@ class Model:
 
 
 def fetch(url: str = URL) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept-Encoding": "gzip"})
     with urllib.request.urlopen(req, timeout=60) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+        raw = resp.read()
+        if resp.headers.get("Content-Encoding", "").lower() == "gzip":
+            raw = gzip.decompress(raw)
+        return raw.decode("utf-8", errors="replace")
 
 
 def model_key(name: str) -> tuple[str, str | None]:
@@ -134,6 +142,12 @@ def fetch_livebench() -> tuple[dict[str, dict], str]:
     raise ValueError("LiveBench 표를 찾지 못했습니다.")
 
 
+def parse_release_dates(html: str) -> dict[str, str]:
+    """Artificial Analysis HTML에서 release slug → YYYY-MM-DD 출시일 매핑을 추출한다."""
+    text = html.replace('\\"', '"')
+    return dict(re.findall(r'"slug":"([^"]+)"[^{}]*?"releaseDate":"(\d{4}-\d\d-\d\d)"', text))
+
+
 def parse(html: str) -> list[dict]:
     # 페이지에 내장된 Next.js 데이터: 모델 객체 (scores 같은 중첩 객체 포함).
     # 예전엔 {\"slug\":...}, 지금은 {\"id\":\"<uuid>\",\"release\":{\"slug\":...},...} (effort별로 id가 다르다)
@@ -146,10 +160,13 @@ def parse(html: str) -> list[dict]:
         except json.JSONDecodeError:
             continue
         raw_models.setdefault(obj.get("slug") or obj["id"], {}).update(obj)
-    # 출시일은 모델 객체가 아니라 검색용 목록({"slug":..,"name":..,"releaseDate":..})에 있다
-    dates = dict(re.findall(r'\{"slug":"([^"]+)","name":"[^"]*"[^{}]*?"releaseDate":"(\d{4}-\d\d-\d\d)"', text))
+    # 출시일은 모델 객체가 아니라 검색·비교용 목록("slug":..,"releaseDate":..)에 있다
+    dates = parse_release_dates(text)
     for m in raw_models.values():
-        m.setdefault("releaseDate", dates.get((m.get("release") or m).get("slug")))
+        if not m.get("releaseDate"):
+            date = dates.get((m.get("release") or m).get("slug"))
+            if date:
+                m["releaseDate"] = date
     return [m for m in raw_models.values() if m.get("intelligenceIndex") is not None]
 
 
@@ -191,14 +208,26 @@ def version(name: str) -> tuple[str, tuple[int, ...]] | None:
 
 
 def mark_old(models: list[Model]) -> None:
-    """브랜드별로 버전을 줄 세워 최신 두 버전보다 뒤에 있는 모델에 표시한다."""
-    versions: dict[str, set] = {}
+    """브랜드별로 버전을 줄 세워 최신 두 버전보다 뒤에 있는 모델에 표시한다.
+
+    출시일이 있으면 같은 브랜드 내 최신 출시일 순을 우선해 버전 번호가 낮은 새 라인업(예: Fable 5.2)이 숨지 않게 한다.
+    """
+    versions: dict[str, dict[tuple[int, ...], str]] = {}
     for m in models:
         if v := version(m.name):
-            versions.setdefault(v[0], set()).add(v[1])
+            line_vers = versions.setdefault(v[0], {})
+            cur = line_vers.get(v[1], "")
+            if m.released and m.released > cur:
+                line_vers[v[1]] = m.released
+            else:
+                line_vers.setdefault(v[1], cur)
+    newest = {
+        line: set(sorted(vers, key=lambda ver: (vers[ver], ver))[-2:])
+        for line, vers in versions.items()
+    }
     for m in models:
         v = version(m.name)
-        m.old = bool(v) and v[1] not in sorted(versions[v[0]])[-2:]
+        m.old = bool(v) and v[1] not in newest[v[0]]
 
 
 def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list[Model]:
@@ -212,8 +241,13 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
             continue
         name = m.get("shortName") or m.get("name") or m.get("slug") or m["id"]
         base, effort = model_key(name)
-        # LiveBench 2.0은 effort 없이 모델당 한 줄이라 기본 이름으로도 찾는다
-        lb = livebench.get(f"{base}|{effort}") or livebench.get(f"{base}|None", {})
+        # LiveBench 2.0은 effort 없이 모델당 한 줄이라 기본 이름으로도 찾되, effort별 공유 여부를 기록한다
+        exact_lb = livebench.get(f"{base}|{effort}")
+        if exact_lb is not None:
+            lb, lb_shared = exact_lb, False
+        else:
+            lb = livebench.get(f"{base}|None", {})
+            lb_shared = bool(effort and (numeric(lb.get("agentic")) is not None or numeric(lb.get("coding")) is not None))
         context = numeric(m.get("contextWindowTokens"))
         out.append(Model(
             name=name.replace(" (with fallback)", "").replace(" with fallback", ""),
@@ -232,7 +266,9 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
             context=int(context) if context is not None else None,
             agentic=numeric(lb.get("agentic")),
             lb_coding=numeric(lb.get("coding")),
+            lb_shared=lb_shared,
             released=m.get("releaseDate"),
+            slug=(m.get("release") or m).get("slug"),
         ))
     mark_old(out)
     return out
@@ -267,11 +303,35 @@ def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Mode
     models = to_models(raw)
     if not models:
         raise ValueError("유효한 모델이 없습니다. 점수·비용 데이터 형식을 확인하세요.")
-    try:
-        livebench, lb_date = fetch_livebench()
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, csv.Error):
-        livebench, lb_date = {}, None  # LiveBench가 없어도 나머지 열은 보여 준다
-    if livebench:
+    need_dates = not html_path and any(not m.get("releaseDate") for m in raw)
+    livebench, lb_date = {}, None
+
+    def load_dates() -> dict[str, str]:
+        try:
+            return parse_release_dates(fetch(DATES_URL))
+        except OSError:
+            return {}
+
+    def load_lb() -> tuple[dict[str, dict], str | None]:
+        try:
+            return fetch_livebench()
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, csv.Error):
+            return {}, None  # LiveBench가 없어도 나머지 열은 보여 준다
+
+    if need_dates:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            dates_fut = pool.submit(load_dates)
+            lb_fut = pool.submit(load_lb)
+            dates = dates_fut.result()
+            livebench, lb_date = lb_fut.result()
+        for m in raw:
+            if not m.get("releaseDate"):
+                date = dates.get((m.get("release") or m).get("slug"))
+                if date:
+                    m["releaseDate"] = date
+    else:
+        livebench, lb_date = load_lb()
+    if livebench or need_dates:
         models = to_models(raw, livebench)
     fetched_at = datetime.now(UTC)
     if not html_path:

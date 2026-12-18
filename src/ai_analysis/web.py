@@ -22,7 +22,12 @@ def build(models: list[d.Model], fetched_at: datetime, lb_date: str | None, view
         "fetched": fetched_at.astimezone().strftime("%y%m%d %H:%M"),
         "lbDate": lb_date,
         "warnings": d.coverage_warnings(models),
-        "sources": {"aa": d.URL, "lb": d.LB_URL},
+        "sources": {
+            "aa": d.URL,
+            "lb": d.LB_URL,
+            "arena": "https://lmarena.ai/leaderboard",
+            "swe": "https://www.swebench.com/",
+        },
     }
     data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     return TEMPLATE.replace("/*DATA*/null", data)
@@ -44,81 +49,114 @@ TEMPLATE = r"""<!doctype html>
 <style>
 :root {
   color-scheme: light dark;
-  --bg: #f6f7fb; --panel: #ffffff; --text: #1f2330; --muted: #6b7280; --line: #e5e7ef;
-  --accent: #4f6bed; --best: #15803d; --best-bg: #dcfce7; --good: #3f8f4f; --poor: #9ca3af;
-  --row-hover: #f1f4ff; --chip: #eef1fb;
-  --favorite-bg: #fff8e4; --favorite-hover: #fff0c2; --favorite-accent: #b87b12;
+  --bg: #f4f6fb; --panel: #ffffff; --panel-2: #f8fafd; --text: #111827; --muted: #64748b;
+  --line: rgba(15, 23, 42, .09); --line-strong: rgba(15, 23, 42, .16);
+  --accent: #4f6bed; --accent-soft: rgba(79, 107, 237, .12);
+  --best: #15803d; --best-bg: #dcfce7; --good: #2f855a; --poor: #94a3b8;
+  --row-hover: #f1f5ff; --chip: #eef2fa;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .04);
+  --favorite-bg: #fff9e6; --favorite-hover: #fff1c7; --favorite-accent: #c58214;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1a1b26; --panel: #1f2335; --text: #c0caf5; --muted: #7a82a6; --line: #2f3549;
-    --accent: #7aa2f7; --best: #9ece6a; --best-bg: #2a3a2a; --good: #b5e8b0; --poor: #6e7681;
-    --row-hover: #262b40; --chip: #292e42;
-    --favorite-bg: #353024; --favorite-hover: #453b26; --favorite-accent: #e5b85a;
+    --bg: #0f1117; --panel: #161923; --panel-2: #1c2030; --text: #e2e8f0; --muted: #8b95b0;
+    --line: rgba(148, 163, 184, .13); --line-strong: rgba(148, 163, 184, .24);
+    --accent: #7aa2f7; --accent-soft: rgba(122, 162, 247, .16);
+    --best: #9ece6a; --best-bg: rgba(158, 206, 106, .16); --good: #b5e8b0; --poor: #64748b;
+    --row-hover: #1e2436; --chip: #1e2233;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .22);
+    --favorite-bg: rgba(229, 184, 90, .11); --favorite-hover: rgba(229, 184, 90, .18); --favorite-accent: #e5b85a;
   }
 }
-* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+* { box-sizing: border-box; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+}
 html { scrollbar-gutter: stable; }
 main { overflow-anchor: none; }
-::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--line); border: 2px solid var(--panel); border-radius: 8px; }
-::-webkit-scrollbar-thumb:hover { background: var(--muted); }
-button, input, select { accent-color: var(--accent); }
-button:focus-visible, input:focus-visible, select:focus-visible, tr:focus-visible {
+::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, .28); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, .52); }
+::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; background: transparent; }
+@media (prefers-color-scheme: dark) {
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .22); }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, .45); }
+}
+button, input, select { accent-color: var(--accent); transition: background .12s ease, border-color .12s ease, color .12s ease, box-shadow .12s ease; }
+button:focus-visible, input:focus-visible, select:focus-visible, tr:focus-visible, a:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px; }
-body { margin: 0; background: var(--bg); color: var(--text);
-  font: 13px/1.45 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; }
-main { max-width: 1080px; margin: 0 auto; padding: 16px 20px 24px; }
-h1 { font-size: 12px; font-weight: 600; line-height: 1.2; margin: 0; white-space: nowrap; }
-.report-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
+  font: 13px/1.45 "Pretendard Variable", Pretendard, Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 14px 20px 20px; }
+h1 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; margin: 0; white-space: nowrap; }
+.report-header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.links-menu { position: relative; }
+.links-trigger { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 4px; }
+.links-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 215px; padding: 5px;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow); }
+.links-popover[hidden] { display: none; }
+.bench-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 9px; border-radius: 7px;
+  text-decoration: none; color: var(--text); font-size: 12px; font-weight: 500; transition: background .12s ease, color .12s ease; }
+.bench-link small { color: var(--muted); font-size: 10.5px; font-weight: 400; display: block; margin-top: 1px; }
+.bench-link .ext { color: var(--muted); font-size: 11px; flex-shrink: 0; }
+.bench-link:hover { background: var(--row-hover); color: var(--accent); }
+.bench-link:hover .ext { color: var(--accent); }
 .header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; }
-.header-actions #q { flex: 0 1 200px; width: 200px; max-width: 200px; min-width: 120px; }
-.header-actions #q, .header-actions .quiet-button { height: 24px; padding: 1px 8px; border-radius: 6px; }
-.report-footer { margin-top: 6px; padding-top: 3px; border-top: 1px solid var(--line); }
+.header-actions #q { flex: 0 1 180px; width: 180px; max-width: 180px; min-width: 120px; }
+.header-actions #q, .header-actions .quiet-button { height: 26px; padding: 1px 9px; border-radius: 7px; }
+.report-footer { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
 .report-footer .sub { margin: 0; text-align: center; font-size: 11px; line-height: 1.3; }
-.sub { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
-.toolbar-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; margin-bottom: 6px; font-size: 12px; }
-.report-header .tabs { font-size: 12px; padding: 1px; gap: 1px; border-radius: 6px; }
-.report-header .tabs button { padding: 2px 7px; border-radius: 4px; }
-.report-header .tabs .dot { width: 6px; height: 6px; margin-right: 4px; }
-.toolbar-top select { height: 24px; box-sizing: border-box; padding: 1px 6px; border-radius: 6px; }
-.toolbar-top .sort-settings { margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--line); min-width: 0; flex-wrap: nowrap; height: 26px; }
-.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
-.tabs { display: flex; gap: 2px; background: var(--chip); padding: 3px; border-radius: 8px; flex-wrap: wrap; }
-.tabs button { border: 0; background: transparent; color: var(--muted); padding: 5px 8px;
+.sub { color: var(--muted); font-size: 11.5px; margin: 0 0 6px; }
+.toolbar-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; font-size: 12px;
+  padding: 5px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.report-header .tabs { font-size: 12px; padding: 2px; gap: 2px; border-radius: 8px; }
+.report-header .tabs button { padding: 3px 9px; border-radius: 6px; }
+.report-header .tabs .dot { width: 6px; height: 6px; margin-right: 5px; }
+.toolbar-top .sort-settings { margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--line); min-width: 0; flex-wrap: nowrap; height: 26px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.tabs { display: flex; gap: 2px; background: var(--chip); padding: 3px; border-radius: 9px; border: 1px solid var(--line); flex-wrap: wrap; }
+.tabs button { border: 0; background: transparent; color: var(--muted); padding: 5px 9px;
   border-radius: 7px; font: inherit; font-weight: 600; cursor: pointer; }
+.tabs button:hover:not(.on) { color: var(--text); }
 .tabs button.on { background: var(--panel); color: var(--text); font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  box-shadow: 0 1px 3px rgba(0,0,0,.16); }
 .tabs .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 input, select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
   border-radius: 8px; padding: 6px 10px; }
+input:hover, select:hover { border-color: var(--line-strong); }
+input:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 input { flex: 1; min-width: 160px; }
 #q { flex: 0 1 180px; width: 180px; min-width: 140px; }
-.filter-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
-.score-filter { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 64px; }
-.score-filter > label { color: var(--muted); font-size: 11px; line-height: 14px; text-align: center; white-space: nowrap; }
-.toolbar-top .score-filter select { width: 64px; min-width: 64px; height: 26px; text-align: center; padding: 2px 4px; }
-.score-filter:has(#released), .toolbar-top #released { width: 74px; }
-.toolbar-top #reset-scores { width: 24px; height: 24px; padding: 0; border-radius: 5px; font-size: 16px; line-height: 1; }
-.quiet-button { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
-  font: inherit; color: var(--text); background: var(--panel); cursor: pointer; }
-.quiet-button:hover { background: var(--row-hover); border-color: var(--accent); }
-.quiet-button:disabled { opacity: .45; cursor: default; }
+.filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.score-filter { display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 2px 0 8px;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; transition: border-color .12s ease; }
+.score-filter:hover { border-color: var(--line-strong); }
+.score-filter:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.score-filter > label { color: var(--muted); font-size: 11px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
+.toolbar-top .score-filter select { width: auto; min-width: 0; height: 24px; padding: 0 4px 0 2px; border: 0;
+  background: transparent; font-size: 11.5px; font-weight: 600; border-radius: 5px; cursor: pointer; }
+.toolbar-top .score-filter select:focus { box-shadow: none; }
+.toolbar-top .score-filter select option { background: var(--panel); color: var(--text); }
+.toolbar-top #reset-scores { width: 26px; height: 26px; padding: 0; border-radius: 7px; font-size: 14px; line-height: 1; }
+.quiet-button { border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px;
+  font: inherit; font-weight: 500; color: var(--text); background: var(--panel); cursor: pointer; }
+.quiet-button:hover:not(:disabled) { background: var(--row-hover); border-color: var(--accent); color: var(--accent); }
+.quiet-button:disabled { opacity: .4; cursor: default; }
 .reset-button { color: #986000; background: #fff3dc; border-color: #d8ae68; }
-.reset-button:hover { background: #ffe9bf; border-color: #b17a26; }
-.settings-toast { position: fixed; bottom: 16px; right: 16px; z-index: 5; padding: 9px 14px;
-  border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: var(--panel); }
+.reset-button:hover:not(:disabled) { background: #ffe9bf; border-color: #b17a26; color: #7c4d00; }
+.settings-toast { position: fixed; bottom: 18px; right: 18px; z-index: 5; padding: 10px 14px;
+  border: 1px solid var(--line-strong); border-radius: 10px; color: var(--text); background: var(--panel); box-shadow: var(--shadow); }
 .settings-toast:empty { display: none; }
 .quiet-button.feedback-success { color: var(--best); background: var(--best-bg);
   border-color: var(--best); box-shadow: 0 0 0 3px color-mix(in srgb, var(--best) 18%, transparent);
   animation: settings-feedback .22s ease-out; }
 .quiet-button.feedback-error, .settings-toast.feedback-error { border-color: #e57373; color: #c44343; }
 @keyframes settings-feedback { from { transform: scale(.94); } to { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .quiet-button.feedback-success { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .quiet-button.feedback-success { animation: none; } * { transition: none !important; } }
 @media (prefers-color-scheme: dark) {
-  .reset-button { color: #efc17b; background: #3b3025; border-color: #705537; }
-  .reset-button:hover { background: #4a3928; border-color: #b48a54; }
+  .reset-button { color: #efc17b; background: rgba(239, 193, 123, .12); border-color: rgba(239, 193, 123, .28); }
+  .reset-button:hover:not(:disabled) { background: rgba(239, 193, 123, .2); border-color: rgba(239, 193, 123, .5); color: #f6d59d; }
 }
 .sort-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .toggle { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
@@ -130,7 +168,7 @@ input { flex: 1; min-width: 160px; }
 .toggle input:checked::before { transform: translateX(10px); background: var(--panel); }
 #sort-order { color: var(--accent); flex: 0 1 auto; max-width: 240px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .compare-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.result-summary { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 250px; flex: 1 1 0; height: 26px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.result-summary { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 140px; flex: 1 1 0; height: 26px; color: var(--muted); font-size: 11px; white-space: nowrap; }
 #result-count { flex-shrink: 0; }
 .compare-shortcuts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; height: 26px; }
 .clear-separator { color: var(--muted); }
@@ -141,7 +179,7 @@ input { flex: 1; min-width: 160px; }
 .favorite-check { accent-color: #c99223; }
 .leaderboard th.favorite-heading { text-transform: none; }
 .compare-check:disabled { opacity: .3; cursor: default; }
-.leaderboard { height: 562px; overflow: auto; scrollbar-gutter: stable; overflow-anchor: none; }
+.leaderboard { max-height: 554px; overflow: auto; overflow-anchor: none; }
 .leaderboard table { table-layout: fixed; min-width: 828px; }
 .leaderboard th { height: 30px; padding: 4px 10px; line-height: 18px; }
 .leaderboard td { height: 26px; padding: 3px 10px; line-height: 18px; }
@@ -170,11 +208,12 @@ input { flex: 1; min-width: 160px; }
   border: 1px solid currentColor; border-radius: 4px; }
 #vs-result th { text-transform: none; letter-spacing: 0; white-space: normal; min-width: 120px; cursor: default; }
 #vs-result tbody tr { cursor: default; }
-#vs-result { height: 244px; overflow: auto; scrollbar-gutter: stable; overflow-anchor: none; }
+#vs-result { overflow: auto; overflow-anchor: none; }
+#vs-result.is-empty { border-style: dashed; background: transparent; box-shadow: none; }
+#vs-result.is-empty .empty { padding: 10px 14px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
 #vs-result table { table-layout: fixed; min-width: 600px; }
-#vs-result th { height: 58px; overflow: hidden; text-overflow: ellipsis; }
+#vs-result th { height: 42px; overflow: hidden; text-overflow: ellipsis; }
 #vs-result th:first-child { width: 90px; }
-#vs-result .empty { height: 100%; display: grid; place-items: center; }
 #vs-result td:not(:first-child), #vs-result th:not(:first-child) { text-align: right; }
 @media (max-width: 600px) {
   main { padding: 12px 10px 20px; }
@@ -185,55 +224,71 @@ input { flex: 1; min-width: 160px; }
   .toolbar-top .sort-settings { margin-left: 0; padding-left: 0; border-left: 0; }
   th, td { padding: 6px 8px; }
 }
-.comparison { margin-top: 16px; }
-.recommendations { margin-top: 16px; }
-.recommendations h2 { font-size: 15px; margin: 0; }
+.comparison { margin-top: 10px; }
+.comparison-meta { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.comparison-meta .sub { margin: 0; }
+.recommendations { margin-top: 10px; }
+.recommendations h2 { font-size: 13.5px; margin: 0; }
 .recommendation-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.recommendation-meta { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.recommendation-meta .sub { margin: 0; }
 .weight-control { display: inline-flex; align-items: center; gap: 8px; }
-.weight-control input { flex: none; width: 120px; min-width: 0; padding: 0; }
-#weight-label { min-width: 132px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-#recommendations-result { height: 218px; overflow: auto; scrollbar-gutter: stable; }
+.weight-control input { flex: none; width: 112px; min-width: 0; padding: 0; }
+#weight-label { min-width: 124px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#recommendations-result { overflow: auto; }
 #recommendations-result table { table-layout: fixed; min-width: 590px; }
-#recommendations-result th:first-child { width: 40px; }
-#recommendations-result th:nth-child(n+3) { width: 104px; }
+#recommendations-result th:first-child { width: 38px; }
+#recommendations-result th:nth-child(n+3) { width: 96px; }
+#recommendations-result td, #recommendations-result th { height: 26px; padding: 3px 10px; }
 #recommendations-result td.model { overflow: hidden; text-overflow: ellipsis; }
 #recommendations-result th, #recommendations-result tr { cursor: default; }
-.comparison h2 { font-size: 15px; margin: 0 0 8px; }
+.comparison h2 { font-size: 13.5px; margin: 0; }
+.compare-heading { margin-bottom: 6px; }
 .comparison select { min-width: 0; max-width: 100%; }
 .comparison label { display: flex; align-items: center; gap: 8px; }
 .comparison th:first-child, .comparison td:first-child { text-align: left; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; box-shadow: var(--shadow); }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 6px 10px; text-align: right; white-space: nowrap; }
-th + th, td + td { border-left: 1px solid var(--line); }
+#vs-result th + th, #vs-result td + td { border-left: 1px solid var(--line); }
 th:nth-child(2), td:nth-child(2) { text-align: left; }
-thead th { position: sticky; top: 0; background: var(--panel); border-bottom: 1px solid var(--line);
-  font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); cursor: pointer;
+thead th { position: sticky; top: 0; background: var(--panel-2); border-bottom: 1px solid var(--line-strong);
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); cursor: pointer;
   user-select: none; }
+thead th:hover { color: var(--text); }
 thead th.sorted { color: var(--accent); }
-tbody tr { border-top: 1px solid var(--line); cursor: pointer; }
+tbody tr { border-top: 1px solid var(--line); cursor: pointer; transition: background .1s ease; }
 tbody tr:hover { background: var(--row-hover); }
 tbody tr.sel { background: var(--row-hover); }
+.leaderboard tbody tr.sel td:first-child { box-shadow: inset 3px 0 var(--accent); }
 .leaderboard tr.favorite { background: var(--favorite-bg); }
 .leaderboard tr.favorite:hover, .leaderboard tr.favorite.sel { background: var(--favorite-hover); }
 .leaderboard tr.favorite td:first-child { box-shadow: inset 3px 0 var(--favorite-accent); }
 .leaderboard tr.favorite td.model { font-weight: 700; }
-td.rank { color: var(--muted); width: 36px; }
+td.rank { color: var(--muted); width: 36px; font-size: 12px; }
 td.model { font-weight: 500; }
 td.cost { font-weight: 600; }
 td.best { color: var(--best); font-weight: 700; }
 td.best span { padding: 0; }
 td.good { color: var(--good); }
 td.poor, td.none { color: var(--poor); }
-.legend { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; margin-top: 7px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 11px; margin-top: 8px; padding: 0 2px; }
 .legend b.best { color: var(--best); } .legend b.good { color: var(--good); } .legend b.poor { color: var(--poor); }
-.detail { margin-top: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-  padding: 10px 12px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px 12px; }
-.detail .name { grid-column: 1 / -1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shared-mark { color: var(--muted); font-size: 11px; margin-left: 1px; }
+.detail { margin-top: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+  padding: 8px 12px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px 8px; }
+.detail .name { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 600; }
+.detail .detail-meta { color: var(--muted); font-weight: 400; font-size: 11.5px; }
+.detail .detail-pill { font-size: 10.5px; font-weight: 500; color: var(--muted); background: var(--chip); padding: 1px 6px; border-radius: 999px; }
+.detail .detail-link { margin-left: auto; font-size: 11px; font-weight: 500; text-decoration: none; color: var(--accent);
+  padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); }
+.detail .detail-link:hover { text-decoration: underline; }
+.detail .kpi { background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; min-width: 0;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
 .detail .k, .detail .v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 800px) { .detail { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .detail { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.detail .k { color: var(--muted); font-size: 11px; } .detail .v { font-size: 13px; font-weight: 600; }
+@media (max-width: 900px) { .detail { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .detail { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.detail .k { color: var(--muted); font-size: 10.5px; } .detail .v { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .empty { padding: 24px; text-align: center; color: var(--muted); }
 a { color: var(--accent); }
 </style>
@@ -245,6 +300,10 @@ a { color: var(--accent); }
     <div class="tabs" id="tabs"></div>
     <div class="header-actions">
     <input id="q" type="search" aria-label="Search models" placeholder="Search models" title="Search model or maker; regex allowed.">
+    <div class="links-menu" id="links-menu">
+      <button class="quiet-button links-trigger" id="links-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="Open benchmark sites in a new tab.">Links ▾</button>
+      <div class="links-popover" id="links-popover" role="menu" hidden></div>
+    </div>
     <button class="quiet-button" id="save-defaults" type="button" aria-label="Save current settings and favorites as defaults" title="Save settings and favorites.">Save</button>
     <button class="quiet-button reset-button" id="reset-filters" type="button" aria-label="Restore defaults" title="Restore saved defaults; clear VS.">Reset</button>
     </div>
@@ -259,28 +318,28 @@ a { color: var(--accent); }
       </select>
     </div>
     <div class="score-filter">
-      <label for="released" title="Latest = each brand's two newest versions; months = released within that time.">Released</label>
+      <label for="released" title="Latest = each brand's two newest versions; months = released within that time.">Rel</label>
       <select id="released" title="Latest = each brand's two newest versions; months = released within that time.">
         <option value="latest">Latest</option><option value="6">6 mo</option>
         <option value="12">12 mo</option><option value="all">All</option>
       </select>
     </div>
     <div class="score-filter">
-      <label for="min-score" title="Minimum Intelligence; Any = no limit.">Intelligence</label>
+      <label for="min-score" title="Minimum Intelligence; Any = no limit.">Intel</label>
       <select id="min-score" title="Minimum Intelligence; Any = no limit."></select>
     </div>
     <div class="score-filter">
-      <label for="min-terminal" title="Minimum Terminal (%); Any = no limit.">Terminal</label>
+      <label for="min-terminal" title="Minimum Terminal (%); Any = no limit.">Term</label>
       <select id="min-terminal" title="Minimum Terminal (%); Any = no limit."></select>
     </div>
     <div class="score-filter">
-      <label for="min-agentic" title="Minimum Agentic; Any = no limit.">Agentic</label>
+      <label for="min-agentic" title="Minimum Agentic; Any = no limit.">Agent</label>
       <select id="min-agentic" title="Minimum Agentic; Any = no limit."></select>
     </div>
     <button class="quiet-button reset-button" id="reset-scores" type="button" aria-label="Reset minimum scores to Any" title="Set all minimum scores to Any.">↺</button>
     </div>
     <div class="sort-settings">
-      <label class="toggle" title="Sort by multiple columns; ties use displayed values."><input id="multi-sort" type="checkbox" role="switch">Multi-sort</label>
+      <label class="toggle" title="Sort by multiple columns; ties use displayed values."><input id="multi-sort" type="checkbox" role="switch">Multi</label>
     </div>
     <div class="result-summary"><span id="result-count" role="status"></span><span id="sort-order"></span></div>
     <div class="compare-shortcuts"><button class="quiet-button" id="jump-compare" type="button" title="Jump to comparison.">VS 0/4 ↓</button>
@@ -290,23 +349,29 @@ a { color: var(--accent); }
   <div class="card leaderboard" tabindex="0" role="region" aria-label="Model leaderboard"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <div class="legend">
     <span><b class="best">Best in view</b></span><span><b class="good">●</b> Top 30%</span>
-    <span><b class="poor">●</b> Bottom 30%</span><span>Click headers to sort · Check up to 4 models to compare</span>
+    <span><b class="poor">●</b> Bottom 30%</span><span>* Model-level LiveBench (shared across efforts)</span><span>Click headers to sort · Check up to 4 models to compare</span>
   </div>
   <div class="detail" id="detail"></div>
   <section class="comparison" aria-labelledby="vs-title" tabindex="-1">
-    <div class="compare-heading"><h2 id="vs-title">Compare <span id="compare-count">0 / 4</span></h2>
-      <button id="clear-compare" class="quiet-button" type="button">Clear</button></div>
-    <p class="sub">Compare 2–4 models. Green: first · Blue / yellow: middle · Amber: last. Ties share a color.</p>
+    <div class="compare-heading">
+      <div class="comparison-meta">
+        <h2 id="vs-title">Compare <span id="compare-count">0 / 4</span></h2>
+        <p class="sub">Green: first · Blue / yellow: middle · Amber: last</p>
+      </div>
+      <button id="clear-compare" class="quiet-button" type="button">Clear</button>
+    </div>
     <div class="card" id="vs-result" aria-live="polite"></div>
   </section>
   <section class="recommendations" aria-labelledby="recommendations-title">
     <div class="recommendation-heading">
-      <h2 id="recommendations-title">Recommended</h2>
+      <div class="recommendation-meta">
+        <h2 id="recommendations-title">Recommended</h2>
+        <p class="sub" id="recommendation-summary"></p>
+      </div>
       <label class="weight-control" for="cost-weight"><span id="weight-label"></span>
         <input id="cost-weight" type="range" min="0" max="100" step="10" value="60" aria-label="Cost weight as a percentage">
       </label>
     </div>
-    <p class="sub" id="recommendation-summary"></p>
     <div class="card" id="recommendations-result" aria-live="polite"></div>
   </section>
   <footer class="report-footer"><div class="sub" id="sub"></div></footer>
@@ -468,7 +533,8 @@ function cls(key, v, t) {
 function renderTabs() {
   $("tabs").innerHTML = Object.entries(D.makers).map(([k, [label, creator]]) => {
     const dot = creator && D.colors[creator] ? `<span class="dot" style="background:${D.colors[creator]}"></span>` : "";
-    return `<button data-k="${k}" class="${k === state.maker ? "on" : ""}">${dot}${label}</button>`;
+    const on = k === state.maker;
+    return `<button type="button" data-k="${k}" class="${on ? "on" : ""}" aria-pressed="${on}">${dot}${label}</button>`;
   }).join("");
 }
 
@@ -496,7 +562,10 @@ function render() {
     const cells = D.metrics.map(({ key }) => {
       const v = m[key], c = cls(key, v, t);
       const txt = v == null ? "–" : fmt[key](v);
-      return `<td class="${key} ${c}">${txt}</td>`;
+      const shared = key === "agentic" && v != null && m.lb_shared;
+      const mark = shared ? `<span class="shared-mark" aria-hidden="true">*</span>` : "";
+      const tip = shared ? ` title="Model-level LiveBench score (shared across effort levels)"` : "";
+      return `<td class="${key} ${c}"${tip}>${txt}${mark}</td>`;
     }).join("");
     const index = modelIndexes.get(m), checked = state.compare.includes(index), favorited = favorites.has(modelId(m));
     return `<tr data-i="${index}" tabindex="0" class="${state.sel === index ? "sel" : ""} ${favorited ? "favorite" : ""}">` +
@@ -548,13 +617,18 @@ function renderDetail(m) {
   m = m || { name: "No model selected", creator: "" };
   const f = (v, s) => v == null ? "–" : s(v);
   const items = [
-    ["Input / 1M", f(m.price_in, (v) => "$" + v.toFixed(1))], ["Output / 1M", f(m.price_out, (v) => "$" + v.toFixed(1))],
-    ["Output speed", f(m.tps, (v) => v.toFixed(1) + " tok/s")], ["First token", f(m.ttft, (v) => v.toFixed(1) + "s")],
-    ["Context", f(m.context, (v) => (v / 1000).toLocaleString() + "K")], ["LiveBench Coding", f(m.lb_coding, (v) => v.toFixed(1))],
+    ["In/1M", f(m.price_in, (v) => "$" + v.toFixed(1))], ["Out/1M", f(m.price_out, (v) => "$" + v.toFixed(1))],
+    ["Speed", f(m.tps, (v) => v.toFixed(1) + " t/s")], ["TTFT", f(m.ttft, (v) => v.toFixed(1) + "s")],
+    ["Context", f(m.context, (v) => (v / 1000).toLocaleString() + "K")],
+    ["LB Coding", f(m.lb_coding, (v) => v.toFixed(1) + (m.lb_shared ? "*" : ""))],
   ];
-  $("detail").innerHTML = `<div class="name" style="color:${D.colors[m.creator] || "inherit"}">${escapeHTML(m.name)}
-    <span style="color:var(--muted);font-weight:400"> · ${escapeHTML(m.creator)}${m.released ? " · " + escapeHTML(m.released) : ""}</span></div>` +
-    items.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  const modelUrl = m.slug ? `https://artificialanalysis.ai/models/${encodeURIComponent(m.slug)}` : null;
+  $("detail").innerHTML = `<div class="name" style="color:${D.colors[m.creator] || "inherit"}"><span>${escapeHTML(m.name)}</span>` +
+    (m.creator ? `<span class="detail-meta">${escapeHTML(m.creator)}</span>` : "") +
+    (m.released ? `<span class="detail-pill">${escapeHTML(m.released)}</span>` : "") +
+    (modelUrl ? `<a class="detail-link" href="${modelUrl}" target="_blank" rel="noopener noreferrer">Model page ↗</a>` : "") +
+    `</div>` +
+    items.map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
 }
 
 function renderComparison() {
@@ -567,6 +641,7 @@ function renderComparison() {
   $("clear-favorites").disabled = favorites.size === 0;
   $("clear-compare-top").disabled = models.length === 0;
   $("clear-compare").disabled = models.length === 0;
+  container.classList.toggle("is-empty", models.length < 2);
   if (models.length < 2) {
     const message = document.createElement("div"); message.className = "empty";
     message.textContent = models.length ? `${models[0].name} selected. Check another model.` : "Check 2 to 4 models in the VS column to compare.";
@@ -587,7 +662,8 @@ function renderComparison() {
     const fastest = key === "time" ? Math.min(...values) : null;
     for (const model of models) {
       const value = model[key], cell = row.insertCell();
-      cell.textContent = value == null ? "–" : fmt[key](value);
+      const shared = key === "agentic" && value != null && model.lb_shared;
+      cell.textContent = value == null ? "–" : fmt[key](value) + (shared ? "*" : "");
       if (value == null) cell.title = "No data";
       else if (ranked.length === 1) cell.title = values.length > 1 ? "Tie among available values" : "Only available value";
       else {
@@ -597,6 +673,7 @@ function renderComparison() {
         cell.title = `Rank ${rank + 1} of ${ranked.length}`;
         if (values.filter((v) => v === value).length > 1) cell.title += " · Tie";
       }
+      if (shared) cell.title += " · Model-level score (shared across efforts)";
       if (key === "time" && value != null && fastest > 0 && value > fastest) {
         cell.title += ` · ${((value / fastest - 1) * 100).toFixed(1)}% slower than fastest`;
       }
@@ -683,7 +760,9 @@ $("body").addEventListener("change", (e) => {
 
 $("tabs").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
-  state.maker = b.dataset.k; state.sel = null; renderTabs(); render();
+  const k = b.dataset.k;
+  state.maker = k === state.maker ? "all" : k;
+  state.sel = null; renderTabs(); render();
 });
 $("head").addEventListener("click", (e) => {
   const th = e.target.closest("th[data-k]"); if (!th) return;
@@ -773,6 +852,24 @@ $("save-defaults").addEventListener("click", () => {
   } catch { settingsFeedback("save-defaults", "Could not save defaults in this browser.", true); }
 });
 
+const BENCH_LINKS = [
+  ["Artificial Analysis", D.sources.aa, "Leaderboard & pricing"],
+  ["LiveBench", D.sources.lb, "Agentic & coding"],
+  ["Chatbot Arena", D.sources.arena, "Human preference"],
+  ["SWE-bench", D.sources.swe, "Real-world coding"],
+].filter(([, url]) => url);
+const linksTrigger = $("links-trigger"), linksPopover = $("links-popover");
+linksPopover.innerHTML = BENCH_LINKS.map(([label, url, desc]) =>
+  `<a class="bench-link" role="menuitem" href="${url}" target="_blank" rel="noopener noreferrer"><span>${escapeHTML(label)}<small>${escapeHTML(desc)}</small></span><span class="ext" aria-hidden="true">↗</span></a>`
+).join("");
+const setLinksOpen = (open) => {
+  linksPopover.hidden = !open;
+  linksTrigger.setAttribute("aria-expanded", String(open));
+};
+linksTrigger.addEventListener("click", (e) => { e.stopPropagation(); setLinksOpen(linksPopover.hidden); });
+linksPopover.addEventListener("click", () => setLinksOpen(false));
+document.addEventListener("click", (e) => { if (!e.target.closest("#links-menu")) setLinksOpen(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !linksPopover.hidden) { setLinksOpen(false); linksTrigger.focus(); } });
 $("sub").innerHTML = `Collected ${D.fetched} · <a href="${D.sources.aa}" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>` +
   (D.lbDate ? ` · <a href="${D.sources.lb}" target="_blank" rel="noopener noreferrer">LiveBench</a>` : " · LiveBench unavailable") +
   D.warnings.map((w) => ` · <strong>${escapeHTML(w)}</strong>`).join("");
