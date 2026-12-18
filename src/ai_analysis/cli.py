@@ -103,7 +103,7 @@ def main() -> int:
     ap.add_argument("--top", type=int, default=20, help="점수 상위 N개만 표시 (기본 20, 0=전부)")
     ap.add_argument("--min", type=float, choices=[0, 40, 45, 50, 55, 60], default=40.0, help="Minimum Intelligence (default 40; 0=Any)")
     ap.add_argument("--min-terminal", type=float, choices=[0, 40, 45, 50, 55, 60], default=0.0, help="Minimum Terminal percentage, AND with --min (default 0)")
-    ap.add_argument("--min-agentic", type=float, choices=[0, 50, 60, 70, 75, 80], default=0.0, help="Minimum Agentic, AND with the other minimums (default 0)")
+    ap.add_argument("--min-agentic", type=float, choices=[0, 70, 75, 80], default=0.0, help="Minimum Agentic, AND with the other minimums (default 0)")
     ap.add_argument("--released", choices=d.RELEASED, default="latest", help="latest = each brand's two newest versions (default), 6/12 = last N months, all = no limit")
     ap.add_argument("--filter", help="모델명/제작사 정규식 필터 (예: 'opus|sol')")
     ap.add_argument("--refresh", action="store_true", default=True, help="Fetch current source data (default)")

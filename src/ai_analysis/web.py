@@ -93,7 +93,7 @@ body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smooth
   font: 13px/1.45 "Pretendard Variable", Pretendard, Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; }
 main { max-width: 930px; margin: 0 auto; padding: 14px 20px 20px; }
 h1 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; margin: 0; white-space: nowrap; }
-.report-header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.report-header { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 8px; }
 .links-menu { position: relative; }
 .links-trigger { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 4px; }
 .links-popover { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 215px; padding: 5px;
@@ -115,8 +115,18 @@ h1 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 .toolbar-top { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 8px; font-size: 12px;
   padding: 5px 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
 .report-header .tabs { font-size: 12px; padding: 2px; gap: 2px; border-radius: 8px; }
-.report-header .tabs button { padding: 3px 9px; border-radius: 6px; }
-.report-header .tabs .dot { width: 6px; height: 6px; margin-right: 5px; }
+.report-header .tabs button { padding: 3px 8px; border-radius: 6px; }
+.report-header .tabs .dot { width: 6px; height: 6px; margin-right: 4px; }
+.maker-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.tabs.is-multi button[data-k]:not([data-k="all"]):not(.on) { opacity: .48; }
+.tabs.is-multi button[data-k]:not([data-k="all"]):not(.on):hover { opacity: .82; }
+.maker-toggle { gap: 4px; font-size: 11px; font-weight: 500; color: var(--muted); padding: 0 2px; }
+.maker-toggle:hover { color: var(--text); }
+.maker-toggle input { width: 24px; height: 14px; padding: 2px; border: 1px solid var(--line-strong); }
+.maker-toggle input::before { width: 8px; height: 8px; }
+.maker-toggle input:checked { border-color: var(--accent); }
+.maker-toggle input:checked::before { transform: translateX(10px); }
+.maker-toggle input:checked + span { color: var(--accent); font-weight: 600; }
 .toolbar-top .sort-settings { margin-left: 2px; padding-left: 6px; border-left: 1px solid var(--line); min-width: 0; flex-wrap: nowrap; height: 26px; }
 .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .tabs { display: flex; gap: 2px; background: var(--chip); padding: 3px; border-radius: 9px; border: 1px solid var(--line); flex-wrap: wrap; }
@@ -316,7 +326,10 @@ a { color: var(--accent); }
 <main>
   <header class="report-header">
     <h1>AI Comparison</h1>
-    <div class="tabs" id="tabs"></div>
+    <div class="maker-controls">
+      <div class="tabs" id="tabs"></div>
+      <label class="toggle maker-toggle" title="Toggle multi-provider mode: click providers to exclude or include them."><input id="maker-multi" type="checkbox" role="switch"><span>Multi</span></label>
+    </div>
     <div class="header-actions">
     <div class="links-menu" id="links-menu">
       <button class="quiet-button links-trigger" id="links-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="Open benchmark sites in a new tab.">Links ▾</button>
@@ -398,7 +411,9 @@ a { color: var(--accent); }
 <div id="settings-status" class="settings-toast" role="status"></div>
 <script>
 const D = /*DATA*/null;
-const state = { maker: "all", top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, released: "latest", sort: "cost", desc: false, sel: null, ...D.view, compare: [], multi: false, sortKeys: [], costWeight: 60 };
+const state = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, released: "latest", sort: "cost", desc: false, sel: null, ...D.view, compare: [], multi: false, sortKeys: [], costWeight: 60 };
+const MAKER_KEYS = Object.keys(D.makers).filter((k) => k !== "all");
+state.makers = state.maker && state.maker !== "all" && Object.hasOwn(D.makers, state.maker) ? [state.maker] : [];
 const $ = (id) => document.getElementById(id);
 const metric = (k) => D.metrics.find((m) => m.key === k);
 const modelIndexes = new Map(D.models.map((model, index) => [model, index]));
@@ -475,13 +490,21 @@ function toggleFavorite(index, checked) {
 const MINIMUMS = [
   { id: "min-score", key: "min", value: (m) => m.score, options: [0, 40, 45, 50, 55, 60] },
   { id: "min-terminal", key: "terminalMin", value: (m) => m.tb == null ? null : m.tb * 100, options: [0, 40, 45, 50, 55, 60] },
-  { id: "min-agentic", key: "agenticMin", value: (m) => m.agentic, options: [0, 50, 60, 70, 75, 80] },
+  { id: "min-agentic", key: "agenticMin", value: (m) => m.agentic, options: [0, 70, 75, 80] },
 ].map((f) => ({ ...f, available: D.models.some((m) => f.value(m) != null) }));
 function restoreSettings(source, useExplicit = true) {
   try {
     const saved = JSON.parse(source === undefined ? localStorage.getItem(STORAGE_KEY) || localStorage.getItem(DEFAULT_KEY) : source);
     if (saved && typeof saved === "object") {
-      if (Object.hasOwn(D.makers, saved.maker)) state.maker = saved.maker;
+      if (typeof saved.makerMulti === "boolean") state.makerMulti = saved.makerMulti;
+      if (Array.isArray(saved.makers)) {
+        state.makers = [...new Set(saved.makers.filter((k) => MAKER_KEYS.includes(k)))];
+        if (!state.makerMulti && state.makers.length > 1) state.makers = [state.makers[0]];
+        state.maker = state.makers.length === 1 ? state.makers[0] : "all";
+      } else if (Object.hasOwn(D.makers, saved.maker)) {
+        state.maker = saved.maker;
+        state.makers = saved.maker === "all" ? [] : [saved.maker];
+      }
       if (Number.isInteger(saved.top) && saved.top >= 0) state.top = saved.top;
       if (typeof saved.q === "string") state.q = saved.q;
       if ([...$("released").options].some((o) => o.value === saved.released)) state.released = saved.released;
@@ -501,13 +524,16 @@ function restoreSettings(source, useExplicit = true) {
   } catch { /* Storage may be unavailable or contain invalid JSON. */ }
   const explicit = useExplicit ? D.view.explicit || [] : [];
   for (const key of explicit) if (["maker", "sort", "top", "q", "min", "terminalMin", "agenticMin", "released"].includes(key)) state[key] = D.view[key];
+  if (explicit.includes("maker")) state.makers = state.maker === "all" ? [] : [state.maker];
+  if (state.makers.length === MAKER_KEYS.length) state.makers = [];
+  state.maker = state.makers.length === 1 ? state.makers[0] : "all";
   for (const { key, options } of MINIMUMS) state[key] = options.filter((v) => v <= state[key]).at(-1) ?? 0;
   if (explicit.includes("sort")) state.desc = false;
   if (!state.sortKeys.length || explicit.includes("sort")) state.sortKeys = [{ key: state.sort, desc: state.desc }];
   if (state.multi) { state.sort = state.sortKeys[0].key; state.desc = state.sortKeys[0].desc; }
 }
 function settingsSnapshot() {
-  return { maker: state.maker, top: state.top, q: state.q,
+  return { maker: state.maker, makers: state.makers, makerMulti: state.makerMulti, top: state.top, q: state.q,
       min: state.min, terminalMin: state.terminalMin, agenticMin: state.agenticMin, released: state.released, sort: state.sort, desc: state.desc,
       multi: state.multi, sortKeys: state.sortKeys, costWeight: state.costWeight,
       compare: state.compare.map((i) => JSON.stringify([D.models[i].creator, D.models[i].name])) };
@@ -529,9 +555,8 @@ const fmt = {
 };
 
 function matchesMaker(m) {
-  if (state.maker === "all") return true;
-  if (state.maker === "other") return !D.named.includes(m.creator);
-  return m.creator === D.makers[state.maker][1];
+  if (!state.makers.length) return true;
+  return state.makers.some((k) => k === "other" ? !D.named.includes(m.creator) : m.creator === D.makers[k][1]);
 }
 
 function matchesRelease(m) {
@@ -592,11 +617,15 @@ function cls(key, v, t) {
 }
 
 function renderTabs() {
-  $("tabs").innerHTML = Object.entries(D.makers).map(([k, [label, creator]]) => {
+  const tabs = $("tabs");
+  tabs.classList.toggle("is-multi", state.makerMulti);
+  tabs.innerHTML = Object.entries(D.makers).map(([k, [label, creator]]) => {
     const dot = creator && D.colors[creator] ? `<span class="dot" style="background:${makerVar(creator)}"></span>` : "";
-    const on = k === state.maker;
+    const allActive = state.makers.length === 0;
+    const on = k === "all" ? allActive : (state.makerMulti ? (allActive || state.makers.includes(k)) : state.makers.includes(k));
     return `<button type="button" data-k="${k}" class="${on ? "on" : ""}" aria-pressed="${on}">${dot}${label}</button>`;
   }).join("");
+  $("maker-multi").checked = state.makerMulti;
 }
 
 function render() {
@@ -827,7 +856,22 @@ $("body").addEventListener("change", (e) => {
 $("tabs").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   const k = b.dataset.k;
-  state.maker = k === state.maker ? "all" : k;
+  if (k === "all") {
+    state.makers = [];
+  } else if (state.makerMulti) {
+    const current = state.makers.length === 0 ? [...MAKER_KEYS] : state.makers;
+    const next = current.includes(k) ? current.filter((x) => x !== k) : [...current, k];
+    state.makers = (next.length === 0 || next.length === MAKER_KEYS.length) ? [] : next;
+  } else {
+    state.makers = state.makers.length === 1 && state.makers[0] === k ? [] : [k];
+  }
+  state.maker = state.makers.length === 1 ? state.makers[0] : "all";
+  state.sel = null; renderTabs(); render();
+});
+$("maker-multi").addEventListener("change", (e) => {
+  state.makerMulti = e.target.checked;
+  if (!state.makerMulti && state.makers.length > 1) state.makers = [state.makers[0]];
+  state.maker = state.makers.length === 1 ? state.makers[0] : "all";
   state.sel = null; renderTabs(); render();
 });
 $("head").addEventListener("click", (e) => {
@@ -872,7 +916,7 @@ $("reset-scores").addEventListener("click", () => {
   settingsFeedback("reset-scores", "Minimum scores set to Any");
 });
 $("reset-filters").addEventListener("click", () => {
-  Object.assign(state, { maker: "all", top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 });
+  Object.assign(state, { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 });
   let defaults = null;
   try { defaults = localStorage.getItem(DEFAULT_KEY); } catch { /* Built-in defaults remain available. */ }
   restoreSettings(defaults, false);
