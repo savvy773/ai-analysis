@@ -46,6 +46,7 @@ TEMPLATE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Model Comparison</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='1' y2='1'%3E%3Cstop stop-color='%23292e4b'/%3E%3Cstop offset='1' stop-color='%23141827'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='8' width='240' height='240' rx='54' fill='url(%23b)'/%3E%3Crect x='10' y='10' width='236' height='236' rx='52' fill='none' stroke='%2359638c' stroke-width='3'/%3E%3Crect x='49' y='129' width='38' height='70' rx='10' fill='%237aa2f7'/%3E%3Crect x='109' y='95' width='38' height='104' rx='10' fill='%235fd3a5'/%3E%3Crect x='169' y='112' width='38' height='87' rx='10' fill='%23b8a0ef'/%3E%3Cpath d='M68 100 128 61 188 82' fill='none' stroke='%23edf2ff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='68' cy='100' r='8' fill='%23edf2ff'/%3E%3Ccircle cx='128' cy='61' r='8' fill='%23edf2ff'/%3E%3Ccircle cx='188' cy='82' r='8' fill='%23edf2ff'/%3E%3C/svg%3E">
 <style>
 :root {
   color-scheme: light dark;
@@ -56,6 +57,7 @@ TEMPLATE = r"""<!doctype html>
   --row-hover: #f1f5ff; --chip: #eef2fa;
   --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .04);
   --favorite-bg: #fff9e6; --favorite-hover: #fff1c7; --favorite-accent: #c58214;
+  --maker-Anthropic: #c84b17; --maker-OpenAI: #0b875b; --maker-Google: #1d56d8; --maker-fade: #9aa7bd;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -66,6 +68,7 @@ TEMPLATE = r"""<!doctype html>
     --row-hover: #1e2436; --chip: #1e2233;
     --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .22);
     --favorite-bg: rgba(229, 184, 90, .11); --favorite-hover: rgba(229, 184, 90, .18); --favorite-accent: #e5b85a;
+    --maker-Anthropic: #ff9463; --maker-OpenAI: #3ee39f; --maker-Google: #6ea8ff; --maker-fade: #4c566e;
   }
 }
 * { box-sizing: border-box; }
@@ -88,7 +91,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, tr:focus-visibl
   outline: 2px solid var(--accent); outline-offset: 2px; }
 body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
   font: 13px/1.45 "Pretendard Variable", Pretendard, Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; }
-main { max-width: 1120px; margin: 0 auto; padding: 14px 20px 20px; }
+main { max-width: 930px; margin: 0 auto; padding: 14px 20px 20px; }
 h1 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; margin: 0; white-space: nowrap; }
 .report-header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .links-menu { position: relative; }
@@ -104,17 +107,17 @@ h1 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 .bench-link:hover { background: var(--row-hover); color: var(--accent); }
 .bench-link:hover .ext { color: var(--accent); }
 .header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; }
-.header-actions #q { flex: 0 1 180px; width: 180px; max-width: 180px; min-width: 120px; }
+.header-actions #q { flex: 0 1 150px; width: 150px; max-width: 150px; min-width: 110px; }
 .header-actions #q, .header-actions .quiet-button { height: 26px; padding: 1px 9px; border-radius: 7px; }
 .report-footer { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
 .report-footer .sub { margin: 0; text-align: center; font-size: 11px; line-height: 1.3; }
 .sub { color: var(--muted); font-size: 11.5px; margin: 0 0 6px; }
-.toolbar-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; font-size: 12px;
-  padding: 5px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.toolbar-top { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 8px; font-size: 12px;
+  padding: 5px 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
 .report-header .tabs { font-size: 12px; padding: 2px; gap: 2px; border-radius: 8px; }
 .report-header .tabs button { padding: 3px 9px; border-radius: 6px; }
 .report-header .tabs .dot { width: 6px; height: 6px; margin-right: 5px; }
-.toolbar-top .sort-settings { margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--line); min-width: 0; flex-wrap: nowrap; height: 26px; }
+.toolbar-top .sort-settings { margin-left: 2px; padding-left: 6px; border-left: 1px solid var(--line); min-width: 0; flex-wrap: nowrap; height: 26px; }
 .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .tabs { display: flex; gap: 2px; background: var(--chip); padding: 3px; border-radius: 9px; border: 1px solid var(--line); flex-wrap: wrap; }
 .tabs button { border: 0; background: transparent; color: var(--muted); padding: 5px 9px;
@@ -129,14 +132,14 @@ input:hover, select:hover { border-color: var(--line-strong); }
 input:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 input { flex: 1; min-width: 160px; }
 #q { flex: 0 1 180px; width: 180px; min-width: 140px; }
-.filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.score-filter { display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 2px 0 8px;
+.filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.score-filter { display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 1px 0 6px;
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; transition: border-color .12s ease; }
 .score-filter:hover { border-color: var(--line-strong); }
 .score-filter:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .score-filter > label { color: var(--muted); font-size: 11px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
-.toolbar-top .score-filter select { width: auto; min-width: 0; height: 24px; padding: 0 4px 0 2px; border: 0;
-  background: transparent; font-size: 11.5px; font-weight: 600; border-radius: 5px; cursor: pointer; }
+.toolbar-top .score-filter select { width: auto; min-width: 0; height: 24px; padding: 0 2px 0 2px; border: 0;
+  background: transparent; font-size: 11px; font-weight: 600; border-radius: 5px; cursor: pointer; }
 .toolbar-top .score-filter select:focus { box-shadow: none; }
 .toolbar-top .score-filter select option { background: var(--panel); color: var(--text); }
 .toolbar-top #reset-scores { width: 26px; height: 26px; padding: 0; border-radius: 7px; font-size: 14px; line-height: 1; }
@@ -160,7 +163,7 @@ input { flex: 1; min-width: 160px; }
   .reset-button:hover:not(:disabled) { background: rgba(239, 193, 123, .2); border-color: rgba(239, 193, 123, .5); color: #f6d59d; }
 }
 .sort-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.toggle { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+.toggle { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; }
 .toggle input { appearance: none; flex: none; min-width: 0; width: 28px; height: 17px; margin: 0;
   padding: 2px; border-radius: 12px; background: var(--line); cursor: pointer; }
 .toggle input::before { content: ""; display: block; width: 11px; height: 11px; border-radius: 50%;
@@ -169,31 +172,33 @@ input { flex: 1; min-width: 160px; }
 .toggle input:checked::before { transform: translateX(10px); background: var(--panel); }
 #sort-order { color: var(--accent); flex: 0 1 auto; max-width: 240px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .compare-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.result-summary { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 140px; flex: 1 1 0; height: 26px; color: var(--muted); font-size: 11px; white-space: nowrap; }
-#result-count { flex-shrink: 0; }
-.compare-shortcuts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; height: 26px; }
+.result-summary { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; flex: 1 1 auto; height: 26px; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; }
+#result-count { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.compare-shortcuts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; height: 26px; }
 .clear-separator { color: var(--muted); }
-.compare-shortcuts .quiet-button { padding: 2px 8px; font-size: 11px; }
-#jump-compare { width: 84px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.compare-shortcuts .quiet-button { padding: 2px 6px; font-size: 11px; }
+#jump-compare { width: auto; min-width: 60px; color: var(--accent); font-variant-numeric: tabular-nums; }
 .comparison .sub { margin: 4px 0 8px; }
 .compare-check, .favorite-check { min-width: 0; width: 16px; height: 16px; margin: 0; vertical-align: middle; cursor: pointer; }
 .favorite-check { accent-color: #c99223; }
 .leaderboard th.favorite-heading { text-transform: none; }
 .compare-check:disabled { opacity: .3; cursor: default; }
-.leaderboard { max-height: 554px; overflow: auto; overflow-anchor: none; }
-.leaderboard table { table-layout: fixed; min-width: 828px; }
+.leaderboard { max-height: clamp(700px, calc(100vh - 190px), 1040px); overflow: auto; overflow-anchor: none; }
+.leaderboard table { table-layout: fixed; min-width: 720px; }
 .leaderboard th { height: 30px; padding: 4px 10px; line-height: 18px; }
 .leaderboard td { height: 26px; padding: 3px 10px; line-height: 18px; }
 .leaderboard thead th { z-index: 1; }
-.leaderboard th:first-child { width: 38px; }
-.leaderboard th[data-k="cost"], .leaderboard th[data-k="time"] { width: 88px; }
-.leaderboard th[data-k="score"] { width: 126px; }
-.leaderboard th[data-k="tb"], .leaderboard th[data-k="agentic"] { width: 104px; }
-.leaderboard th:nth-last-child(2) { width: 32px; }
-.leaderboard th:last-child { width: 44px; }
+.leaderboard th:first-child { width: 36px; }
+.leaderboard th[data-k="cost"] { width: 80px; }
+.leaderboard th[data-k="time"] { width: 88px; }
+.leaderboard th[data-k="score"] { width: 82px; }
+.leaderboard th[data-k="tb"], .leaderboard th[data-k="agentic"] { width: 88px; }
+.leaderboard th:nth-last-child(2) { width: 38px; }
+.leaderboard th:last-child { width: 42px; }
 .leaderboard th:nth-last-child(-n+2), .leaderboard td:nth-last-child(-n+2) { text-align: center; padding-left: 4px; padding-right: 4px; }
 .leaderboard td.model { overflow: hidden; text-overflow: ellipsis; }
-.sort-indicator { display: inline-block; min-width: 28px; text-align: left; font-size: 10px; }
+.sort-indicator { display: inline-block; margin-left: 3px; font-size: 10px; }
+.sort-indicator:empty { display: none; }
 .sort-button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 #q[aria-invalid="true"] { border-color: #e57373; }
 .rank-middle-good { color: #245b9c; background: #eaf2ff; }
@@ -249,9 +254,9 @@ input { flex: 1; min-width: 160px; }
   background: var(--panel); border: 2px solid var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.32); }
 #weight-label { min-width: 124px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 #recommendations-result { overflow: auto; }
-#recommendations-result table { table-layout: fixed; min-width: 590px; }
-#recommendations-result th:first-child { width: 38px; }
-#recommendations-result th:nth-child(n+3) { width: 96px; }
+#recommendations-result table { table-layout: fixed; min-width: 520px; }
+#recommendations-result th:first-child { width: 34px; }
+#recommendations-result th:nth-child(n+3) { width: 84px; }
 #recommendations-result td, #recommendations-result th { height: 26px; padding: 3px 10px; }
 #recommendations-result td.model { overflow: hidden; text-overflow: ellipsis; }
 #recommendations-result th, #recommendations-result tr { cursor: default; }
@@ -280,27 +285,28 @@ tbody tr.sel { background: var(--row-hover); }
 .leaderboard tr.favorite td.model { font-weight: 700; }
 td.rank { color: var(--muted); width: 36px; font-size: 12px; }
 td.model { font-weight: 500; }
+td.model.tier-top { font-weight: 600; }
+td.model.tier-low { font-weight: 400; }
 td.cost { font-weight: 600; }
 td.best { color: var(--best); font-weight: 700; }
 td.best span { padding: 0; }
 td.good { color: var(--good); }
 td.poor, td.none { color: var(--poor); }
-.legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 11px; margin-top: 8px; padding: 0 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; margin-top: 7px; padding: 0 2px; }
 .legend b.best { color: var(--best); } .legend b.good { color: var(--good); } .legend b.poor { color: var(--poor); }
 .shared-mark { color: var(--muted); font-size: 11px; margin-left: 1px; }
 .detail { margin-top: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
-  padding: 8px 12px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px 8px; }
-.detail .name { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 600; }
+  padding: 8px 12px; display: flex; flex-direction: column; gap: 7px; }
+.detail .name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 600; }
 .detail .detail-meta { color: var(--muted); font-weight: 400; font-size: 11.5px; }
 .detail .detail-pill { font-size: 10.5px; font-weight: 500; color: var(--muted); background: var(--chip); padding: 1px 6px; border-radius: 999px; }
 .detail .detail-link { margin-left: auto; font-size: 11px; font-weight: 500; text-decoration: none; color: var(--accent);
   padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); }
 .detail .detail-link:hover { text-decoration: underline; }
-.detail .kpi { background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; min-width: 0;
-  display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-.detail .k, .detail .v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 900px) { .detail { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .detail { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.detail-kpis { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.detail .kpi { background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; min-width: 0;
+  display: inline-flex; align-items: baseline; gap: 7px; }
+.detail .k, .detail .v { white-space: nowrap; }
 .detail .k { color: var(--muted); font-size: 10.5px; } .detail .v { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .empty { padding: 24px; text-align: center; color: var(--muted); }
 a { color: var(--accent); }
@@ -338,7 +344,7 @@ a { color: var(--accent); }
       </select>
     </div>
     <div class="score-filter">
-      <label for="min-score" title="Minimum Intelligence; Any = no limit.">Intel</label>
+      <label for="min-score" title="Minimum Intelligence; Any = no limit.">Intelli</label>
       <select id="min-score" title="Minimum Intelligence; Any = no limit."></select>
     </div>
     <div class="score-filter">
@@ -396,6 +402,48 @@ const state = { maker: "all", top: 20, q: "", min: 40, terminalMin: 0, agenticMi
 const $ = (id) => document.getElementById(id);
 const metric = (k) => D.metrics.find((m) => m.key === k);
 const modelIndexes = new Map(D.models.map((model, index) => [model, index]));
+const familyId = (m) => m.slug || m.name.replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
+const makerTierMap = (() => {
+  const byCreator = new Map();
+  for (const m of D.models) {
+    if (!D.colors[m.creator]) continue;
+    const fam = familyId(m);
+    let families = byCreator.get(m.creator);
+    if (!families) byCreator.set(m.creator, families = new Map());
+    const cur = families.get(fam) || { score: -Infinity, price: -Infinity, hasLatest: false };
+    if (m.score > cur.score) cur.score = m.score;
+    if ((m.price_out ?? -Infinity) > cur.price) cur.price = m.price_out;
+    if (!m.old) cur.hasLatest = true;
+    families.set(fam, cur);
+  }
+  const map = new Map();
+  for (const [creator, families] of byCreator) {
+    const ranked = [...families.entries()]
+      .sort((a, b) => Number(b[1].hasLatest) - Number(a[1].hasLatest) || b[1].score - a[1].score || b[1].price - a[1].price);
+    const activeCount = ranked.filter(([, v]) => v.hasLatest).length || ranked.length;
+    ranked.forEach(([fam, info], i) => {
+      if (!info.hasLatest && activeCount > 0) {
+        map.set(`${creator}|${fam}`, { pct: 40, cls: "tier-low" });
+        return;
+      }
+      const ratio = activeCount <= 1 ? 1 : 1 - i / (activeCount - 1);
+      const pct = Math.round(44 + ratio * 56);
+      const cls = ratio >= 0.85 ? "tier-top" : ratio <= 0.35 ? "tier-low" : "";
+      map.set(`${creator}|${fam}`, { pct, cls });
+    });
+  }
+  return map;
+})();
+function makerVar(creator) {
+  return D.colors[creator] ? `var(--maker-${creator}, ${D.colors[creator]})` : "";
+}
+function modelTone(m) {
+  const base = makerVar(m?.creator);
+  if (!base) return { color: "inherit", cls: "" };
+  const tier = makerTierMap.get(`${m.creator}|${familyId(m)}`) || { pct: 100, cls: "" };
+  const color = tier.pct >= 100 ? base : `color-mix(in srgb, ${base} ${tier.pct}%, var(--maker-fade))`;
+  return { color, cls: tier.cls };
+}
 const STORAGE_KEY = "ai-analysis.ui.v1";
 const DEFAULT_KEY = "ai-analysis.defaults.v1";
 const FAVORITES_KEY = "ai-analysis.favorites.v1";
@@ -545,7 +593,7 @@ function cls(key, v, t) {
 
 function renderTabs() {
   $("tabs").innerHTML = Object.entries(D.makers).map(([k, [label, creator]]) => {
-    const dot = creator && D.colors[creator] ? `<span class="dot" style="background:${D.colors[creator]}"></span>` : "";
+    const dot = creator && D.colors[creator] ? `<span class="dot" style="background:${makerVar(creator)}"></span>` : "";
     const on = k === state.maker;
     return `<button type="button" data-k="${k}" class="${on ? "on" : ""}" aria-pressed="${on}">${dot}${label}</button>`;
   }).join("");
@@ -564,14 +612,16 @@ function render() {
   $("sort-order").title = $("sort-order").textContent;
   $("multi-sort").checked = state.multi; $("released").value = state.released;
   const reasons = Object.entries(hidden).filter(([, v]) => v.length);
-  $("result-count").textContent = $("q").getAttribute("aria-invalid") === "true" ? "Invalid search pattern" : `${list.length} / ${D.models.length} models` + (reasons.length ? ` · hidden: ${reasons.map(([k, v]) => `${v.length} ${k}`).join(", ")}` : "");
-  $("result-count").title = reasons.map(([k, v]) => `${k}:\n${v.map((m) => m.name).join("\n")}`).join("\n\n");
+  $("result-count").textContent = $("q").getAttribute("aria-invalid") === "true" ? "Invalid search" : `${list.length}/${D.models.length}` + (reasons.length ? ` (-${reasons.reduce((sum, [, v]) => sum + v.length, 0)})` : "");
+  $("result-count").title = `${list.length} / ${D.models.length} models` + (reasons.length ? "\n\n" + reasons.map(([k, v]) => `${k}:\n${v.map((m) => m.name).join("\n")}`).join("\n\n") : "");
+  const shortHead = { score: "Intelli" };
   $("head").innerHTML = `<th>#</th><th>Model</th>` + D.metrics.map(({ head, key, high }) => {
     const priority = sorts.findIndex((s) => s.key === key), active = priority >= 0, descending = active && high !== sorts[priority].desc;
-    return `<th data-k="${key}" class="${active ? "sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><button class="sort-button" title="${escapeHTML(metric(key).help)}">${head}<span class="sort-indicator">${active ? (descending ? " ↓" : " ↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button></th>`;
+    const label = shortHead[key] || head;
+    return `<th data-k="${key}" class="${active ? "sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><button class="sort-button" title="${escapeHTML(head + " — " + metric(key).help)}">${label}<span class="sort-indicator">${active ? (descending ? "↓" : "↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button></th>`;
   }).join("") + `<th class="favorite-heading" title="Mark favorites.">Fav</th><th>VS</th>`;
   $("body").innerHTML = list.length ? list.map((m, i) => {
-    const color = D.colors[m.creator] || "inherit";
+    const tone = modelTone(m);
     const cells = D.metrics.map(({ key }) => {
       const v = m[key], c = cls(key, v, t);
       const txt = v == null ? "–" : fmt[key](v);
@@ -582,7 +632,7 @@ function render() {
     }).join("");
     const index = modelIndexes.get(m), checked = state.compare.includes(index), favorited = favorites.has(modelId(m));
     return `<tr data-i="${index}" tabindex="0" class="${state.sel === index ? "sel" : ""} ${favorited ? "favorite" : ""}">` +
-      `<td class="rank">${i + 1}</td><td class="model" style="color:${color}" title="${escapeHTML(m.name)}">${escapeHTML(m.name)}</td>${cells}` +
+      `<td class="rank">${i + 1}</td><td class="model ${tone.cls}" style="color:${tone.color}" title="${escapeHTML(m.name)}">${escapeHTML(m.name)}</td>${cells}` +
       `<td><input class="favorite-check" type="checkbox" data-favorite="${index}" aria-label="Favorite ${escapeHTML(m.name)}" ${favorited ? "checked" : ""}></td>` +
       `<td><input class="compare-check" type="checkbox" data-compare="${index}" aria-label="Compare ${escapeHTML(m.name)}" ${checked ? "checked" : ""} ${!checked && state.compare.length === 4 ? "disabled" : ""}></td></tr>`;
   }).join("") : `<tr><td colspan="9" class="empty">No matching models. Lower the minimums or reset filters.</td></tr>`;
@@ -636,12 +686,13 @@ function renderDetail(m) {
     ["LB Coding", f(m.lb_coding, (v) => v.toFixed(1) + (m.lb_shared ? "*" : ""))],
   ];
   const modelUrl = m.slug ? `https://artificialanalysis.ai/models/${encodeURIComponent(m.slug)}` : null;
-  $("detail").innerHTML = `<div class="name" style="color:${D.colors[m.creator] || "inherit"}"><span>${escapeHTML(m.name)}</span>` +
+  $("detail").innerHTML = `<div class="name" style="color:${modelTone(m).color}"><span>${escapeHTML(m.name)}</span>` +
     (m.creator ? `<span class="detail-meta">${escapeHTML(m.creator)}</span>` : "") +
     (m.released ? `<span class="detail-pill">${escapeHTML(m.released)}</span>` : "") +
     (modelUrl ? `<a class="detail-link" href="${modelUrl}" target="_blank" rel="noopener noreferrer">Model page ↗</a>` : "") +
-    `</div>` +
-    items.map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+    `</div><div class="detail-kpis">` +
+    items.map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("") +
+    `</div>`;
 }
 
 function renderComparison() {
@@ -665,7 +716,7 @@ function renderComparison() {
   const label = document.createElement("th"); label.textContent = "Metric"; header.append(label);
   for (const model of models) {
     const th = document.createElement("th"); th.textContent = model.name;
-    th.style.color = D.colors[model.creator] || "inherit"; header.append(th);
+    th.style.color = modelTone(model).color; header.append(th);
   }
   const body = table.createTBody();
   for (const { head, key, high } of D.metrics) {
@@ -737,7 +788,7 @@ function renderRecommendations(models = matchingModels()) {
     const row = body.insertRow();
     for (const [column, text] of [String(index + 1), model.name, fmt.cost(model.cost), fmt.time(model.time), value.toFixed(1)].entries()) {
       const cell = row.insertCell(); cell.textContent = text;
-      if (column === 1) { cell.className = "model"; cell.style.color = D.colors[model.creator] || "inherit"; cell.title = model.name; }
+      if (column === 1) { const tone = modelTone(model); cell.className = `model ${tone.cls}`.trim(); cell.style.color = tone.color; cell.title = model.name; }
       if (column === 4 && value === ranked[0].value) cell.className = "winner";
     }
   });
@@ -891,6 +942,7 @@ document.addEventListener("click", (e) => { if (!e.target.closest("#links-menu")
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !linksPopover.hidden) { setLinksOpen(false); linksTrigger.focus(); } });
 $("sub").innerHTML = `Collected ${D.fetched} · <a href="${D.sources.aa}" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>` +
   (D.lbDate ? ` · <a href="${D.sources.lb}" target="_blank" rel="noopener noreferrer">LiveBench</a>` : " · LiveBench unavailable") +
+  ` · <a href="https://github.com/savvy773/ai-analysis/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>` +
   D.warnings.map((w) => ` · <strong>${escapeHTML(w)}</strong>`).join("");
 $("q").value = state.q;
 if (![...$("top").options].some((o) => +o.value === state.top)) $("top").add(new Option(state.top === 0 ? "All" : String(state.top), state.top));
