@@ -13,7 +13,7 @@ METRIC_HELP = {
 HEAD = ["#", "Model", *(h for h, _ in METRICS)]
 
 # 어두운 배경에서 눈이 덜 피로한 톤
-MAKER_COLOR = {"Anthropic": "#e8956f", "OpenAI": "#5fd3a5", "Google": "#82aaff"}
+MAKER_COLOR = {"Anthropic": "#d29a80", "OpenAI": "#78b99e", "Google": "#8caad9"}
 BEST = "bold #7ee787"   # 열 최고 값 (★)
 GOOD = "#b5e8b0"        # 상위 30%
 POOR = "#8b949e"        # 하위 30% (흐리게)

@@ -141,6 +141,54 @@ class SourceNumbersTest(unittest.TestCase):
         models = d.to_models(raw)
         self.assertEqual([m.name for m in models if m.old], ["Claude Sonnet 5.5"])
 
+    def test_canonical_livebench_fallback_matches_minor_name_differences_without_collisions(self):
+        raw = [
+            {"slug": "ml4", "shortName": "Mistral Large 4 (high)", "modelCreatorName": "Mistral", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2},
+            {"slug": "mw", "shortName": "Muse Wonder (max)", "modelCreatorName": "Meta", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2},
+            {"slug": "ae", "shortName": "Amazon Ergo", "modelCreatorName": "Amazon", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2},
+            {"slug": "nv", "shortName": "Nemotron 3.5 Super VL", "modelCreatorName": "NVIDIA", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2},
+            {"slug": "amb", "shortName": "Alpha 2", "modelCreatorName": "Acme", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2},
+        ]
+        lb = {
+            "mistral-large-4-0|None": {"agentic": 55.0, "coding": 60.0},
+            "muse-wonder-1-0|None": {"agentic": 61.0, "coding": 62.0},
+            "ergo-1-0|None": {"agentic": 48.0, "coding": 52.0},
+            "nemotron-super-vl-3-5|None": {"agentic": 44.0, "coding": 50.0},
+            # Two entries that collapse to the same canonical key must NOT match ambiguously
+            "alpha-2-0|None": {"agentic": 70.0, "coding": 70.0},
+            "2-alpha|None": {"agentic": 80.0, "coding": 80.0},
+        }
+        models = d.to_models(raw, lb)
+        got = {m.name: (m.agentic, m.lb_coding, m.lb_shared) for m in models}
+        self.assertEqual(got["Mistral Large 4 (high)"], (55.0, 60.0, True))
+        self.assertEqual(got["Muse Wonder (max)"], (61.0, 62.0, True))
+        self.assertEqual(got["Amazon Ergo"], (48.0, 52.0, False))
+        self.assertEqual(got["Nemotron 3.5 Super VL"], (44.0, 50.0, False))
+        self.assertEqual(got["Alpha 2"], (None, None, False))
+
+    def test_fetch_livebench_skips_non_numeric_task_cells(self):
+        index = '<script src="/static/js/main.abcdef01.js"></script>'
+        bundle = 'const releases = ["20261216"];'
+        table = "model,task_a,task_b,code_a\nModel X,80.0,N/A,70.5\nModel Y,N/A,N/A,60.0\n"
+        categories = '{"Long Agentic": ["task_a", "task_b"], "Coding": ["code_a"]}'
+
+        def fake_fetch(url: str) -> str:
+            if url.endswith("/"):
+                return index
+            if "main.abcdef01.js" in url:
+                return bundle
+            if url.endswith("table.csv"):
+                return table
+            if url.endswith("categories.json"):
+                return categories
+            raise OSError(f"unexpected {url}")
+
+        with patch.object(d, "fetch", side_effect=fake_fetch):
+            scores, date = d.fetch_livebench()
+        self.assertEqual(date, "2026-12-16")
+        self.assertEqual(scores["model-x|None"], {"agentic": 80.0, "coding": 70.5})
+        self.assertEqual(scores["model-y|None"], {"agentic": None, "coding": 60.0})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -25,9 +25,9 @@ CACHE_TTL_HOURS = float(os.environ.get("AA_CACHE_TTL_HOURS", "6"))
 # 제조사 탭: 키 → (표시 이름, 사이트의 modelCreatorName). other는 나머지 전부
 MAKERS = {
     "all": ("All", None),
+    "google": ("Google", "Google"),
     "claude": ("Claude", "Anthropic"),
     "openai": ("OpenAI", "OpenAI"),
-    "google": ("Google", "Google"),
     "other": ("Other", None),
 }
 NAMED_CREATORS = {c for _, c in MAKERS.values() if c}
@@ -134,7 +134,7 @@ def fetch_livebench() -> tuple[dict[str, dict], str]:
             if not row.get("model"):
                 raise ValueError("LiveBench CSV에 모델명이 없는 행이 있습니다.")
             def avg(cat: str | None) -> float | None:
-                vals = [float(row[t]) for t in categories.get(cat, []) if row.get(t)]
+                vals = [v for t in categories.get(cat, []) if (v := numeric(row.get(t))) is not None]
                 return sum(vals) / len(vals) if vals else None
             base, effort = model_key(row["model"])
             scores[f"{base}|{effort}"] = {"agentic": avg(agentic), "coding": avg("Coding")}
@@ -230,8 +230,25 @@ def mark_old(models: list[Model]) -> None:
         m.old = bool(v) and v[1] not in newest[v[0]]
 
 
+def _canonical_lb_key(base: str) -> tuple[str, ...]:
+    """버전 끝 .0 / -1-0 및 토큰 순서 차이를 정규화한 LiveBench 보조 매칭 키."""
+    tokens = [t for t in base.split("-") if t]
+    while len(tokens) >= 2 and tokens[-1] == "0" and tokens[-2].isdigit():
+        if tokens[-2] == "1" and (len(tokens) < 3 or not tokens[-3].isdigit()):
+            tokens = tokens[:-2]
+        else:
+            tokens = tokens[:-1]
+    return tuple(sorted(tokens))
+
+
 def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list[Model]:
     livebench = livebench or {}
+    by_canon: dict[tuple[str, ...], list[dict]] = {}
+    for k, val in livebench.items():
+        lb_base, _, lb_effort = k.partition("|")
+        if lb_effort == "None" and lb_base:
+            by_canon.setdefault(_canonical_lb_key(lb_base), []).append(val)
+    canonical_lb = {ck: vals[0] for ck, vals in by_canon.items() if len(vals) == 1}
     tb_key = terminal_key(raw)
     out = []
     for m in raw:
@@ -240,18 +257,27 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
         if cost is None or cost <= 0 or score is None:
             continue
         name = m.get("shortName") or m.get("name") or m.get("slug") or m["id"]
+        creator = m.get("modelCreatorName", "")
         base, effort = model_key(name)
         # LiveBench 2.0은 effort 없이 모델당 한 줄이라 기본 이름으로도 찾되, effort별 공유 여부를 기록한다
         exact_lb = livebench.get(f"{base}|{effort}")
         if exact_lb is not None:
             lb, lb_shared = exact_lb, False
         else:
-            lb = livebench.get(f"{base}|None", {})
+            lb = livebench.get(f"{base}|None")
+            if lb is None:
+                lb = canonical_lb.get(_canonical_lb_key(base))
+            if lb is None and creator:
+                creator_tokens = [t for t in re.split(r"[^a-z0-9]+", creator.lower()) if t]
+                base_tokens = [t for t in base.split("-") if t]
+                if creator_tokens and len(base_tokens) > len(creator_tokens) and base_tokens[:len(creator_tokens)] == creator_tokens:
+                    lb = canonical_lb.get(_canonical_lb_key("-".join(base_tokens[len(creator_tokens):])))
+            lb = lb or {}
             lb_shared = bool(effort and (numeric(lb.get("agentic")) is not None or numeric(lb.get("coding")) is not None))
         context = numeric(m.get("contextWindowTokens"))
         out.append(Model(
             name=name.replace(" (with fallback)", "").replace(" with fallback", ""),
-            creator=m.get("modelCreatorName", ""),
+            creator=creator,
             score=score,
             cost=cost,
             # 예전 키 → 지금 키 (응답 시간은 이제 Intelligence Index 과제당 시간)
@@ -389,6 +415,6 @@ def cells(m: Model) -> dict[str, str]:
         "cost": fmt(m.cost, ".1f", prefix="$"),
         "time": fmt(m.time, ".1f", "s"),
         "score": fmt(m.score, ".1f"),
-        "tb": fmt(m.tb and m.tb * 100, ".1f", "%"),
+        "tb": fmt(None if m.tb is None else m.tb * 100, ".1f", "%"),
         "agentic": fmt(m.agentic, ".1f"),
     }

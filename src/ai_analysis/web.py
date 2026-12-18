@@ -53,22 +53,36 @@ TEMPLATE = r"""<!doctype html>
   --bg: #f4f6fb; --panel: #ffffff; --panel-2: #f8fafd; --text: #111827; --muted: #64748b;
   --line: rgba(15, 23, 42, .09); --line-strong: rgba(15, 23, 42, .16);
   --accent: #4f6bed; --accent-soft: rgba(79, 107, 237, .12);
-  --best: #15803d; --best-bg: #dcfce7; --good: #2f855a; --poor: #94a3b8;
+  --best: #1f7a46; --best-bg: #e2f5e8; --good: #3a7d5c; --poor: #94a3b8;
   --row-hover: #f1f5ff; --chip: #eef2fa;
   --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .04);
   --favorite-bg: #fff9e6; --favorite-hover: #fff1c7; --favorite-accent: #c58214;
-  --maker-Anthropic: #c84b17; --maker-OpenAI: #0b875b; --maker-Google: #1d56d8; --maker-fade: #9aa7bd;
+  --maker-Anthropic: #9e563b; --maker-OpenAI: #2f755c; --maker-Google: #3d5fa3; --maker-fade: #8c96a8;
+  --eff-none-fg: #9aa3b0; --eff-none-bg: transparent; --eff-none-bd: rgba(154, 163, 176, .24);
+  --eff-low-fg: #6b7280; --eff-low-bg: rgba(107, 114, 128, .08); --eff-low-bd: rgba(107, 114, 128, .24);
+  --eff-med-fg: #3f7878; --eff-med-bg: rgba(63, 120, 120, .09); --eff-med-bd: rgba(63, 120, 120, .25);
+  --eff-high-fg: #a85b5f; --eff-high-bg: rgba(168, 91, 95, .10); --eff-high-bd: rgba(168, 91, 95, .28);
+  --eff-xhigh-fg: #963c46; --eff-xhigh-bg: rgba(150, 60, 70, .16); --eff-xhigh-bd: rgba(150, 60, 70, .38);
+  --eff-max-fg: #8a691e; --eff-max-bg: rgba(181, 142, 46, .16); --eff-max-bd: rgba(163, 125, 36, .42);
+  --hi-1-fg: #3b8257; --hi-2-fg: #2b754a; --hi-3-fg: #1d683e; --hi-4-fg: #135832;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1117; --panel: #161923; --panel-2: #1c2030; --text: #e2e8f0; --muted: #8b95b0;
     --line: rgba(148, 163, 184, .13); --line-strong: rgba(148, 163, 184, .24);
     --accent: #7aa2f7; --accent-soft: rgba(122, 162, 247, .16);
-    --best: #9ece6a; --best-bg: rgba(158, 206, 106, .16); --good: #b5e8b0; --poor: #64748b;
+    --best: #8ec07c; --best-bg: rgba(142, 192, 124, .15); --good: #9ec49c; --poor: #64748b;
     --row-hover: #1e2436; --chip: #1e2233;
     --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .22);
     --favorite-bg: rgba(229, 184, 90, .11); --favorite-hover: rgba(229, 184, 90, .18); --favorite-accent: #e5b85a;
-    --maker-Anthropic: #ff9463; --maker-OpenAI: #3ee39f; --maker-Google: #6ea8ff; --maker-fade: #4c566e;
+    --maker-Anthropic: #d29a80; --maker-OpenAI: #78b99e; --maker-Google: #8caad9; --maker-fade: #68738a;
+    --eff-none-fg: #667085; --eff-none-bg: transparent; --eff-none-bd: rgba(102, 112, 133, .26);
+    --eff-low-fg: #949ead; --eff-low-bg: rgba(148, 158, 173, .10); --eff-low-bd: rgba(148, 158, 173, .24);
+    --eff-med-fg: #7db5b2; --eff-med-bg: rgba(125, 181, 178, .12); --eff-med-bd: rgba(125, 181, 178, .28);
+    --eff-high-fg: #cf8d90; --eff-high-bg: rgba(207, 141, 144, .12); --eff-high-bd: rgba(207, 141, 144, .30);
+    --eff-xhigh-fg: #dc7f88; --eff-xhigh-bg: rgba(220, 127, 136, .19); --eff-xhigh-bd: rgba(220, 127, 136, .44);
+    --eff-max-fg: #dbbf78; --eff-max-bg: rgba(219, 191, 120, .18); --eff-max-bd: rgba(219, 191, 120, .44);
+    --hi-1-fg: #88c499; --hi-2-fg: #98d3a7; --hi-3-fg: #a8e2b6; --hi-4-fg: #b8f0c5;
   }
 }
 * { box-sizing: border-box; }
@@ -91,9 +105,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, tr:focus-visibl
   outline: 2px solid var(--accent); outline-offset: 2px; }
 body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
   font: 13px/1.45 "Pretendard Variable", Pretendard, Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; }
-main { max-width: 930px; margin: 0 auto; padding: 14px 20px 20px; }
+main { max-width: 860px; margin: 0 auto; padding: 14px 20px 20px; }
 h1 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; margin: 0; white-space: nowrap; }
-.report-header { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 8px; }
+.report-header { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-height: 28px; margin-bottom: 8px; }
 .links-menu { position: relative; }
 .links-trigger { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 4px; }
 .links-popover { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 215px; padding: 5px;
@@ -109,12 +123,12 @@ h1 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 .header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; }
 .header-actions #q { flex: 0 1 150px; width: 150px; max-width: 150px; min-width: 110px; }
 .header-actions #q, .header-actions .quiet-button { height: 26px; padding: 1px 9px; border-radius: 7px; }
-.report-footer { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.report-footer { margin-top: 10px; padding-top: 8px; min-height: 26px; border-top: 1px solid var(--line); }
 .report-footer .sub { margin: 0; text-align: center; font-size: 11px; line-height: 1.3; }
 .sub { color: var(--muted); font-size: 11.5px; margin: 0 0 6px; }
-.toolbar-top { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 8px; font-size: 12px;
+.toolbar-top { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 38px; margin-bottom: 8px; font-size: 12px;
   padding: 5px 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
-.report-header .tabs { font-size: 12px; padding: 2px; gap: 2px; border-radius: 8px; }
+.report-header .tabs { font-size: 12px; padding: 2px; gap: 2px; min-height: 28px; border-radius: 8px; }
 .report-header .tabs button { padding: 3px 8px; border-radius: 6px; }
 .report-header .tabs .dot { width: 6px; height: 6px; margin-right: 4px; }
 .maker-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
@@ -187,26 +201,56 @@ input { flex: 1; min-width: 160px; }
 .compare-shortcuts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; height: 26px; }
 .clear-separator { color: var(--muted); }
 .compare-shortcuts .quiet-button { padding: 2px 6px; font-size: 11px; }
-#jump-compare { width: auto; min-width: 60px; color: var(--accent); font-variant-numeric: tabular-nums; }
+#jump-compare { width: auto; min-width: 74px; color: var(--accent); font-variant-numeric: tabular-nums; }
 .comparison .sub { margin: 4px 0 8px; }
 .compare-check, .favorite-check { min-width: 0; width: 16px; height: 16px; margin: 0; vertical-align: middle; cursor: pointer; }
 .favorite-check { accent-color: #c99223; }
 .leaderboard th.favorite-heading { text-transform: none; }
 .compare-check:disabled { opacity: .3; cursor: default; }
-.leaderboard { max-height: clamp(700px, calc(100vh - 190px), 1040px); overflow: auto; overflow-anchor: none; }
-.leaderboard table { table-layout: fixed; min-width: 720px; }
+.leaderboard { height: 684px; overflow: auto; overflow-anchor: none; contain: layout style; }
+.leaderboard table { table-layout: fixed; min-width: 780px; border-collapse: separate; border-spacing: 0; }
+.leaderboard tbody tr { border-top: 0; }
+.leaderboard tbody td { border-bottom: 1px solid var(--line); }
+.leaderboard tbody tr:last-child td { border-bottom: 0; }
 .leaderboard th { height: 30px; padding: 4px 10px; line-height: 18px; }
 .leaderboard td { height: 26px; padding: 3px 10px; line-height: 18px; }
 .leaderboard thead th { z-index: 1; }
-.leaderboard th:first-child { width: 36px; }
-.leaderboard th[data-k="cost"] { width: 80px; }
-.leaderboard th[data-k="time"] { width: 88px; }
-.leaderboard th[data-k="score"] { width: 82px; }
+.leaderboard th:first-child { width: 34px; }
+.leaderboard th.model-col { width: 182px; }
+.leaderboard th[data-k="cost"] { width: 82px; }
+.leaderboard th[data-k="time"] { width: 90px; }
+.leaderboard th[data-k="score"] { width: 88px; }
 .leaderboard th[data-k="tb"], .leaderboard th[data-k="agentic"] { width: 88px; }
-.leaderboard th:nth-last-child(2) { width: 38px; }
+.leaderboard th:nth-last-child(2) { width: 42px; }
 .leaderboard th:last-child { width: 42px; }
 .leaderboard th:nth-last-child(-n+2), .leaderboard td:nth-last-child(-n+2) { text-align: center; padding-left: 4px; padding-right: 4px; }
-.leaderboard td.model { overflow: hidden; text-overflow: ellipsis; }
+.leaderboard th.model-col, .leaderboard td.model { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; }
+.leaderboard th.effort-col, .leaderboard td.effort-col { width: 82px; text-align: left; padding-left: 4px; padding-right: 2px; overflow: hidden; text-overflow: ellipsis; }
+.leaderboard th.effort-col { letter-spacing: .02em; }
+.leaderboard td.effort-col .effort { margin-left: 0; }
+.th-inner { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; }
+.leaderboard th[data-k]:not(.effort-col) .th-inner { justify-content: flex-end; }
+.leaderboard th.effort-col .th-inner { justify-content: flex-start; }
+.filter-btn { display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 24px; height: 24px; margin: -3px 0; padding: 0; border: 0; border-radius: 5px;
+  background: transparent; color: var(--muted); opacity: .68; cursor: pointer; }
+.filter-btn:hover { opacity: 1; background: var(--accent-soft); color: var(--accent); }
+.filter-btn.active { opacity: 1; color: var(--accent); background: var(--accent-soft); }
+.filter-btn svg { width: 12px; height: 12px; display: block; }
+.col-filter-popover { position: fixed; z-index: 40; min-width: 170px; max-width: 240px; padding: 8px;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow);
+  font-size: 12px; color: var(--text); }
+.col-filter-popover[hidden] { display: none; }
+.col-filter-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.col-filter-clear { border: 0; background: none; padding: 0; font: inherit; font-size: 11px; color: var(--accent); cursor: pointer; }
+.col-filter-clear:hover { text-decoration: underline; }
+.col-filter-popover input[type="search"], .col-filter-popover select { width: 100%; min-width: 0; height: 28px; padding: 2px 8px; font-size: 12px; border-radius: 7px; }
+.col-filter-checks { display: flex; flex-direction: column; gap: 3px; max-height: 220px; overflow: auto; }
+.col-filter-check { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+.col-filter-check:hover { background: var(--row-hover); }
+.col-filter-check input { flex: none; min-width: 0; width: 14px; height: 14px; margin: 0; }
+.col-filter-check .effort { margin-left: 0; }
+.col-filter-check.select-all { padding-bottom: 5px; margin-bottom: 3px; border-bottom: 1px solid var(--line); font-weight: 600; }
 .sort-indicator { display: inline-block; margin-left: 3px; font-size: 10px; }
 .sort-indicator:empty { display: none; }
 .sort-button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
@@ -222,13 +266,14 @@ input { flex: 1; min-width: 160px; }
 .winner { color: var(--best); background: var(--best-bg); font-weight: 600; }
 .badge { display: inline-block; font-size: 10px; margin-left: 6px; padding: 1px 5px;
   border: 1px solid currentColor; border-radius: 4px; }
-#vs-result th { text-transform: none; letter-spacing: 0; white-space: normal; min-width: 120px; cursor: default; }
+#vs-result th { text-transform: none; letter-spacing: 0; white-space: nowrap; min-width: 120px; cursor: default; }
 #vs-result tbody tr { cursor: default; }
-#vs-result { overflow: auto; overflow-anchor: none; }
-#vs-result.is-empty { border-style: dashed; background: transparent; box-shadow: none; }
+#vs-result { overflow: auto; overflow-anchor: none; min-height: 196px; contain: layout style; }
+#vs-result.is-empty { border-style: dashed; background: transparent; box-shadow: none; display: flex; align-items: center; justify-content: center; }
 #vs-result.is-empty .empty { padding: 10px 14px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
 #vs-result table { table-layout: fixed; min-width: 600px; }
 #vs-result th { height: 42px; overflow: hidden; text-overflow: ellipsis; }
+#vs-result td { height: 30px; line-height: 18px; }
 #vs-result th:first-child { width: 90px; }
 #vs-result td:not(:first-child), #vs-result th:not(:first-child) { text-align: right; }
 @media (max-width: 600px) {
@@ -262,8 +307,9 @@ input { flex: 1; min-width: 160px; }
 .weight-control input[type="range"]::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--accent); }
 .weight-control input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%;
   background: var(--panel); border: 2px solid var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.32); }
-#weight-label { min-width: 124px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-#recommendations-result { overflow: auto; }
+#weight-label { min-width: 140px; text-align: right; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#recommendations-result { overflow: auto; min-height: 158px; contain: layout style; }
+#recommendations-result .empty { min-height: 156px; display: flex; align-items: center; justify-content: center; }
 #recommendations-result table { table-layout: fixed; min-width: 520px; }
 #recommendations-result th:first-child { width: 34px; }
 #recommendations-result th:nth-child(n+3) { width: 84px; }
@@ -281,7 +327,7 @@ th, td { padding: 6px 10px; text-align: right; white-space: nowrap; }
 #vs-result th + th, #vs-result td + td { border-left: 1px solid var(--line); }
 th:nth-child(2), td:nth-child(2) { text-align: left; }
 thead th { position: sticky; top: 0; background: var(--panel-2); border-bottom: 1px solid var(--line-strong);
-  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); cursor: pointer;
+  font-size: 11px; font-weight: 600; letter-spacing: .01em; color: var(--muted); cursor: pointer;
   user-select: none; }
 thead th:hover { color: var(--text); }
 thead th.sorted { color: var(--accent); }
@@ -295,25 +341,41 @@ tbody tr.sel { background: var(--row-hover); }
 .leaderboard tr.favorite td.model { font-weight: 700; }
 td.rank { color: var(--muted); width: 36px; font-size: 12px; }
 td.model { font-weight: 500; }
-td.model.tier-top { font-weight: 600; }
+td.model.tier-top { font-weight: 550; }
 td.model.tier-low { font-weight: 400; }
+.effort { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 999px; font-size: 10.5px;
+  font-weight: 500; line-height: 16px; vertical-align: 1px; border: 1px solid transparent; }
+.effort-non-reasoning, .effort-minimal { color: var(--eff-none-fg); background: var(--eff-none-bg); border-color: var(--eff-none-bd); font-weight: 400; }
+.effort-low { color: var(--eff-low-fg); background: var(--eff-low-bg); border-color: var(--eff-low-bd); font-weight: 400; }
+.effort-medium { color: var(--eff-med-fg); background: var(--eff-med-bg); border-color: var(--eff-med-bd); font-weight: 500; }
+.effort-high { color: var(--eff-high-fg); background: var(--eff-high-bg); border-color: var(--eff-high-bd); font-weight: 500; }
+.effort-xhigh { color: var(--eff-xhigh-fg); background: var(--eff-xhigh-bg); border-color: var(--eff-xhigh-bd); font-weight: 550; }
+.effort-max { color: var(--eff-max-fg); background: var(--eff-max-bg); border-color: var(--eff-max-bd); font-weight: 600; }
+.legend .effort { margin-left: 2px; font-size: 10px; line-height: 15px; }
 td.cost { font-weight: 600; }
 td.best { color: var(--best); font-weight: 700; }
 td.best span { padding: 0; }
 td.good { color: var(--good); }
 td.poor, td.none { color: var(--poor); }
+td.hi-1 { color: var(--hi-1-fg); font-weight: 500; }
+td.hi-2 { color: var(--hi-2-fg); font-weight: 550; }
+td.hi-3 { color: var(--hi-3-fg); font-weight: 600; }
+td.hi-4 { color: var(--hi-4-fg); font-weight: 600; }
+td.hi-1.best-mark, td.hi-2.best-mark, td.hi-3.best-mark, td.hi-4.best-mark { font-weight: 700; }
+td.best-muted { color: var(--text); font-weight: 600; }
+.hi-swatch { display: inline-block; width: 8px; height: 8px; border-radius: 2px; vertical-align: -1px; margin-left: 2px; }
 .legend { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; margin-top: 7px; padding: 0 2px; }
 .legend b.best { color: var(--best); } .legend b.good { color: var(--good); } .legend b.poor { color: var(--poor); }
 .shared-mark { color: var(--muted); font-size: 11px; margin-left: 1px; }
 .detail { margin-top: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
-  padding: 8px 12px; display: flex; flex-direction: column; gap: 7px; }
-.detail .name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 600; }
+  padding: 8px 12px; min-height: 76px; contain: layout style; display: flex; flex-direction: column; gap: 7px; }
+.detail .name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 22px; font-size: 13px; font-weight: 600; }
 .detail .detail-meta { color: var(--muted); font-weight: 400; font-size: 11.5px; }
 .detail .detail-pill { font-size: 10.5px; font-weight: 500; color: var(--muted); background: var(--chip); padding: 1px 6px; border-radius: 999px; }
 .detail .detail-link { margin-left: auto; font-size: 11px; font-weight: 500; text-decoration: none; color: var(--accent);
   padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); }
 .detail .detail-link:hover { text-decoration: underline; }
-.detail-kpis { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.detail-kpis { display: flex; flex-wrap: wrap; align-items: center; min-height: 28px; gap: 6px; }
 .detail .kpi { background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; min-width: 0;
   display: inline-flex; align-items: baseline; gap: 7px; }
 .detail .k, .detail .v { white-space: nowrap; }
@@ -380,8 +442,8 @@ a { color: var(--accent); }
       <button class="quiet-button" id="clear-compare-top" type="button" title="Clear VS selections.">Clear</button></div></div>
   <div class="card leaderboard" tabindex="0" role="region" aria-label="Model leaderboard"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <div class="legend">
-    <span><b class="best">Best in view</b></span><span><b class="good">●</b> Top 30%</span>
-    <span><b class="poor">●</b> Bottom 30%</span><span>* Model-level LiveBench (shared across efforts)</span><span>Click headers to sort · Check up to 4 models to compare</span>
+    <span><b class="best">Best</b> · <b class="good">●</b> Top 30% (Cost/Time)</span><span>Green: Intelli 50+ · Term 60%+ · Agent 80+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span>
+    <span><b class="poor">●</b> Bottom 30%</span><span>Effort: <span class="effort effort-minimal">min</span> › <span class="effort effort-low">low</span> › <span class="effort effort-medium">med</span> › <span class="effort effort-high">high</span> › <span class="effort effort-xhigh">xhigh</span> › <span class="effort effort-max">max</span></span><span>* Model-level LiveBench (shared across efforts)</span><span>Click headers to sort · Check up to 4 models to compare</span>
   </div>
   <div class="detail" id="detail"></div>
   <section class="comparison" aria-labelledby="vs-title" tabindex="-1">
@@ -409,13 +471,29 @@ a { color: var(--accent); }
   <footer class="report-footer"><div class="sub" id="sub"></div></footer>
 </main>
 <div id="settings-status" class="settings-toast" role="status"></div>
+<div id="col-filter-popover" class="col-filter-popover" role="dialog" aria-label="Column filter" hidden></div>
 <script>
 const D = /*DATA*/null;
-const state = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, released: "latest", sort: "cost", desc: false, sel: null, ...D.view, compare: [], multi: false, sortKeys: [], costWeight: 60 };
+const state = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, ...D.view, compare: [], multi: false, sortKeys: [], costWeight: 60 };
 const MAKER_KEYS = Object.keys(D.makers).filter((k) => k !== "all");
 state.makers = state.maker && state.maker !== "all" && Object.hasOwn(D.makers, state.maker) ? [state.maker] : [];
 const $ = (id) => document.getElementById(id);
 const metric = (k) => D.metrics.find((m) => m.key === k);
+const EFFORT_RX = /^(.*?)\s*\((non-reasoning|minimal|low|medium|high|xhigh|max)\)\s*$/i;
+const EFFORT_ORDER = { "non-reasoning": 0, minimal: 1, low: 2, medium: 3, high: 4, xhigh: 5, max: 6 };
+const EFFORT_FILTER_KEYS = ["minimal", "low", "medium", "high", "xhigh", "max"];
+const COST_MAX_OPTIONS = [0, 0.5, 1, 2, 5, 10];
+const TIME_MAX_OPTIONS = [0, 60, 180, 300, 600, 1200];
+const EFFORT_META = { key: "effort", head: "Effort", high: true, help: "Reasoning effort level (non-reasoning → max)." };
+const sortMeta = (k) => k === "effort" ? EFFORT_META : metric(k);
+function splitModelName(name) {
+  const match = String(name ?? "").match(EFFORT_RX);
+  return match ? { base: match[1], effort: match[2].toLowerCase() } : { base: String(name ?? ""), effort: null };
+}
+function effortValue(m) {
+  const { effort } = splitModelName(m?.name);
+  return effort != null && Object.hasOwn(EFFORT_ORDER, effort) ? EFFORT_ORDER[effort] : null;
+}
 const modelIndexes = new Map(D.models.map((model, index) => [model, index]));
 const familyId = (m) => m.slug || m.name.replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
 const makerTierMap = (() => {
@@ -438,11 +516,11 @@ const makerTierMap = (() => {
     const activeCount = ranked.filter(([, v]) => v.hasLatest).length || ranked.length;
     ranked.forEach(([fam, info], i) => {
       if (!info.hasLatest && activeCount > 0) {
-        map.set(`${creator}|${fam}`, { pct: 40, cls: "tier-low" });
+        map.set(`${creator}|${fam}`, { pct: 44, cls: "tier-low" });
         return;
       }
       const ratio = activeCount <= 1 ? 1 : 1 - i / (activeCount - 1);
-      const pct = Math.round(44 + ratio * 56);
+      const pct = Math.round(52 + ratio * 34);
       const cls = ratio >= 0.85 ? "tier-top" : ratio <= 0.35 ? "tier-low" : "";
       map.set(`${creator}|${fam}`, { pct, cls });
     });
@@ -455,7 +533,7 @@ function makerVar(creator) {
 function modelTone(m) {
   const base = makerVar(m?.creator);
   if (!base) return { color: "inherit", cls: "" };
-  const tier = makerTierMap.get(`${m.creator}|${familyId(m)}`) || { pct: 100, cls: "" };
+  const tier = makerTierMap.get(`${m.creator}|${familyId(m)}`) || { pct: 86, cls: "" };
   const color = tier.pct >= 100 ? base : `color-mix(in srgb, ${base} ${tier.pct}%, var(--maker-fade))`;
   return { color, cls: tier.cls };
 }
@@ -510,10 +588,13 @@ function restoreSettings(source, useExplicit = true) {
       if ([...$("released").options].some((o) => o.value === saved.released)) state.released = saved.released;
       if (Number.isFinite(saved.costWeight) && saved.costWeight >= 0 && saved.costWeight <= 100) state.costWeight = saved.costWeight;
       for (const { key } of MINIMUMS) if (Number.isFinite(saved[key])) state[key] = saved[key];
-      if (metric(saved.sort)) state.sort = saved.sort;
+      if (Array.isArray(saved.efforts)) state.efforts = [...new Set(saved.efforts.filter((k) => EFFORT_FILTER_KEYS.includes(k)))];
+      if (Number.isFinite(saved.costMax) && saved.costMax >= 0) state.costMax = saved.costMax;
+      if (Number.isFinite(saved.timeMax) && saved.timeMax >= 0) state.timeMax = saved.timeMax;
+      if (sortMeta(saved.sort)) state.sort = saved.sort;
       state.desc = saved.desc === true; state.multi = saved.multi === true;
       if (Array.isArray(saved.sortKeys)) {
-        state.sortKeys = saved.sortKeys.filter((s, i, all) => s && metric(s.key) && all.findIndex((x) => x?.key === s.key) === i)
+        state.sortKeys = saved.sortKeys.filter((s, i, all) => s && sortMeta(s.key) && all.findIndex((x) => x?.key === s.key) === i)
           .map((s) => ({ key: s.key, desc: s.desc === true }));
       }
       if (Array.isArray(saved.compare)) {
@@ -534,7 +615,9 @@ function restoreSettings(source, useExplicit = true) {
 }
 function settingsSnapshot() {
   return { maker: state.maker, makers: state.makers, makerMulti: state.makerMulti, top: state.top, q: state.q,
-      min: state.min, terminalMin: state.terminalMin, agenticMin: state.agenticMin, released: state.released, sort: state.sort, desc: state.desc,
+      min: state.min, terminalMin: state.terminalMin, agenticMin: state.agenticMin,
+      efforts: state.efforts, costMax: state.costMax, timeMax: state.timeMax,
+      released: state.released, sort: state.sort, desc: state.desc,
       multi: state.multi, sortKeys: state.sortKeys, costWeight: state.costWeight,
       compare: state.compare.map((i) => JSON.stringify([D.models[i].creator, D.models[i].name])) };
 }
@@ -550,7 +633,8 @@ function saveSettings() {
 restoreSettings();
 function activeSorts() { return state.multi ? state.sortKeys : [{ key: state.sort, desc: state.desc }]; }
 const fmt = {
-  cost: (v) => "$" + v.toFixed(1), time: (v) => v.toFixed(1) + "s", score: (v) => v.toFixed(1),
+  cost: (v) => v < 0.01 ? "$" + v.toFixed(3) : v < 0.1 ? "$" + v.toFixed(2) : "$" + v.toFixed(1),
+  time: (v) => v.toFixed(1) + "s", score: (v) => v.toFixed(1),
   tb: (v) => (v * 100).toFixed(1) + "%", agentic: (v) => v.toFixed(1),
 };
 
@@ -571,9 +655,13 @@ function matchingModels(hidden = { older: [], unscored: [] }) {
   try { rx = state.q ? new RegExp(state.q, "i") : null; } catch { $("q").setAttribute("aria-invalid", "true"); return []; }
   // A source outage leaves a whole metric empty; skip its minimum instead of hiding every model.
   const active = MINIMUMS.filter((f) => f.available && state[f.key] > 0);
+  const effortSet = state.efforts.length ? new Set(state.efforts) : null;
   const list = D.models.filter((m) => matchesMaker(m) && (!rx || rx.test(m.name + " " + m.creator)) &&
+    (!effortSet || effortSet.has(splitModelName(m.name).effort ?? "none")) &&
+    (state.costMax <= 0 || m.cost <= state.costMax) &&
+    (state.timeMax <= 0 || m.time == null || m.time <= state.timeMax) &&
     active.every((f) => f.value(m) == null || f.value(m) >= state[f.key]));
-  const scored = (m) => active.every((f) => f.value(m) != null);
+  const scored = (m) => (state.timeMax <= 0 || m.time != null) && active.every((f) => f.value(m) != null);
   hidden.older = list.filter((m) => !matchesRelease(m));
   hidden.unscored = list.filter((m) => matchesRelease(m) && !scored(m));
   return list.filter((m) => matchesRelease(m) && scored(m));
@@ -583,12 +671,17 @@ function rows(list = matchingModels()) {
   if (state.top) list = list.slice(0, state.top);
   return list.sort((a, b) => {
     for (const { key, desc } of activeSorts()) {
-      const sortValue = (value) => value == null || !state.multi ? value : Number((key === "tb" ? value * 100 : value).toFixed(1));
-      const av = sortValue(a[key]), bv = sortValue(b[key]);
+      const sortValue = (value) => {
+        if (value == null || !state.multi || key === "effort") return value;
+        if (key === "cost") return Number(value.toFixed(value < 0.01 ? 3 : value < 0.1 ? 2 : 1));
+        return Number((key === "tb" ? value * 100 : value).toFixed(1));
+      };
+      const av = sortValue(key === "effort" ? effortValue(a) : a[key]);
+      const bv = sortValue(key === "effort" ? effortValue(b) : b[key]);
       if (av == null && bv == null) continue;
       if (av == null) return 1;
       if (bv == null) return -1;
-      const delta = (av - bv) * (metric(key).high ? -1 : 1) * (desc ? -1 : 1);
+      const delta = (av - bv) * (sortMeta(key).high ? -1 : 1) * (desc ? -1 : 1);
       if (delta) return delta;
     }
     return 0;
@@ -606,9 +699,43 @@ function tiers(list) {
   return out;
 }
 
+const GREEN_FLOOR = { score: 50, tb: 0.60, agentic: 80 };
+const WHITE_FLOOR = { score: 40, tb: 0.50, agentic: 70 };
+const GREEN_MIN_SPAN = { score: 10, tb: 0.08, agentic: 3 };
+const GREEN_CEIL = Object.fromEntries(Object.entries(GREEN_FLOOR).map(([k, floor]) => {
+  const maxVal = Math.max(...D.models.map((m) => m[k]).filter((v) => v != null), floor);
+  return [k, Math.max(floor + GREEN_MIN_SPAN[k], maxVal)];
+}));
+
+function scoreRatio(key, v) {
+  const floor = GREEN_FLOOR[key];
+  if (floor === undefined || v == null || v < floor) return null;
+  const span = GREEN_CEIL[key] - floor;
+  return span > 0 ? Math.min(1, Math.max(0, (v - floor) / span)) : 1;
+}
+
+function scoreStyle(key, v) {
+  const r = scoreRatio(key, v);
+  if (r === null) return "";
+  const pct = Math.round(r * 100);
+  return `color:color-mix(in srgb,var(--hi-4-fg) ${pct}%,var(--hi-1-fg))`;
+}
+
 function cls(key, v, t) {
   if (v == null) return "none";
-  const x = t[key]; if (!x) return "";
+  const x = t[key];
+  if (key in GREEN_FLOOR) {
+    const r = scoreRatio(key, v);
+    if (r !== null) {
+      const band = r >= 0.75 ? "hi-4" : r >= 0.5 ? "hi-3" : r >= 0.25 ? "hi-2" : "hi-1";
+      return x && v === x.best ? `${band} best-mark` : band;
+    }
+    if (x && v === x.best) return "best-muted";
+    if (v >= WHITE_FLOOR[key]) return "";
+    if (x && v <= x.poor) return "poor";
+    return "";
+  }
+  if (!x) return "";
   const better = (a, b) => x.high ? a >= b : a <= b;
   if (v === x.best) return "best";
   if (better(v, x.good)) return "good";
@@ -628,6 +755,7 @@ function renderTabs() {
   $("maker-multi").checked = state.makerMulti;
 }
 
+let lastCandidates = [];
 function render() {
   const leaderboard = document.querySelector(".leaderboard"), comparison = $("vs-result");
   const scroll = { x: window.scrollX, y: window.scrollY, tableX: leaderboard.scrollLeft, tableY: leaderboard.scrollTop,
@@ -635,38 +763,61 @@ function render() {
   const focused = document.activeElement;
   const focusHeader = focused?.closest("#head th[data-k]")?.dataset.k;
   const hidden = { older: [], unscored: [] }, candidates = matchingModels(hidden);
+  lastCandidates = candidates;
   const list = rows([...candidates]), t = tiers(list);
+  const selected = state.sel != null ? D.models[state.sel] : null;
+  const activeModel = list.includes(selected) ? selected : (list[0] ?? null);
+  state.sel = activeModel ? modelIndexes.get(activeModel) : null;
   const sorts = activeSorts();
-  $("sort-order").textContent = sorts.map(({ key, desc }) => `${metric(key).head} ${metric(key).high !== desc ? "↓" : "↑"}`).join(" › ");
+  $("sort-order").textContent = sorts.map(({ key, desc }) => `${sortMeta(key).head} ${sortMeta(key).high !== desc ? "↓" : "↑"}`).join(" › ");
   $("sort-order").title = $("sort-order").textContent;
   $("multi-sort").checked = state.multi; $("released").value = state.released;
   const reasons = Object.entries(hidden).filter(([, v]) => v.length);
   $("result-count").textContent = $("q").getAttribute("aria-invalid") === "true" ? "Invalid search" : `${list.length}/${D.models.length}` + (reasons.length ? ` (-${reasons.reduce((sum, [, v]) => sum + v.length, 0)})` : "");
   $("result-count").title = `${list.length} / ${D.models.length} models` + (reasons.length ? "\n\n" + reasons.map(([k, v]) => `${k}:\n${v.map((m) => m.name).join("\n")}`).join("\n\n") : "");
-  const shortHead = { score: "Intelli" };
-  $("head").innerHTML = `<th>#</th><th>Model</th>` + D.metrics.map(({ head, key, high }) => {
+  const FUNNEL_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10L7.2 6v4l-2.4-1.2V6L1 1.5z" fill="currentColor"/></svg>`;
+  const isFiltered = (col) => col === "model" ? Boolean(state.q)
+    : col === "effort" ? state.efforts.length > 0
+    : col === "cost" ? state.costMax > 0
+    : col === "time" ? state.timeMax > 0
+    : col === "score" ? state.min > 0
+    : col === "tb" ? state.terminalMin > 0
+    : col === "agentic" ? state.agenticMin > 0 : false;
+  const funnelBtn = (col, label) => {
+    const active = isFiltered(col), expanded = activeFilterCol === col;
+    return `<button type="button" class="filter-btn${active ? " active" : ""}" data-filter-col="${col}" aria-haspopup="dialog" aria-expanded="${expanded}" aria-label="Filter ${escapeHTML(label)}" title="Filter ${escapeHTML(label)}">${FUNNEL_ICON}</button>`;
+  };
+  const shortHead = { score: "Intelli", tb: "Term", agentic: "Agent" };
+  const modelCol = `<th class="model-col"><span class="th-inner"><span>Model</span>${funnelBtn("model", "Model")}</span></th>`;
+  const effortCol = (() => {
+    const priority = sorts.findIndex((s) => s.key === "effort"), active = priority >= 0, descending = active && EFFORT_META.high !== sorts[priority].desc;
+    return `<th data-k="effort" class="effort-col${active ? " sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><span class="th-inner"><button class="sort-button" title="${escapeHTML(EFFORT_META.head + " — " + EFFORT_META.help)}">${EFFORT_META.head}<span class="sort-indicator">${active ? (descending ? "↓" : "↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button>${funnelBtn("effort", "Effort")}</span></th>`;
+  })();
+  $("head").innerHTML = `<th>#</th>${modelCol}${effortCol}` + D.metrics.map(({ head, key, high }) => {
     const priority = sorts.findIndex((s) => s.key === key), active = priority >= 0, descending = active && high !== sorts[priority].desc;
     const label = shortHead[key] || head;
-    return `<th data-k="${key}" class="${active ? "sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><button class="sort-button" title="${escapeHTML(head + " — " + metric(key).help)}">${label}<span class="sort-indicator">${active ? (descending ? "↓" : "↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button></th>`;
+    return `<th data-k="${key}" class="${active ? "sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><span class="th-inner">${funnelBtn(key, head)}<button class="sort-button" title="${escapeHTML(head + " — " + metric(key).help)}">${label}<span class="sort-indicator">${active ? (descending ? "↓" : "↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button></span></th>`;
   }).join("") + `<th class="favorite-heading" title="Mark favorites.">Fav</th><th>VS</th>`;
   $("body").innerHTML = list.length ? list.map((m, i) => {
     const tone = modelTone(m);
+    const { base, effort } = splitModelName(m.name);
     const cells = D.metrics.map(({ key }) => {
-      const v = m[key], c = cls(key, v, t);
+      const v = m[key], c = cls(key, v, t), st = scoreStyle(key, v);
       const txt = v == null ? "–" : fmt[key](v);
       const shared = key === "agentic" && v != null && m.lb_shared;
       const mark = shared ? `<span class="shared-mark" aria-hidden="true">*</span>` : "";
       const tip = shared ? ` title="Model-level LiveBench score (shared across effort levels)"` : "";
-      return `<td class="${key} ${c}"${tip}>${txt}${mark}</td>`;
+      const styleAttr = st ? ` style="${st}"` : "";
+      return `<td class="${key} ${c}"${styleAttr}${tip}>${txt}${mark}</td>`;
     }).join("");
     const index = modelIndexes.get(m), checked = state.compare.includes(index), favorited = favorites.has(modelId(m));
     return `<tr data-i="${index}" tabindex="0" class="${state.sel === index ? "sel" : ""} ${favorited ? "favorite" : ""}">` +
-      `<td class="rank">${i + 1}</td><td class="model ${tone.cls}" style="color:${tone.color}" title="${escapeHTML(m.name)}">${escapeHTML(m.name)}</td>${cells}` +
+      `<td class="rank">${i + 1}</td><td class="model ${tone.cls}" style="color:${tone.color}" title="${escapeHTML(m.name)}">${escapeHTML(base)}</td>` +
+      `<td class="effort-col">${effortBadgeHTML(effort)}</td>${cells}` +
       `<td><input class="favorite-check" type="checkbox" data-favorite="${index}" aria-label="Favorite ${escapeHTML(m.name)}" ${favorited ? "checked" : ""}></td>` +
       `<td><input class="compare-check" type="checkbox" data-compare="${index}" aria-label="Compare ${escapeHTML(m.name)}" ${checked ? "checked" : ""} ${!checked && state.compare.length === 4 ? "disabled" : ""}></td></tr>`;
-  }).join("") : `<tr><td colspan="9" class="empty">No matching models. Lower the minimums or reset filters.</td></tr>`;
-  const selected = state.sel != null ? D.models[state.sel] : null;
-  renderDetail(list.includes(selected) ? selected : list[0]);
+  }).join("") : `<tr><td colspan="10" class="empty">No matching models. Lower the minimums or reset filters.</td></tr>`;
+  renderDetail(activeModel);
   renderComparison();
   renderRecommendations(candidates);
   saveSettings();
@@ -679,6 +830,23 @@ function render() {
 const HTML_ESCAPE = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => HTML_ESCAPE[character]);
+}
+function effortBadgeHTML(effort) {
+  return effort ? `<span class="effort effort-${effort}">${escapeHTML(effort)}</span>` : `<span class="none">–</span>`;
+}
+function modelNameHTML(name) {
+  const { base, effort } = splitModelName(name);
+  return escapeHTML(base) + (effort ? `<span class="effort effort-${effort}">${escapeHTML(effort)}</span>` : "");
+}
+function appendModelName(el, name) {
+  const { base, effort } = splitModelName(name);
+  el.textContent = base;
+  if (effort) {
+    const badge = document.createElement("span");
+    badge.className = `effort effort-${effort}`;
+    badge.textContent = effort;
+    el.append(badge);
+  }
 }
 function selectModel(index) {
   const model = D.models[index];
@@ -709,13 +877,13 @@ function renderDetail(m) {
   m = m || { name: "No model selected", creator: "" };
   const f = (v, s) => v == null ? "–" : s(v);
   const items = [
-    ["In/1M", f(m.price_in, (v) => "$" + v.toFixed(1))], ["Out/1M", f(m.price_out, (v) => "$" + v.toFixed(1))],
+    ["In/1M", f(m.price_in, (v) => "$" + v.toFixed(v < 1 ? 2 : 1))], ["Out/1M", f(m.price_out, (v) => "$" + v.toFixed(v < 1 ? 2 : 1))],
     ["Speed", f(m.tps, (v) => v.toFixed(1) + " t/s")], ["TTFT", f(m.ttft, (v) => v.toFixed(1) + "s")],
     ["Context", f(m.context, (v) => (v / 1000).toLocaleString() + "K")],
     ["LB Coding", f(m.lb_coding, (v) => v.toFixed(1) + (m.lb_shared ? "*" : ""))],
   ];
   const modelUrl = m.slug ? `https://artificialanalysis.ai/models/${encodeURIComponent(m.slug)}` : null;
-  $("detail").innerHTML = `<div class="name" style="color:${modelTone(m).color}"><span>${escapeHTML(m.name)}</span>` +
+  $("detail").innerHTML = `<div class="name" style="color:${modelTone(m).color}"><span>${modelNameHTML(m.name)}</span>` +
     (m.creator ? `<span class="detail-meta">${escapeHTML(m.creator)}</span>` : "") +
     (m.released ? `<span class="detail-pill">${escapeHTML(m.released)}</span>` : "") +
     (modelUrl ? `<a class="detail-link" href="${modelUrl}" target="_blank" rel="noopener noreferrer">Model page ↗</a>` : "") +
@@ -744,7 +912,9 @@ function renderComparison() {
   const header = table.createTHead().insertRow();
   const label = document.createElement("th"); label.textContent = "Metric"; header.append(label);
   for (const model of models) {
-    const th = document.createElement("th"); th.textContent = model.name;
+    const th = document.createElement("th");
+    appendModelName(th, model.name);
+    th.title = model.name;
     th.style.color = modelTone(model).color; header.append(th);
   }
   const body = table.createTBody();
@@ -816,17 +986,26 @@ function renderRecommendations(models = matchingModels()) {
   ranked.slice(0, 5).forEach(({ model, value }, index) => {
     const row = body.insertRow();
     for (const [column, text] of [String(index + 1), model.name, fmt.cost(model.cost), fmt.time(model.time), value.toFixed(1)].entries()) {
-      const cell = row.insertCell(); cell.textContent = text;
-      if (column === 1) { const tone = modelTone(model); cell.className = `model ${tone.cls}`.trim(); cell.style.color = tone.color; cell.title = model.name; }
-      if (column === 4 && value === ranked[0].value) cell.className = "winner";
+      const cell = row.insertCell();
+      if (column === 1) {
+        const tone = modelTone(model);
+        cell.className = `model ${tone.cls}`.trim();
+        cell.style.color = tone.color;
+        cell.title = model.name;
+        appendModelName(cell, model.name);
+      } else {
+        cell.textContent = text;
+        if (column === 4 && value === ranked[0].value) cell.className = "winner";
+      }
     }
   });
   container.append(table);
 }
 
 $("cost-weight").addEventListener("input", (e) => {
-  state.costWeight = Number(e.target.value); renderRecommendations(); saveSettings();
+  state.costWeight = Number(e.target.value); renderRecommendations(lastCandidates);
 });
+$("cost-weight").addEventListener("change", () => saveSettings());
 
 $("clear-compare").addEventListener("click", () => { state.compare = []; updateComparisonRows(); });
 $("clear-compare-top").addEventListener("click", () => { state.compare = []; updateComparisonRows(); });
@@ -874,7 +1053,134 @@ $("maker-multi").addEventListener("change", (e) => {
   state.maker = state.makers.length === 1 ? state.makers[0] : "all";
   state.sel = null; renderTabs(); render();
 });
+const filterPopover = $("col-filter-popover");
+let activeFilterCol = null;
+function closeColFilter(restoreFocus = false) {
+  const prev = activeFilterCol;
+  activeFilterCol = null;
+  filterPopover.hidden = true;
+  if (prev) {
+    const btn = document.querySelector(`#head [data-filter-col="${prev}"]`);
+    if (btn) { btn.setAttribute("aria-expanded", "false"); if (restoreFocus) btn.focus(); }
+  }
+}
+function positionColFilter(anchor) {
+  const rect = anchor.getBoundingClientRect();
+  filterPopover.style.left = "0px";
+  filterPopover.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 120)}px`;
+  filterPopover.hidden = false;
+  const popRect = filterPopover.getBoundingClientRect();
+  const left = Math.max(8, Math.min(rect.right - popRect.width, window.innerWidth - popRect.width - 8));
+  filterPopover.style.left = `${left}px`;
+}
+function openColFilter(col, anchor) {
+  if (activeFilterCol === col && !filterPopover.hidden) { closeColFilter(true); return; }
+  activeFilterCol = col;
+  filterPopover.replaceChildren();
+  const head = document.createElement("div"); head.className = "col-filter-head";
+  const titles = { model: "Filter Model", effort: "Filter Effort", cost: "Max Cost", time: "Max Time", score: "Min Intelli", tb: "Min Term (%)", agentic: "Min Agentic" };
+  const title = document.createElement("span"); title.textContent = titles[col] || "Filter";
+  const clear = document.createElement("button"); clear.type = "button"; clear.className = "col-filter-clear"; clear.textContent = "Clear";
+  head.append(title, clear);
+  filterPopover.append(head);
+
+  if (col === "model") {
+    const input = document.createElement("input");
+    input.type = "search"; input.placeholder = "Search or regex"; input.value = state.q;
+    input.setAttribute("aria-label", "Filter model name or creator");
+    input.addEventListener("input", () => { state.q = input.value; $("q").value = state.q; scheduleRender(); });
+    clear.addEventListener("click", () => { state.q = ""; $("q").value = ""; input.value = ""; state.sel = null; render(); input.focus(); });
+    filterPopover.append(input);
+    positionColFilter(anchor);
+    input.focus();
+  } else if (col === "effort") {
+    const wrap = document.createElement("div"); wrap.className = "col-filter-checks";
+    const selectAllLabel = document.createElement("label"); selectAllLabel.className = "col-filter-check select-all";
+    const selectAll = document.createElement("input"); selectAll.type = "checkbox";
+    const selectAllText = document.createElement("span"); selectAllText.textContent = "Select all";
+    selectAllLabel.append(selectAll, selectAllText);
+    wrap.append(selectAllLabel);
+
+    const itemBoxes = new Map();
+    const syncUI = (nonePending = false) => {
+      const allSelected = !nonePending && (state.efforts.length === 0 || state.efforts.length === EFFORT_FILTER_KEYS.length);
+      const checkedSet = allSelected ? new Set(EFFORT_FILTER_KEYS) : new Set(nonePending ? [] : state.efforts);
+      for (const [k, cb] of itemBoxes) cb.checked = checkedSet.has(k);
+      selectAll.checked = allSelected;
+      selectAll.indeterminate = !allSelected && checkedSet.size > 0;
+    };
+    const commit = (next) => {
+      state.efforts = next.length === EFFORT_FILTER_KEYS.length ? [] : next;
+      state.sel = null;
+      render();
+    };
+    selectAll.addEventListener("change", () => {
+      if (selectAll.checked) {
+        syncUI(false);
+        commit([]);
+      } else {
+        syncUI(true);
+      }
+    });
+    for (const key of EFFORT_FILTER_KEYS) {
+      const label = document.createElement("label"); label.className = "col-filter-check";
+      const cb = document.createElement("input"); cb.type = "checkbox";
+      itemBoxes.set(key, cb);
+      cb.addEventListener("change", () => {
+        const next = EFFORT_FILTER_KEYS.filter((k) => itemBoxes.get(k).checked);
+        if (next.length === 0) {
+          syncUI(true);
+          return;
+        }
+        commit(next);
+        syncUI(false);
+      });
+      const text = document.createElement("span");
+      text.className = `effort effort-${key}`; text.textContent = key;
+      label.append(cb, text);
+      wrap.append(label);
+    }
+    syncUI(false);
+    clear.addEventListener("click", () => {
+      commit([]);
+      syncUI(false);
+    });
+    filterPopover.append(wrap);
+    positionColFilter(anchor);
+  } else if (col === "cost" || col === "time") {
+    const key = col === "cost" ? "costMax" : "timeMax";
+    const opts = col === "cost" ? COST_MAX_OPTIONS : TIME_MAX_OPTIONS;
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", titles[col]);
+    for (const v of opts) select.add(new Option(v === 0 ? "Any" : (col === "cost" ? `≤ $${v}` : `≤ ${v}s`), String(v)));
+    select.value = String(state[key]);
+    select.addEventListener("change", () => { state[key] = Number(select.value); state.sel = null; render(); });
+    clear.addEventListener("click", () => { state[key] = 0; select.value = "0"; state.sel = null; render(); });
+    filterPopover.append(select);
+    positionColFilter(anchor);
+    select.focus();
+  } else {
+    const minCfg = MINIMUMS.find((f) => (col === "score" && f.key === "min") || (col === "tb" && f.key === "terminalMin") || (col === "agentic" && f.key === "agenticMin"));
+    if (!minCfg) return;
+    const select = document.createElement("select");
+    select.disabled = !minCfg.available;
+    select.setAttribute("aria-label", titles[col]);
+    for (const v of minCfg.options) select.add(new Option(v === 0 ? "Any" : `≥ ${v}${col === "tb" ? "%" : ""}`, String(v)));
+    select.value = String(state[minCfg.key]);
+    const applyMin = (val) => { state[minCfg.key] = val; $(minCfg.id).value = String(val); state.sel = null; render(); };
+    select.addEventListener("change", () => applyMin(Number(select.value)));
+    clear.addEventListener("click", () => { select.value = "0"; applyMin(0); });
+    filterPopover.append(select);
+    positionColFilter(anchor);
+    select.focus();
+  }
+  for (const btn of document.querySelectorAll("#head [data-filter-col]")) {
+    btn.setAttribute("aria-expanded", String(btn.dataset.filterCol === activeFilterCol));
+  }
+}
 $("head").addEventListener("click", (e) => {
+  const fb = e.target.closest("[data-filter-col]");
+  if (fb) { e.stopPropagation(); openColFilter(fb.dataset.filterCol, fb); return; }
   const th = e.target.closest("th[data-k]"); if (!th) return;
   const k = th.dataset.k;
   if (state.multi) {
@@ -885,6 +1191,13 @@ $("head").addEventListener("click", (e) => {
   } else { state.desc = state.sort === k ? !state.desc : false; state.sort = k; }
   render();
 });
+document.addEventListener("click", (e) => {
+  if (!filterPopover.hidden && !e.target.closest("#col-filter-popover, [data-filter-col]")) closeColFilter();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !filterPopover.hidden) closeColFilter(true);
+});
+window.addEventListener("resize", () => { if (!filterPopover.hidden) closeColFilter(); });
 $("multi-sort").addEventListener("change", (e) => {
   state.multi = e.target.checked;
   state.sortKeys = [{ key: state.sort, desc: state.desc }]; render();
@@ -916,7 +1229,8 @@ $("reset-scores").addEventListener("click", () => {
   settingsFeedback("reset-scores", "Minimum scores set to Any");
 });
 $("reset-filters").addEventListener("click", () => {
-  Object.assign(state, { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 });
+  Object.assign(state, { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 });
+  closeColFilter();
   let defaults = null;
   try { defaults = localStorage.getItem(DEFAULT_KEY); } catch { /* Built-in defaults remain available. */ }
   restoreSettings(defaults, false);
@@ -931,7 +1245,10 @@ $("reset-filters").addEventListener("click", () => {
   state.compare = []; state.sel = null;
   for (const [id, value] of [...MINIMUMS.map((f) => [f.id, state[f.key]]), ["top", state.top]]) {
     const select = $(id);
-    if (![...select.options].some((o) => o.value === String(value))) select.add(new Option(value.toFixed(1), String(value)));
+    if (![...select.options].some((o) => o.value === String(value))) {
+      const label = id === "top" ? (value === 0 ? "All" : String(value)) : (value === 0 ? "Any" : value.toFixed(1));
+      select.add(new Option(label, String(value)));
+    }
     select.value = String(value);
   }
   $("q").value = state.q;
