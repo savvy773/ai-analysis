@@ -54,7 +54,7 @@ TEMPLATE = r"""<!doctype html>
   --line: rgba(15, 23, 42, .09); --line-strong: rgba(15, 23, 42, .16);
   --accent: #4f6bed; --accent-soft: rgba(79, 107, 237, .12);
   --best: #1f7a46; --best-bg: #e2f5e8; --good: #3a7d5c; --poor: #94a3b8;
-  --row-hover: #f1f5ff; --chip: #eef2fa;
+  --row-hover: #f1f5ff; --chip: #eef2fa; --brand-bg: #eef2fa;
   --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .04);
   --favorite-bg: #fff9e6; --favorite-hover: #fff1c7; --favorite-accent: #c58214;
   --maker-Anthropic: #9e563b; --maker-OpenAI: #2f755c; --maker-Google: #3d5fa3; --maker-fade: #8c96a8;
@@ -72,7 +72,7 @@ TEMPLATE = r"""<!doctype html>
     --line: rgba(148, 163, 184, .13); --line-strong: rgba(148, 163, 184, .24);
     --accent: #7aa2f7; --accent-soft: rgba(122, 162, 247, .16);
     --best: #8ec07c; --best-bg: rgba(142, 192, 124, .15); --good: #9ec49c; --poor: #64748b;
-    --row-hover: #1e2436; --chip: #1e2233;
+    --row-hover: #1e2436; --chip: #1e2233; --brand-bg: #1b2030;
     --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .22);
     --favorite-bg: rgba(229, 184, 90, .11); --favorite-hover: rgba(229, 184, 90, .18); --favorite-accent: #e5b85a;
     --maker-Anthropic: #d29a80; --maker-OpenAI: #78b99e; --maker-Google: #8caad9; --maker-fade: #68738a;
@@ -106,10 +106,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, tr:focus-visibl
 body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
   font: 13px/1.45 "Pretendard Variable", Pretendard, Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; }
 main { max-width: 860px; margin: 0 auto; padding: 14px 20px 20px; }
-h1 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; margin: 0; white-space: nowrap; }
-.report-header { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-height: 28px; margin-bottom: 8px; }
+.brand { display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1; margin: 0; white-space: nowrap; }
+.brand-mark { width: 20px; height: 20px; flex: none; display: block; }
+.brand-sub { font-weight: 500; color: var(--muted); margin-left: -3px; }
+.report-header { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 28px; margin-bottom: 6px; }
 .links-menu { position: relative; }
-.links-trigger { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 4px; }
+.links-trigger { height: 26px; padding: 0 7px; font-size: 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 3px; }
 .links-popover { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 215px; padding: 5px;
   background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow); }
 .links-popover::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
@@ -120,17 +122,42 @@ h1 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 .bench-link .ext { color: var(--muted); font-size: 11px; flex-shrink: 0; }
 .bench-link:hover { background: var(--row-hover); color: var(--accent); }
 .bench-link:hover .ext { color: var(--accent); }
-.header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; }
-.header-actions #q { flex: 0 1 150px; width: 150px; max-width: 150px; min-width: 110px; }
-.header-actions #q, .header-actions .quiet-button { height: 26px; padding: 1px 9px; border-radius: 7px; }
+.header-actions { display: flex; align-items: center; gap: 5px; margin-left: auto; font-size: 12px; flex-shrink: 0; }
+.header-actions #q { flex: 0 1 126px; width: 126px; max-width: 126px; min-width: 96px; }
+.header-actions #q, .header-actions .quiet-button { height: 26px; padding: 1px 8px; border-radius: 7px; }
+.presets-menu { position: relative; }
+.presets-trigger { height: 26px; padding: 0 7px; font-size: 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 3px; }
+.presets-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 35; width: 270px; padding: 8px;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow); }
+.presets-popover[hidden] { display: none; }
+.preset-form { display: flex; gap: 5px; margin-bottom: 7px; }
+.preset-form input { flex: 1; min-width: 0; height: 26px; padding: 2px 8px; font-size: 12px; border-radius: 7px; }
+.preset-form .quiet-button { height: 26px; padding: 0 9px; font-size: 11.5px; border-radius: 7px; flex: none; }
+.preset-list { display: flex; flex-direction: column; gap: 3px; max-height: 240px; overflow: auto; }
+.preset-item { display: flex; align-items: center; gap: 4px; padding: 3px 4px; border-radius: 7px; }
+.preset-item:hover { background: var(--row-hover); }
+.preset-item.active { background: var(--accent-soft); }
+.preset-apply { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 2px 4px; font: inherit; color: var(--text); cursor: pointer; }
+.preset-apply strong { display: block; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preset-apply small { display: block; font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preset-icon-btn { flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; }
+.preset-icon-btn:hover { background: var(--accent-soft); color: var(--accent); }
+.preset-icon-btn.del:hover { background: rgba(229, 115, 115, .14); color: #e57373; }
+.preset-empty { padding: 8px 4px; text-align: center; font-size: 11.5px; color: var(--muted); }
+.preset-tag { display: inline-block; margin-left: 5px; padding: 0 4px; border-radius: 4px; font-size: 9.5px; font-weight: 500; color: var(--muted); background: var(--chip); vertical-align: 1px; }
+.preset-footer { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); }
+.preset-footer .quiet-button { width: 100%; height: 26px; padding: 0 8px; font-size: 11.5px; border-radius: 7px; }
 .report-footer { margin-top: 10px; padding-top: 8px; min-height: 26px; border-top: 1px solid var(--line); }
 .report-footer .sub { margin: 0; text-align: center; font-size: 11px; line-height: 1.3; }
 .sub { color: var(--muted); font-size: 11.5px; margin: 0 0 6px; }
-.toolbar-top { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 38px; margin-bottom: 8px; font-size: 12px;
-  padding: 5px 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
-.report-header .tabs { font-size: 12px; padding: 2px; gap: 2px; min-height: 28px; border-radius: 8px; }
-.report-header .tabs button { padding: 3px 8px; border-radius: 6px; }
-.report-header .tabs .dot { width: 6px; height: 6px; margin-right: 4px; }
+.toolbar-top { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-height: 36px; margin-bottom: 6px; font-size: 12px;
+  padding: 4px 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+@media (min-width: 721px) {
+  .report-header, .toolbar-top { flex-wrap: nowrap; }
+}
+.report-header .tabs { font-size: 11px; padding: 2px; gap: 1px; min-height: 24px; border-radius: 7px; }
+.report-header .tabs button { padding: 2px 6px; border-radius: 5px; line-height: 1.35; }
+.report-header .tabs .dot { width: 5px; height: 5px; margin-right: 3px; vertical-align: 1px; }
 .maker-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .tabs.is-multi button[data-k]:not([data-k="all"]):not(.on) { opacity: .48; }
 .tabs.is-multi button[data-k]:not([data-k="all"]):not(.on):hover { opacity: .82; }
@@ -198,7 +225,7 @@ input { flex: 1; min-width: 160px; }
 .compare-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .result-summary { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; flex: 1 1 auto; height: 26px; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; }
 #result-count { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
-.compare-shortcuts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; height: 26px; }
+.compare-shortcuts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; height: 26px; padding-left: 6px; border-left: 1px solid var(--line); }
 .clear-separator { color: var(--muted); }
 .compare-shortcuts .quiet-button { padding: 2px 6px; font-size: 11px; }
 #jump-compare { width: auto; min-width: 74px; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -216,11 +243,12 @@ input { flex: 1; min-width: 160px; }
 .leaderboard td { height: 26px; padding: 3px 10px; line-height: 18px; }
 .leaderboard thead th { z-index: 1; }
 .leaderboard th:first-child { width: 34px; }
-.leaderboard th.model-col { width: 182px; }
+.leaderboard th.model-col { width: 178px; }
 .leaderboard th[data-k="cost"] { width: 82px; }
-.leaderboard th[data-k="time"] { width: 90px; }
+.leaderboard th[data-k="time"] { width: 86px; }
 .leaderboard th[data-k="score"] { width: 88px; }
-.leaderboard th[data-k="tb"], .leaderboard th[data-k="agentic"] { width: 88px; }
+.leaderboard th[data-k="agentic"] { width: 88px; }
+.leaderboard th[data-k="tb"] { width: 96px; }
 .leaderboard th:nth-last-child(2) { width: 42px; }
 .leaderboard th:last-child { width: 42px; }
 .leaderboard th:nth-last-child(-n+2), .leaderboard td:nth-last-child(-n+2) { text-align: center; padding-left: 4px; padding-right: 4px; }
@@ -387,7 +415,7 @@ a { color: var(--accent); }
 <body>
 <main>
   <header class="report-header">
-    <h1>AI Comparison</h1>
+    <h1 class="brand" title="AI Model Comparison"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5.5" fill="var(--brand-bg)" stroke="var(--line-strong)" stroke-width="1.2"/><rect x="5" y="12.5" width="3.5" height="6.5" rx="1" fill="var(--maker-Google)"/><rect x="10.25" y="9" width="3.5" height="10" rx="1" fill="var(--maker-OpenAI)"/><rect x="15.5" y="10.8" width="3.5" height="8.2" rx="1" fill="var(--maker-Anthropic)"/><path d="M6.75 9.8 12 6.2 17.25 8.1" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AI</span><span class="brand-sub">Comp</span></h1>
     <div class="maker-controls">
       <div class="tabs" id="tabs"></div>
       <label class="toggle maker-toggle" title="Toggle multi-provider mode: click providers to exclude or include them."><input id="maker-multi" type="checkbox" role="switch"><span>Multi</span></label>
@@ -397,8 +425,11 @@ a { color: var(--accent); }
       <button class="quiet-button links-trigger" id="links-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="Open benchmark sites in a new tab.">Links ▾</button>
       <div class="links-popover" id="links-popover" role="menu" hidden></div>
     </div>
-    <input id="q" type="search" aria-label="Search models" placeholder="Search models" title="Search model or maker; regex allowed.">
-    <button class="quiet-button" id="save-defaults" type="button" aria-label="Save current settings and favorites as defaults" title="Save settings and favorites.">Save</button>
+    <input id="q" type="search" aria-label="Search models" placeholder="Search" title="Search model or maker; regex allowed.">
+    <div class="presets-menu" id="presets-menu">
+      <button class="quiet-button presets-trigger" id="presets-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Save, load, or manage named filter presets.">Presets ▾</button>
+      <div class="presets-popover" id="presets-popover" role="dialog" aria-label="Filter presets" hidden></div>
+    </div>
     <button class="quiet-button reset-button" id="reset-filters" type="button" aria-label="Restore defaults" title="Restore saved defaults; clear VS.">Reset</button>
     </div>
   </header>
@@ -423,12 +454,12 @@ a { color: var(--accent); }
       <select id="min-score" title="Minimum Intelligence; Any = no limit."></select>
     </div>
     <div class="score-filter">
-      <label for="min-terminal" title="Minimum Terminal (%); Any = no limit.">Term</label>
-      <select id="min-terminal" title="Minimum Terminal (%); Any = no limit."></select>
-    </div>
-    <div class="score-filter">
       <label for="min-agentic" title="Minimum Agentic; Any = no limit.">Agent</label>
       <select id="min-agentic" title="Minimum Agentic; Any = no limit."></select>
+    </div>
+    <div class="score-filter">
+      <label for="min-terminal" title="Minimum Terminal (%); Any = no limit.">Term</label>
+      <select id="min-terminal" title="Minimum Terminal (%); Any = no limit."></select>
     </div>
     <button class="quiet-button reset-button" id="reset-scores" type="button" aria-label="Reset minimum scores to Any" title="Set all minimum scores to Any.">↺</button>
     </div>
@@ -442,8 +473,8 @@ a { color: var(--accent); }
       <button class="quiet-button" id="clear-compare-top" type="button" title="Clear VS selections.">Clear</button></div></div>
   <div class="card leaderboard" tabindex="0" role="region" aria-label="Model leaderboard"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <div class="legend">
-    <span><b class="best">Best</b> · <b class="good">●</b> Top 30% (Cost/Time)</span><span>Green: Intelli 50+ · Term 60%+ · Agent 80+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span>
-    <span><b class="poor">●</b> Bottom 30%</span><span>Effort: <span class="effort effort-minimal">min</span> › <span class="effort effort-low">low</span> › <span class="effort effort-medium">med</span> › <span class="effort effort-high">high</span> › <span class="effort effort-xhigh">xhigh</span> › <span class="effort effort-max">max</span></span><span>* Model-level LiveBench (shared across efforts)</span><span>Click headers to sort · Check up to 4 models to compare</span>
+    <span><b class="best">Best</b> · <b class="good">●</b> Top 30% (Cost/Time)</span><span>Green: Intelli 50+ · Agent 80+ · Terminal 60%+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span>
+    <span><b class="poor">●</b> Bottom 30%</span><span>Effort: <span class="effort effort-minimal">min</span> › <span class="effort effort-low">low</span> › <span class="effort effort-medium">med</span> › <span class="effort effort-high">high</span> › <span class="effort effort-xhigh">xhigh</span> › <span class="effort effort-max">max</span></span><span>Click headers to sort · Check up to 4 models to compare</span>
   </div>
   <div class="detail" id="detail"></div>
   <section class="comparison" aria-labelledby="vs-title" tabindex="-1">
@@ -567,8 +598,8 @@ function toggleFavorite(index, checked) {
 }
 const MINIMUMS = [
   { id: "min-score", key: "min", value: (m) => m.score, options: [0, 40, 45, 50, 55, 60] },
-  { id: "min-terminal", key: "terminalMin", value: (m) => m.tb == null ? null : m.tb * 100, options: [0, 40, 45, 50, 55, 60] },
   { id: "min-agentic", key: "agenticMin", value: (m) => m.agentic, options: [0, 70, 75, 80] },
+  { id: "min-terminal", key: "terminalMin", value: (m) => m.tb == null ? null : m.tb * 100, options: [0, 40, 45, 50, 55, 60] },
 ].map((f) => ({ ...f, available: D.models.some((m) => f.value(m) != null) }));
 function restoreSettings(source, useExplicit = true) {
   try {
@@ -634,8 +665,15 @@ restoreSettings();
 function activeSorts() { return state.multi ? state.sortKeys : [{ key: state.sort, desc: state.desc }]; }
 const fmt = {
   cost: (v) => v < 0.01 ? "$" + v.toFixed(3) : v < 0.1 ? "$" + v.toFixed(2) : "$" + v.toFixed(1),
-  time: (v) => v.toFixed(1) + "s", score: (v) => v.toFixed(1),
-  tb: (v) => (v * 100).toFixed(1) + "%", agentic: (v) => v.toFixed(1),
+  time: (v) => v.toFixed(1) + "s",
+  score: (v) => String(Math.floor(v)),
+  tb: (v) => Math.floor(v * 100) + "%",
+  agentic: (v) => String(Math.floor(v)),
+};
+const fmtExact = {
+  score: (v) => v.toFixed(1),
+  tb: (v) => (v * 100).toFixed(1) + "%",
+  agentic: (v) => v.toFixed(1),
 };
 
 function matchesMaker(m) {
@@ -674,7 +712,8 @@ function rows(list = matchingModels()) {
       const sortValue = (value) => {
         if (value == null || !state.multi || key === "effort") return value;
         if (key === "cost") return Number(value.toFixed(value < 0.01 ? 3 : value < 0.1 ? 2 : 1));
-        return Number((key === "tb" ? value * 100 : value).toFixed(1));
+        if (key === "time") return Number(value.toFixed(1));
+        return Math.floor(key === "tb" ? value * 100 : value);
       };
       const av = sortValue(key === "effort" ? effortValue(a) : a[key]);
       const bv = sortValue(key === "effort" ? effortValue(b) : b[key]);
@@ -787,7 +826,7 @@ function render() {
     const active = isFiltered(col), expanded = activeFilterCol === col;
     return `<button type="button" class="filter-btn${active ? " active" : ""}" data-filter-col="${col}" aria-haspopup="dialog" aria-expanded="${expanded}" aria-label="Filter ${escapeHTML(label)}" title="Filter ${escapeHTML(label)}">${FUNNEL_ICON}</button>`;
   };
-  const shortHead = { score: "Intelli", tb: "Term", agentic: "Agent" };
+  const shortHead = { score: "Intelli", agentic: "Agent" };
   const modelCol = `<th class="model-col"><span class="th-inner"><span>Model</span>${funnelBtn("model", "Model")}</span></th>`;
   const effortCol = (() => {
     const priority = sorts.findIndex((s) => s.key === "effort"), active = priority >= 0, descending = active && EFFORT_META.high !== sorts[priority].desc;
@@ -805,10 +844,12 @@ function render() {
       const v = m[key], c = cls(key, v, t), st = scoreStyle(key, v);
       const txt = v == null ? "–" : fmt[key](v);
       const shared = key === "agentic" && v != null && m.lb_shared;
-      const mark = shared ? `<span class="shared-mark" aria-hidden="true">*</span>` : "";
-      const tip = shared ? ` title="Model-level LiveBench score (shared across effort levels)"` : "";
+      const tipParts = [];
+      if (v != null && fmtExact[key]) tipParts.push(fmtExact[key](v));
+      if (shared) tipParts.push("Model-level LiveBench score (shared across effort levels)");
+      const tip = tipParts.length ? ` title="${escapeHTML(tipParts.join(" · "))}"` : "";
       const styleAttr = st ? ` style="${st}"` : "";
-      return `<td class="${key} ${c}"${styleAttr}${tip}>${txt}${mark}</td>`;
+      return `<td class="${key} ${c}"${styleAttr}${tip}>${txt}</td>`;
     }).join("");
     const index = modelIndexes.get(m), checked = state.compare.includes(index), favorited = favorites.has(modelId(m));
     return `<tr data-i="${index}" tabindex="0" class="${state.sel === index ? "sel" : ""} ${favorited ? "favorite" : ""}">` +
@@ -880,7 +921,7 @@ function renderDetail(m) {
     ["In/1M", f(m.price_in, (v) => "$" + v.toFixed(v < 1 ? 2 : 1))], ["Out/1M", f(m.price_out, (v) => "$" + v.toFixed(v < 1 ? 2 : 1))],
     ["Speed", f(m.tps, (v) => v.toFixed(1) + " t/s")], ["TTFT", f(m.ttft, (v) => v.toFixed(1) + "s")],
     ["Context", f(m.context, (v) => (v / 1000).toLocaleString() + "K")],
-    ["LB Coding", f(m.lb_coding, (v) => v.toFixed(1) + (m.lb_shared ? "*" : ""))],
+    ["LB Coding", f(m.lb_coding, (v) => String(Math.floor(v)))],
   ];
   const modelUrl = m.slug ? `https://artificialanalysis.ai/models/${encodeURIComponent(m.slug)}` : null;
   $("detail").innerHTML = `<div class="name" style="color:${modelTone(m).color}"><span>${modelNameHTML(m.name)}</span>` +
@@ -926,7 +967,7 @@ function renderComparison() {
     for (const model of models) {
       const value = model[key], cell = row.insertCell();
       const shared = key === "agentic" && value != null && model.lb_shared;
-      cell.textContent = value == null ? "–" : fmt[key](value) + (shared ? "*" : "");
+      cell.textContent = value == null ? "–" : fmt[key](value);
       if (value == null) cell.title = "No data";
       else if (ranked.length === 1) cell.title = values.length > 1 ? "Tie among available values" : "Only available value";
       else {
@@ -1075,6 +1116,7 @@ function positionColFilter(anchor) {
 }
 function openColFilter(col, anchor) {
   if (activeFilterCol === col && !filterPopover.hidden) { closeColFilter(true); return; }
+  setPresetsOpen(false);
   activeFilterCol = col;
   filterPopover.replaceChildren();
   const head = document.createElement("div"); head.className = "col-filter-head";
@@ -1228,20 +1270,58 @@ $("reset-scores").addEventListener("click", () => {
   render();
   settingsFeedback("reset-scores", "Minimum scores set to Any");
 });
-$("reset-filters").addEventListener("click", () => {
-  Object.assign(state, { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 });
-  closeColFilter();
-  let defaults = null;
-  try { defaults = localStorage.getItem(DEFAULT_KEY); } catch { /* Built-in defaults remain available. */ }
-  restoreSettings(defaults, false);
-  favorites.clear();
+const PRESETS_KEY = "ai-analysis.presets.v1";
+const BUILTIN_PRESETS = [
+  {
+    name: "Coding Focus",
+    builtin: true,
+    settings: {
+      maker: "all", makers: ["google", "claude", "other"], makerMulti: true,
+      top: 50, q: "", min: 50, terminalMin: 50, agenticMin: 70,
+      efforts: ["medium", "high"], costMax: 0, timeMax: 0,
+      released: "latest", sort: "cost", desc: false,
+      multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60,
+    },
+    favorites: null,
+  },
+];
+const DEFAULT_STATE = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 };
+function loadPresets() {
   try {
-    const saved = JSON.parse(defaults);
-    if (Array.isArray(saved?.favorites)) {
-      for (const id of saved.favorites) if (typeof id === "string") favorites.add(id);
-    }
-  } catch { /* Older or missing defaults restore an empty favorites list. */ }
-  saveFavorites();
+    const raw = JSON.parse(localStorage.getItem(PRESETS_KEY));
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((p) => p && typeof p.name === "string" && p.name.trim() && p.settings && typeof p.settings === "object")
+      .map((p) => ({ name: p.name.trim(), settings: p.settings, favorites: Array.isArray(p.favorites) ? p.favorites.filter((id) => typeof id === "string") : [] }));
+  } catch { return []; }
+}
+function savePresets(list) {
+  localStorage.setItem(PRESETS_KEY, JSON.stringify(list));
+}
+function presetSummary(p) {
+  const s = p.settings || {};
+  const parts = [];
+  if (Array.isArray(s.makers) && s.makers.length) parts.push(s.makers.map((k) => D.makers[k]?.[0] || k).join("+"));
+  else if (s.maker && s.maker !== "all") parts.push(D.makers[s.maker]?.[0] || s.maker);
+  if (Array.isArray(s.efforts) && s.efforts.length) parts.push(`Effort(${s.efforts.length})`);
+  if (s.min > 0) parts.push(`Intelli≥${s.min}`);
+  if (s.terminalMin > 0) parts.push(`Term≥${s.terminalMin}%`);
+  if (s.agenticMin > 0) parts.push(`Agent≥${s.agenticMin}`);
+  if (s.costMax > 0) parts.push(`Cost≤$${s.costMax}`);
+  if (s.timeMax > 0) parts.push(`Time≤${s.timeMax}s`);
+  if (s.released && s.released !== "latest") parts.push(s.released === "all" ? "Rel:All" : `${s.released}m`);
+  if (s.sort) parts.push(`Sort:${sortMeta(s.sort)?.head || s.sort}`);
+  if (p.favorites?.length) parts.push(`Fav:${p.favorites.length}`);
+  return parts.length ? parts.join(" · ") : "Default view";
+}
+function applySnapshot(snapshotJson, favList = null) {
+  Object.assign(state, { ...DEFAULT_STATE, makers: [], efforts: [], compare: [], sortKeys: [{ key: "cost", desc: false }] });
+  closeColFilter();
+  restoreSettings(snapshotJson, false);
+  if (Array.isArray(favList)) {
+    favorites.clear();
+    for (const id of favList) if (typeof id === "string") favorites.add(id);
+    saveFavorites();
+  }
   state.compare = []; state.sel = null;
   for (const [id, value] of [...MINIMUMS.map((f) => [f.id, state[f.key]]), ["top", state.top]]) {
     const select = $(id);
@@ -1253,6 +1333,143 @@ $("reset-filters").addEventListener("click", () => {
   }
   $("q").value = state.q;
   renderTabs(); render();
+}
+const presetsMenu = $("presets-menu"), presetsTrigger = $("presets-trigger"), presetsPopover = $("presets-popover");
+let activePresetName = null;
+function setPresetsOpen(open, restoreFocus = false) {
+  if (open) closeColFilter();
+  presetsPopover.hidden = !open;
+  presetsTrigger.setAttribute("aria-expanded", String(open));
+  if (open) {
+    renderPresetsPopover();
+    $("preset-name")?.focus();
+  } else if (restoreFocus) {
+    presetsTrigger.focus();
+  }
+}
+function applyPreset(preset) {
+  activePresetName = preset.name;
+  applySnapshot(JSON.stringify(preset.settings), preset.favorites);
+  setPresetsOpen(false);
+  settingsFeedback("presets-trigger", `Loaded preset "${preset.name}"`);
+}
+function renderPresetsPopover() {
+  presetsPopover.replaceChildren();
+  const form = document.createElement("form"); form.className = "preset-form";
+  const input = document.createElement("input");
+  input.id = "preset-name"; input.type = "text"; input.maxLength = 40;
+  input.placeholder = "Preset name"; input.setAttribute("aria-label", "Preset name");
+  const saveBtn = document.createElement("button");
+  saveBtn.type = "submit"; saveBtn.className = "quiet-button"; saveBtn.textContent = "Save";
+  form.append(input, saveBtn);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) { input.focus(); return; }
+    const next = loadPresets();
+    const entry = { name, settings: { ...settingsSnapshot(), compare: [] }, favorites: [...favorites] };
+    const idx = next.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
+    if (idx >= 0) next.splice(idx, 1);
+    next.unshift(entry);
+    try {
+      savePresets(next);
+      activePresetName = name;
+      input.value = "";
+      renderPresetsPopover();
+      settingsFeedback("presets-trigger", idx >= 0 ? `Updated preset "${name}"` : `Saved preset "${name}"`);
+    } catch { settingsFeedback("presets-trigger", "Could not save preset in this browser.", true); }
+  });
+  presetsPopover.append(form);
+
+  const userPresets = loadPresets();
+  const userNames = new Set(userPresets.map((p) => p.name.toLowerCase()));
+  const allPresets = [...userPresets, ...BUILTIN_PRESETS.filter((p) => !userNames.has(p.name.toLowerCase()))];
+  if (!allPresets.length) {
+    const empty = document.createElement("div"); empty.className = "preset-empty";
+    empty.textContent = "No saved presets yet.";
+    presetsPopover.append(empty);
+  } else {
+    const list = document.createElement("div"); list.className = "preset-list";
+    for (const preset of allPresets) {
+      const item = document.createElement("div");
+      item.className = "preset-item" + (activePresetName === preset.name ? " active" : "");
+      const applyBtn = document.createElement("button");
+      applyBtn.type = "button"; applyBtn.className = "preset-apply";
+      const titleEl = document.createElement("strong");
+      titleEl.textContent = preset.name;
+      if (preset.builtin) {
+        const tag = document.createElement("span"); tag.className = "preset-tag"; tag.textContent = "Built-in";
+        titleEl.append(tag);
+      }
+      const subEl = document.createElement("small"); subEl.textContent = presetSummary(preset);
+      applyBtn.append(titleEl, subEl);
+      applyBtn.title = presetSummary(preset);
+      applyBtn.addEventListener("click", () => applyPreset(preset));
+      item.append(applyBtn);
+
+      if (!preset.builtin) {
+        const updateBtn = document.createElement("button");
+        updateBtn.type = "button"; updateBtn.className = "preset-icon-btn";
+        updateBtn.textContent = "↻"; updateBtn.title = `Overwrite "${preset.name}" with current view`;
+        updateBtn.setAttribute("aria-label", `Update preset ${preset.name}`);
+        updateBtn.addEventListener("click", () => {
+          const next = loadPresets().map((p) => p.name === preset.name ? { name: preset.name, settings: { ...settingsSnapshot(), compare: [] }, favorites: [...favorites] } : p);
+          try {
+            savePresets(next);
+            activePresetName = preset.name;
+            renderPresetsPopover();
+            settingsFeedback("presets-trigger", `Updated preset "${preset.name}"`);
+          } catch { settingsFeedback("presets-trigger", "Could not update preset.", true); }
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button"; delBtn.className = "preset-icon-btn del";
+        delBtn.textContent = "×"; delBtn.title = `Delete "${preset.name}"`;
+        delBtn.setAttribute("aria-label", `Delete preset ${preset.name}`);
+        delBtn.addEventListener("click", () => {
+          const next = loadPresets().filter((p) => p.name !== preset.name);
+          try {
+            savePresets(next);
+            if (activePresetName === preset.name) activePresetName = null;
+            renderPresetsPopover();
+            settingsFeedback("presets-trigger", `Deleted preset "${preset.name}"`);
+          } catch { settingsFeedback("presets-trigger", "Could not delete preset.", true); }
+        });
+        item.append(updateBtn, delBtn);
+      }
+      list.append(item);
+    }
+    presetsPopover.append(list);
+  }
+  const footer = document.createElement("div"); footer.className = "preset-footer";
+  const saveDefBtn = document.createElement("button");
+  saveDefBtn.type = "button"; saveDefBtn.id = "save-defaults"; saveDefBtn.className = "quiet-button";
+  saveDefBtn.textContent = "Save as default";
+  saveDefBtn.title = "Save current settings and favorites as Reset defaults.";
+  saveDefBtn.addEventListener("click", () => {
+    try {
+      localStorage.setItem(DEFAULT_KEY, JSON.stringify({ ...settingsSnapshot(), favorites: [...favorites], compare: [] }));
+      setPresetsOpen(false);
+      settingsFeedback("presets-trigger", "Defaults saved");
+    } catch { settingsFeedback("presets-trigger", "Could not save defaults in this browser.", true); }
+  });
+  footer.append(saveDefBtn);
+  presetsPopover.append(footer);
+}
+presetsTrigger.addEventListener("click", (e) => { e.stopPropagation(); setPresetsOpen(presetsPopover.hidden); });
+document.addEventListener("click", (e) => { if (!presetsPopover.hidden && !e.target.closest("#presets-menu")) setPresetsOpen(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !presetsPopover.hidden) setPresetsOpen(false, true); });
+
+$("reset-filters").addEventListener("click", () => {
+  activePresetName = null;
+  let defaults = null;
+  try { defaults = localStorage.getItem(DEFAULT_KEY); } catch { /* Built-in defaults remain available. */ }
+  let favList = [];
+  try {
+    const saved = JSON.parse(defaults);
+    if (Array.isArray(saved?.favorites)) favList = saved.favorites;
+  } catch { /* Older or missing defaults restore an empty favorites list. */ }
+  applySnapshot(defaults, favList);
   settingsFeedback("reset-filters", "Defaults restored · VS cleared");
 });
 let settingsNotice;
@@ -1272,12 +1489,6 @@ function settingsFeedback(buttonId, message, failed = false) {
   clearTimeout(settingsNotice);
   settingsNotice = setTimeout(() => { status.textContent = ""; }, 3000);
 }
-$("save-defaults").addEventListener("click", () => {
-  try {
-    localStorage.setItem(DEFAULT_KEY, JSON.stringify({ ...settingsSnapshot(), favorites: [...favorites], compare: [] }));
-    settingsFeedback("save-defaults", "Defaults saved");
-  } catch { settingsFeedback("save-defaults", "Could not save defaults in this browser.", true); }
-});
 
 const BENCH_LINKS = [
   ["Artificial Analysis", D.sources.aa, "Leaderboard & pricing"],

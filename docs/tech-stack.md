@@ -8,7 +8,7 @@ ai-analysis는 공개 AI 모델 리더보드의 비용·응답 시간·성능 �
 
 | 구분 | 기술 및 버전 | 프로젝트에서의 역할 |
 |---|---|---|
-| 언어 및 런타임 | Python 3.14 계열 | `.python-version`은 `3.14`, `pyproject.toml`의 요구 버전은 `>=3.14`. 확인된 로컬 가상환경은 3.14.8이다. |
+| 언어 및 런타임 | Python 3.15 계열 | `.python-version`은 `3.15`, `pyproject.toml`의 요구 버전은 `>=3.15`. 확인된 로컬 가상환경은 3.15.2이다. |
 | 환경 및 의존성 관리 | uv | `.venv`와 `uv.lock`으로 실행 환경과 의존성을 관리한다. uv 자체 버전은 프로젝트에서 고정하지 않는다. |
 | 패키지 빌드 | setuptools >=80 | `setuptools.build_meta`로 Python 모듈을 패키징하고 `ai-analysis` 실행 명령을 등록한다. |
 | HTML 리포트 | HTML · CSS · JavaScript (외부 라이브러리 없음) | 영어 UI, 제조사 탭, AND 필터, 정렬 표, 상세 패널, 체크박스 기반 최대 4개 모델 비교. 데이터는 JSON으로 페이지에 넣고 필터·비교는 브라우저에서 처리한다. |

@@ -2,13 +2,35 @@
 from . import data as d
 
 # (헤더, 값 키) — 왼쪽일수록 중요
-METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("Agentic", "agentic")]
+METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Agentic", "agentic"), ("Terminal", "tb")]
 METRIC_HELP = {
-    "cost": "Artificial Analysis cost per Intelligence Index task (USD). Lower is better.",
-    "time": "Total time per Intelligence Index task (seconds; fallback: median response time). Lower is better.",
-    "score": "Artificial Analysis Intelligence Index. Higher is better.",
-    "tb": "Terminal-Bench score (%), one version for all models. Higher is better.",
-    "agentic": "LiveBench agentic score (2.0: Long Agentic, v1: Agentic Coding). * = model-level score shared across efforts.",
+    "cost": (
+        "Cost per benchmark task (USD, avg)\n"
+        "Total API cost to solve one Intelligence Index task, including input, output, and reasoning tokens.\n"
+        "Not the per-1M token price (see In/1M & Out/1M in details).\n"
+        "Lower is better."
+    ),
+    "time": (
+        "Time per benchmark task (seconds)\n"
+        "Total end-to-end time to finish one Intelligence Index task, including thinking time (fallback: median response time).\n"
+        "Lower is better."
+    ),
+    "score": (
+        "Intelligence Index (Artificial Analysis)\n"
+        "Composite benchmark score covering reasoning, coding, math, and knowledge.\n"
+        "Higher is better. Green starts at 50+."
+    ),
+    "tb": (
+        "Terminal-Bench (%)\n"
+        "Success rate on real CLI / terminal engineering tasks. Uses one common version across all models.\n"
+        "Higher is better. Green starts at 60%+."
+    ),
+    "agentic": (
+        "LiveBench Agentic Score\n"
+        "Multi-step repo/coding task score (2.0: Long Agentic; v1: Agentic Coding).\n"
+        "Model-level scores may be shared across effort levels.\n"
+        "Higher is better. Green starts at 80+."
+    ),
 }
 HEAD = ["#", "Model", *(h for h, _ in METRICS)]
 

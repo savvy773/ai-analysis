@@ -16,7 +16,7 @@ LiveBench scores appear when the model name and reasoning effort match. Missing 
 
 ## Quick start
 
-Install [uv](https://docs.astral.sh/uv/) and clone the repository. The project requires Python 3.14 or later; uv manages the project environment. An internet connection is needed to fetch source data.
+Install [uv](https://docs.astral.sh/uv/) and clone the repository. The project requires Python 3.15 or later; uv manages the project environment. An internet connection is needed to fetch source data.
 
 ```sh
 git clone https://github.com/savvy773/ai-analysis.git

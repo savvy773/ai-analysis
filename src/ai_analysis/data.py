@@ -26,9 +26,9 @@ CACHE_TTL_HOURS = float(os.environ.get("AA_CACHE_TTL_HOURS", "6"))
 MAKERS = {
     "all": ("All", None),
     "google": ("Google", "Google"),
-    "claude": ("Claude", "Anthropic"),
+    "claude": ("Anthropic", "Anthropic"),
     "openai": ("OpenAI", "OpenAI"),
-    "other": ("Other", None),
+    "other": ("Etc", None),
 }
 NAMED_CREATORS = {c for _, c in MAKERS.values() if c}
 
@@ -51,7 +51,7 @@ EFFORTS = {"minimal", "low", "medium", "high", "xhigh", "max"}
 NOISE = {"effort", "thinking", "auto", "with", "fallback", "default", "reasoning", "preview"}
 
 
-@dataclass
+@dataclass(slots=True)
 class Model:
     name: str
     creator: str
