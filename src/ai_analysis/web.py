@@ -93,8 +93,9 @@ h1 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 .report-header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .links-menu { position: relative; }
 .links-trigger { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 4px; }
-.links-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 215px; padding: 5px;
+.links-popover { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 215px; padding: 5px;
   background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow); }
+.links-popover::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
 .links-popover[hidden] { display: none; }
 .bench-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 9px; border-radius: 7px;
   text-decoration: none; color: var(--text); font-size: 12px; font-weight: 500; transition: background .12s ease, color .12s ease; }
@@ -311,11 +312,11 @@ a { color: var(--accent); }
     <h1>AI Comparison</h1>
     <div class="tabs" id="tabs"></div>
     <div class="header-actions">
-    <input id="q" type="search" aria-label="Search models" placeholder="Search models" title="Search model or maker; regex allowed.">
     <div class="links-menu" id="links-menu">
       <button class="quiet-button links-trigger" id="links-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="Open benchmark sites in a new tab.">Links ▾</button>
       <div class="links-popover" id="links-popover" role="menu" hidden></div>
     </div>
+    <input id="q" type="search" aria-label="Search models" placeholder="Search models" title="Search model or maker; regex allowed.">
     <button class="quiet-button" id="save-defaults" type="button" aria-label="Save current settings and favorites as defaults" title="Save settings and favorites.">Save</button>
     <button class="quiet-button reset-button" id="reset-filters" type="button" aria-label="Restore defaults" title="Restore saved defaults; clear VS.">Reset</button>
     </div>
@@ -872,14 +873,18 @@ const BENCH_LINKS = [
   ["Chatbot Arena", D.sources.arena, "Human preference"],
   ["SWE-bench", D.sources.swe, "Real-world coding"],
 ].filter(([, url]) => url);
-const linksTrigger = $("links-trigger"), linksPopover = $("links-popover");
+const linksMenu = $("links-menu"), linksTrigger = $("links-trigger"), linksPopover = $("links-popover");
 linksPopover.innerHTML = BENCH_LINKS.map(([label, url, desc]) =>
   `<a class="bench-link" role="menuitem" href="${url}" target="_blank" rel="noopener noreferrer"><span>${escapeHTML(label)}<small>${escapeHTML(desc)}</small></span><span class="ext" aria-hidden="true">↗</span></a>`
 ).join("");
+let linksCloseTimer;
 const setLinksOpen = (open) => {
+  clearTimeout(linksCloseTimer);
   linksPopover.hidden = !open;
   linksTrigger.setAttribute("aria-expanded", String(open));
 };
+linksMenu.addEventListener("mouseenter", () => setLinksOpen(true));
+linksMenu.addEventListener("mouseleave", () => { linksCloseTimer = setTimeout(() => setLinksOpen(false), 120); });
 linksTrigger.addEventListener("click", (e) => { e.stopPropagation(); setLinksOpen(linksPopover.hidden); });
 linksPopover.addEventListener("click", () => setLinksOpen(false));
 document.addEventListener("click", (e) => { if (!e.target.closest("#links-menu")) setLinksOpen(false); });
