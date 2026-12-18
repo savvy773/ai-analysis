@@ -232,8 +232,20 @@ input { flex: 1; min-width: 160px; }
 .recommendation-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .recommendation-meta { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .recommendation-meta .sub { margin: 0; }
-.weight-control { display: inline-flex; align-items: center; gap: 8px; }
-.weight-control input { flex: none; width: 112px; min-width: 0; padding: 0; }
+.weight-control { display: inline-flex; align-items: center; gap: 10px; }
+.weight-control input[type="range"] { -webkit-appearance: none; appearance: none; flex: none; width: 124px; min-width: 0;
+  height: 4px; padding: 0; border: 0; border-radius: 999px; cursor: pointer; outline: none;
+  background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--pct, 60%), var(--line-strong) var(--pct, 60%), var(--line-strong) 100%); }
+.weight-control input[type="range"]:focus { box-shadow: none; }
+.weight-control input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--accent-soft); }
+.weight-control input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none;
+  width: 13px; height: 13px; border-radius: 50%; background: var(--panel); border: 2px solid var(--accent);
+  box-shadow: 0 1px 4px rgba(0,0,0,.32); transition: transform .12s ease, box-shadow .12s ease, background .12s ease; }
+.weight-control input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.14); background: var(--accent); }
+.weight-control input[type="range"]::-moz-range-track { height: 4px; border: 0; border-radius: 999px; background: var(--line-strong); }
+.weight-control input[type="range"]::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--accent); }
+.weight-control input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%;
+  background: var(--panel); border: 2px solid var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.32); }
 #weight-label { min-width: 124px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 #recommendations-result { overflow: auto; }
 #recommendations-result table { table-layout: fixed; min-width: 590px; }
@@ -701,7 +713,9 @@ function renderRecommendations(models = matchingModels()) {
       models.every((model, i) => model === recommendationCache.models[i])) return;
   recommendationCache = { weight: state.costWeight, models: [...models] };
   const ranked = recommended(models);
-  $("cost-weight").value = String(state.costWeight);
+  const slider = $("cost-weight");
+  slider.value = String(state.costWeight);
+  slider.style.setProperty("--pct", `${state.costWeight}%`);
   $("weight-label").textContent = `Cost ${state.costWeight}% · Time ${100 - state.costWeight}%`;
   $("recommendation-summary").textContent = `Top 5 of ${ranked.length} matching models · No time limit · ${models.length - ranked.length} missing valid cost/time`;
   const container = $("recommendations-result");
