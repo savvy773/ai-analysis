@@ -2,7 +2,7 @@
 from . import data as d
 
 # (헤더, 값 키) — 왼쪽일수록 중요
-METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("Agentic", "agentic"), ("3D", "threed"), ("No-Halluc", "no_halluc")]
+METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("Agentic", "agentic"), ("No-Halluc", "no_halluc"), ("3D", "threed")]
 METRIC_HELP = {
     "cost": (
         "Cost per benchmark task (USD, avg)\n"

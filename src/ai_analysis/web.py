@@ -549,13 +549,13 @@ a { color: var(--accent); }
       <label for="min-agentic" title="Minimum Agentic; Any = no limit.">Agent</label>
       <select id="min-agentic" title="Minimum Agentic; Any = no limit."></select>
     </div>
-    <div class="score-filter" data-col="threed">
-      <label for="min-3d" title="Minimum DesignArena 3D Elo; Any = no limit.">3D</label>
-      <select id="min-3d" title="Minimum DesignArena 3D Elo; Any = no limit."></select>
-    </div>
     <div class="score-filter" data-col="no_halluc">
       <label for="min-no-halluc" title="Minimum Non-Hallucination; Any = no limit.">Hallu</label>
       <select id="min-no-halluc" title="Minimum Non-Hallucination; Any = no limit."></select>
+    </div>
+    <div class="score-filter" data-col="threed">
+      <label for="min-3d" title="Minimum DesignArena 3D Elo; Any = no limit.">3D</label>
+      <select id="min-3d" title="Minimum DesignArena 3D Elo; Any = no limit."></select>
     </div>
     <button class="quiet-button reset-button" id="reset-scores" type="button" aria-label="Reset minimum scores to Any" title="Set all minimum scores to Any.">↺</button>
     </div>
@@ -572,7 +572,7 @@ a { color: var(--accent); }
   </div>
   <div class="card leaderboard" tabindex="0" role="region" aria-label="Model leaderboard"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <div class="legend">
-    <span><b class="best">Best</b> · <b class="good">●</b> Top 30% · <b class="poor">●</b> Bottom 30%</span><span>Green: Int 50+ · Term 60+ · Agent 80+ · 3D 1400+ · Hallu 70+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span><span>Effort: <span class="effort effort-minimal">min</span> › <span class="effort effort-low">low</span> › <span class="effort effort-medium">med</span> › <span class="effort effort-high">high</span> › <span class="effort effort-xhigh">xhigh</span> › <span class="effort effort-max">max</span></span>
+    <span><b class="best">Best</b> · <b class="good">●</b> Top 30% · <b class="poor">●</b> Bottom 30%</span><span>Green: Int 50+ · Term 60+ · Agent 80+ · Hallu 70+ · 3D 1400+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span>
   </div>
   <div class="detail" id="detail"></div>
   <section class="comparison" aria-labelledby="vs-title" tabindex="-1">

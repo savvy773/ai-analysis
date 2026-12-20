@@ -37,7 +37,7 @@ class WebBuildTest(unittest.TestCase):
         payload = json.loads(match.group(1))
         self.assertEqual(len(payload["models"]), 2)
         self.assertEqual(list(payload["makers"].keys()), ["all", "google", "claude", "openai", "other"])
-        self.assertEqual([m["key"] for m in payload["metrics"]], ["cost", "time", "score", "tb", "agentic", "threed", "no_halluc"])
+        self.assertEqual([m["key"] for m in payload["metrics"]], ["cost", "time", "score", "tb", "agentic", "no_halluc", "threed"])
         self.assertTrue(payload["has3d"])
         self.assertIn("min-3d", html)
         self.assertIn("min-no-halluc", html)
