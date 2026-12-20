@@ -2,7 +2,7 @@
 from . import data as d
 
 # (헤더, 값 키) — 왼쪽일수록 중요
-METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("Agentic", "agentic")]
+METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("Coding", "lb_coding"), ("Agentic", "agentic")]
 METRIC_HELP = {
     "cost": (
         "Cost per benchmark task (USD, avg)\n"
@@ -24,6 +24,12 @@ METRIC_HELP = {
         "Terminal-Bench Score\n"
         "Success rate on real CLI / terminal engineering tasks. Uses one common version across all models.\n"
         "Higher is better. Green starts at 60+."
+    ),
+    "lb_coding": (
+        "LiveBench Coding Score\n"
+        "Contamination-free coding benchmark measuring code generation and completion accuracy.\n"
+        "Model-level scores may be shared across effort levels.\n"
+        "Higher is better. Green starts at 80+."
     ),
     "agentic": (
         "LiveBench Agentic Score\n"

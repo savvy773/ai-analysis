@@ -38,6 +38,7 @@ SORTS = {
     "time": ("time", False),
     "score": ("score", True),
     "tb": ("tb", True),
+    "lb_coding": ("lb_coding", True),
     "agentic": ("agentic", True),
 }
 
@@ -416,5 +417,6 @@ def cells(m: Model) -> dict[str, str]:
         "time": fmt(m.time, ".0f", "s"),
         "score": fmt(m.score, ".1f"),
         "tb": fmt(None if m.tb is None else m.tb * 100, ".1f"),
+        "lb_coding": fmt(m.lb_coding, ".1f"),
         "agentic": fmt(m.agentic, ".1f"),
     }

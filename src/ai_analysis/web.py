@@ -109,23 +109,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, tr:focus-visibl
   outline: 2px solid var(--accent); outline-offset: 2px; }
 body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
   font: 13px/1.45 "Pretendard Variable", Pretendard, Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; }
-main { max-width: 860px; margin: 0 auto; padding: 14px 20px 20px; }
+main { max-width: 940px; margin: 0 auto; padding: 14px 20px 20px; }
 .brand { display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1; margin: 0; white-space: nowrap; }
 .brand-mark { width: 20px; height: 20px; flex: none; display: block; }
 .brand-sub { font-weight: 500; color: var(--muted); margin-left: -3px; }
 .report-header { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 28px; margin-bottom: 6px; }
-.links-menu { position: relative; }
-.links-trigger { height: 26px; padding: 0 7px; font-size: 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 3px; }
-.links-popover { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 215px; padding: 5px;
-  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow); }
-.links-popover::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
-.links-popover[hidden] { display: none; }
-.bench-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 9px; border-radius: 7px;
-  text-decoration: none; color: var(--text); font-size: 12px; font-weight: 500; transition: background .12s ease, color .12s ease; }
-.bench-link small { color: var(--muted); font-size: 10.5px; font-weight: 400; display: block; margin-top: 1px; }
-.bench-link .ext { color: var(--muted); font-size: 11px; flex-shrink: 0; }
-.bench-link:hover { background: var(--row-hover); color: var(--accent); }
-.bench-link:hover .ext { color: var(--accent); }
 .header-actions { display: flex; align-items: center; gap: 5px; margin-left: auto; font-size: 12px; flex-shrink: 0; }
 .header-actions #q { flex: 0 1 126px; width: 126px; max-width: 126px; min-width: 96px; }
 .header-actions #q, .header-actions .quiet-button { height: 26px; padding: 1px 8px; border-radius: 7px; }
@@ -146,8 +134,17 @@ main { max-width: 860px; margin: 0 auto; padding: 14px 20px 20px; }
 tr:hover .hide-btn, .hide-btn:focus-visible { opacity: 1; }
 .hide-btn:hover { background: rgba(244, 63, 94, .14); color: #fb7185; opacity: 1; }
 .detail-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.detail .detail-main { height: 22px; padding: 0 8px; font-size: 11px; font-weight: 500; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.detail .detail-main:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.detail .detail-main.is-main { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 .detail .detail-hide { height: 22px; padding: 0 8px; font-size: 11px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
 .detail .detail-hide:hover { border-color: rgba(244, 63, 94, .4); color: #fb7185; background: rgba(244, 63, 94, .10); }
+.main-badge { display: inline-flex; align-items: center; justify-content: center; margin-left: 5px; width: 15px; height: 15px; border-radius: 4px; font-size: 9.5px; font-weight: 700; line-height: 1; vertical-align: 1px; color: var(--row-maker, var(--accent)); background: color-mix(in srgb, var(--row-maker, var(--accent)) 16%, transparent); border: 1px solid color-mix(in srgb, var(--row-maker, var(--accent)) 45%, transparent); }
+.main-pin { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; padding: 0; border-radius: 4px; font-size: 9.5px; font-weight: 700; line-height: 1; cursor: pointer; border: 1px solid transparent; background: transparent; color: var(--muted); opacity: 0; transition: opacity .12s ease, background .12s ease, border-color .12s ease, color .12s ease; }
+tr:hover .main-pin, .main-pin:focus-visible { opacity: .65; }
+.main-pin:hover { opacity: 1; color: var(--row-maker, var(--accent)); background: color-mix(in srgb, var(--row-maker, var(--accent)) 12%, transparent); border-color: color-mix(in srgb, var(--row-maker, var(--accent)) 35%, transparent); }
+.main-pin.active { opacity: 1; color: var(--row-maker, var(--accent)); background: color-mix(in srgb, var(--row-maker, var(--accent)) 18%, transparent); border-color: color-mix(in srgb, var(--row-maker, var(--accent)) 48%, transparent); }
+.compare-actions { display: inline-flex; align-items: center; gap: 6px; }
 .preset-form { display: flex; gap: 5px; margin-bottom: 7px; }
 .preset-form input { flex: 1; min-width: 0; height: 26px; padding: 2px 8px; font-size: 12px; border-radius: 7px; }
 .preset-form .quiet-button { height: 26px; padding: 0 9px; font-size: 11.5px; border-radius: 7px; flex: none; }
@@ -278,22 +275,26 @@ input { flex: 1; min-width: 160px; }
 .favorite-check:active { transform: scale(.9); }
 .leaderboard th.favorite-heading { text-transform: none; }
 .leaderboard { max-height: 520px; overflow: auto; overflow-anchor: none; contain: layout style; }
-.leaderboard table { table-layout: fixed; min-width: 780px; border-collapse: separate; border-spacing: 0; }
+.leaderboard table { table-layout: fixed; min-width: 840px; border-collapse: separate; border-spacing: 0; }
 .leaderboard tbody tr { border-top: 0; }
 .leaderboard tbody td { border-bottom: 1px solid var(--line); }
 .leaderboard tbody tr:last-child td { border-bottom: 0; }
-.leaderboard th { height: 30px; padding: 4px 10px; line-height: 18px; }
-.leaderboard td { height: 26px; padding: 3px 10px; line-height: 18px; }
+.leaderboard th { height: 30px; padding: 4px 8px; line-height: 18px; }
+.leaderboard td { height: 26px; padding: 3px 8px; line-height: 18px; }
 .leaderboard thead th { z-index: 1; }
-.leaderboard th:first-child { width: 32px; }
-.leaderboard th.model-col { width: 162px; }
-.leaderboard th[data-k="cost"] { width: 78px; }
-.leaderboard th[data-k="time"] { width: 82px; }
-.leaderboard th[data-k="score"] { width: 84px; }
-.leaderboard th[data-k="agentic"] { width: 84px; }
-.leaderboard th[data-k="tb"] { width: 92px; }
-.leaderboard th.fav-col, .leaderboard th.vs-col { width: 38px; }
-.leaderboard th.hide-col { width: 36px; text-transform: none; cursor: default; }
+.leaderboard th:first-child { width: 30px; }
+.leaderboard th.main-col, .leaderboard td.main-cell { width: 24px; text-align: center; padding-left: 1px; padding-right: 1px; }
+.leaderboard th.main-col { text-transform: none; cursor: default; }
+.leaderboard th.model-col { width: 158px; text-align: left; }
+.leaderboard td.model { text-align: left; }
+.leaderboard th[data-k="cost"] { width: 74px; }
+.leaderboard th[data-k="time"] { width: 76px; }
+.leaderboard th[data-k="score"] { width: 78px; }
+.leaderboard th[data-k="tb"] { width: 88px; }
+.leaderboard th[data-k="lb_coding"] { width: 82px; }
+.leaderboard th[data-k="agentic"] { width: 78px; }
+.leaderboard th.fav-col, .leaderboard th.vs-col { width: 34px; }
+.leaderboard th.hide-col { width: 34px; text-transform: none; cursor: default; }
 .leaderboard th.fav-col, .leaderboard td.fav-cell,
 .leaderboard th.vs-col, .leaderboard td.vs-cell-col,
 .leaderboard th.hide-col, .leaderboard td.hide-cell { text-align: center; padding-left: 3px; padding-right: 3px; }
@@ -411,21 +412,20 @@ input { flex: 1; min-width: 160px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 6px 10px; text-align: right; white-space: nowrap; }
 #vs-result th + th, #vs-result td + td { border-left: 1px solid var(--line); }
-th:nth-child(2), td:nth-child(2) { text-align: left; }
 thead th { position: sticky; top: 0; background: var(--panel-2); border-bottom: 1px solid var(--line-strong);
   font-size: 11px; font-weight: 600; letter-spacing: .01em; color: var(--muted); cursor: pointer;
   user-select: none; }
 thead th:hover { color: var(--text); }
 thead th.sorted { color: var(--accent); }
 tbody tr { border-top: 1px solid var(--line); cursor: pointer; transition: background .1s ease; }
-tbody tr:hover { background: var(--row-hover); }
-tbody tr.sel { background: var(--sel-bg); }
-.leaderboard tbody tr.sel td:first-child { box-shadow: inset 3px 0 var(--accent); }
-.leaderboard tr.favorite { background: var(--favorite-bg); }
-.leaderboard tr.favorite:hover { background: var(--favorite-hover); }
-.leaderboard tr.favorite td:first-child { box-shadow: inset 2.5px 0 var(--favorite-accent); }
-.leaderboard tr.favorite.sel { background: var(--sel-bg); }
-.leaderboard tr.favorite.sel td:first-child { box-shadow: inset 3px 0 var(--accent); }
+tbody tr:hover { background: color-mix(in srgb, var(--row-maker, var(--accent)) 9%, transparent); }
+tbody tr.sel { background: color-mix(in srgb, var(--row-maker, var(--accent)) 18%, transparent); }
+.leaderboard tbody tr.sel td:first-child { box-shadow: inset 3.5px 0 var(--row-maker, var(--accent)); }
+.leaderboard tr.favorite { background: linear-gradient(90deg, color-mix(in srgb, var(--row-maker, var(--favorite-accent)) 15%, transparent) 0%, color-mix(in srgb, var(--row-maker, var(--favorite-accent)) 4%, transparent) 45%, transparent 100%); }
+.leaderboard tr.favorite:hover { background: color-mix(in srgb, var(--row-maker, var(--favorite-accent)) 14%, transparent); }
+.leaderboard tr.favorite td:first-child { box-shadow: inset 3px 0 var(--row-maker, var(--favorite-accent)); }
+.leaderboard tr.favorite.sel { background: color-mix(in srgb, var(--row-maker, var(--accent)) 21%, transparent); }
+.leaderboard tr.favorite.sel td:first-child { box-shadow: inset 3.5px 0 var(--row-maker, var(--accent)); }
 .leaderboard tr.favorite td.model { font-weight: 650; }
 td.rank { color: var(--muted); width: 36px; font-size: 12px; }
 td.model { font-weight: 500; }
@@ -481,10 +481,6 @@ a { color: var(--accent); }
       <label class="toggle maker-toggle" title="Toggle multi-provider mode: click providers to exclude or include them."><input id="maker-multi" type="checkbox" role="switch"><span>Multi</span></label>
     </div>
     <div class="header-actions">
-    <div class="links-menu" id="links-menu">
-      <button class="quiet-button links-trigger" id="links-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="Open benchmark sites in a new tab.">Links ▾</button>
-      <div class="links-popover" id="links-popover" role="menu" hidden></div>
-    </div>
     <input id="q" type="search" aria-label="Search models" placeholder="Search" title="Search model or maker; regex allowed.">
     <div class="hidden-menu" id="hidden-menu">
       <button class="quiet-button hidden-trigger" id="hidden-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Manage hidden models.">Hidden ▾</button>
@@ -522,6 +518,10 @@ a { color: var(--accent); }
       <select id="min-terminal" title="Minimum Terminal; Any = no limit."></select>
     </div>
     <div class="score-filter">
+      <label for="min-coding" title="Minimum LiveBench Coding; Any = no limit.">Coding</label>
+      <select id="min-coding" title="Minimum LiveBench Coding; Any = no limit."></select>
+    </div>
+    <div class="score-filter">
       <label for="min-agentic" title="Minimum Agentic; Any = no limit.">Agent</label>
       <select id="min-agentic" title="Minimum Agentic; Any = no limit."></select>
     </div>
@@ -537,7 +537,7 @@ a { color: var(--accent); }
       <button class="quiet-button" id="clear-compare-top" type="button" title="Clear VS selections.">Clear</button></div></div>
   <div class="card leaderboard" tabindex="0" role="region" aria-label="Model leaderboard"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <div class="legend">
-    <span><b class="best">Best</b> · <b class="good">●</b> Top 30% (Cost/Time)</span><span>Green: Intelli 50+ · Agent 80+ · Terminal 60%+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span>
+    <span><b class="best">Best</b> · <b class="good">●</b> Top 30% (Cost/Time)</span><span>Green: Intelli 50+ · Terminal 60+ · Coding/Agent 80+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span>
     <span><b class="poor">●</b> Bottom 30%</span><span>Effort: <span class="effort effort-minimal">min</span> › <span class="effort effort-low">low</span> › <span class="effort effort-medium">med</span> › <span class="effort effort-high">high</span> › <span class="effort effort-xhigh">xhigh</span> › <span class="effort effort-max">max</span></span><span>Click headers to sort · Check up to 4 models to compare</span>
   </div>
   <div class="detail" id="detail"></div>
@@ -547,7 +547,10 @@ a { color: var(--accent); }
         <h2 id="vs-title">Compare <span id="compare-count">0 / 4</span></h2>
         <p class="sub">Green: best · Blue / gold: mid · Rose: last · Bar = value scale</p>
       </div>
-      <button id="clear-compare" class="quiet-button" type="button">Clear</button>
+      <div class="compare-actions">
+        <button id="compare-mains" class="quiet-button" type="button" title="Compare all Main (M) models across providers.">VS Mains</button>
+        <button id="clear-compare" class="quiet-button" type="button">Clear</button>
+      </div>
     </div>
     <div class="card" id="vs-result" aria-live="polite"></div>
   </section>
@@ -569,7 +572,7 @@ a { color: var(--accent); }
 <div id="col-filter-popover" class="col-filter-popover" role="dialog" aria-label="Column filter" hidden></div>
 <script>
 const D = /*DATA*/null;
-const state = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, ...D.view, compare: [], multi: false, sortKeys: [], costWeight: 60 };
+const state = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, codingMin: 0, agenticMin: 0, efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, ...D.view, compare: [], multi: false, sortKeys: [], costWeight: 60 };
 const MAKER_KEYS = Object.keys(D.makers).filter((k) => k !== "all");
 state.makers = state.maker && state.maker !== "all" && Object.hasOwn(D.makers, state.maker) ? [state.maker] : [];
 const $ = (id) => document.getElementById(id);
@@ -636,6 +639,7 @@ const STORAGE_KEY = "ai-analysis.ui.v1";
 const DEFAULT_KEY = "ai-analysis.defaults.v1";
 const FAVORITES_KEY = "ai-analysis.favorites.v1";
 const HIDDEN_KEY = "ai-analysis.hidden.v1";
+const MAIN_KEY = "ai-analysis.main.v1";
 const modelId = (model) => JSON.stringify([model.creator, model.name]);
 const favorites = new Set();
 try {
@@ -647,6 +651,52 @@ try {
   const saved = JSON.parse(localStorage.getItem(HIDDEN_KEY));
   if (Array.isArray(saved)) for (const id of saved) if (typeof id === "string") hiddenModels.add(id);
 } catch { /* Hidden models still work when storage is unavailable or invalid. */ }
+const mainModels = new Map();
+try {
+  const raw = localStorage.getItem(MAIN_KEY);
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      for (const [k, v] of Object.entries(parsed)) if (typeof v === "string") mainModels.set(k, v);
+    } else if (Array.isArray(parsed) && typeof parsed[0] === "string") {
+      mainModels.set(parsed[0], raw);
+    }
+  }
+} catch { /* Main models still work when storage is unavailable. */ }
+function saveMain() {
+  try {
+    if (mainModels.size) localStorage.setItem(MAIN_KEY, JSON.stringify(Object.fromEntries(mainModels)));
+    else localStorage.removeItem(MAIN_KEY);
+  } catch { /* Keep current main models when storage is unavailable. */ }
+}
+function isMainModel(m) {
+  return Boolean(m && mainModels.get(m.creator) === modelId(m) && !hiddenModels.has(modelId(m)));
+}
+function mainModelIndices() {
+  const out = [];
+  for (const id of mainModels.values()) {
+    if (hiddenModels.has(id)) continue;
+    const idx = D.models.findIndex((m) => modelId(m) === id);
+    if (idx >= 0) out.push(idx);
+  }
+  return out;
+}
+function toggleMainModel(index) {
+  const model = D.models[index];
+  if (!model) return;
+  const id = modelId(model);
+  if (mainModels.get(model.creator) === id) {
+    mainModels.delete(model.creator);
+    saveMain();
+    render();
+    settingsFeedback("reset-filters", `${model.creator} Main cleared`);
+  } else {
+    mainModels.set(model.creator, id);
+    saveMain();
+    render();
+    settingsFeedback("reset-filters", `${model.creator} Main: ${model.name}`);
+  }
+}
 function saveHidden() {
   try { localStorage.setItem(HIDDEN_KEY, JSON.stringify([...hiddenModels])); }
   catch { /* Keep current hidden models when storage is unavailable. */ }
@@ -654,8 +704,10 @@ function saveHidden() {
 function hideModel(index) {
   const model = D.models[index];
   if (!model) return;
-  hiddenModels.add(modelId(model));
+  const id = modelId(model);
+  hiddenModels.add(id);
   saveHidden();
+  if (mainModels.get(model.creator) === id) { mainModels.delete(model.creator); saveMain(); }
   state.compare = state.compare.filter((i) => i !== index);
   if (state.sel === index) state.sel = null;
   render();
@@ -698,6 +750,7 @@ function toggleFavorite(index, checked) {
 const MINIMUMS = [
   { id: "min-score", key: "min", value: (m) => m.score, options: [0, 40, 45, 50, 55, 60] },
   { id: "min-terminal", key: "terminalMin", value: (m) => m.tb == null ? null : m.tb * 100, options: [0, 40, 45, 50, 55, 60] },
+  { id: "min-coding", key: "codingMin", value: (m) => m.lb_coding, options: [0, 70, 75, 80, 85] },
   { id: "min-agentic", key: "agenticMin", value: (m) => m.agentic, options: [0, 70, 75, 80] },
 ].map((f) => ({ ...f, available: D.models.some((m) => f.value(m) != null) }));
 function restoreSettings(source, useExplicit = true) {
@@ -734,7 +787,7 @@ function restoreSettings(source, useExplicit = true) {
     }
   } catch { /* Storage may be unavailable or contain invalid JSON. */ }
   const explicit = useExplicit ? D.view.explicit || [] : [];
-  for (const key of explicit) if (["maker", "sort", "top", "q", "min", "terminalMin", "agenticMin", "released"].includes(key)) state[key] = D.view[key];
+  for (const key of explicit) if (["maker", "sort", "top", "q", "min", "terminalMin", "codingMin", "agenticMin", "released"].includes(key)) state[key] = D.view[key];
   if (explicit.includes("maker")) state.makers = state.maker === "all" ? [] : [state.maker];
   if (state.makers.length === MAKER_KEYS.length) state.makers = [];
   state.maker = state.makers.length === 1 ? state.makers[0] : "all";
@@ -745,7 +798,7 @@ function restoreSettings(source, useExplicit = true) {
 }
 function settingsSnapshot() {
   return { maker: state.maker, makers: state.makers, makerMulti: state.makerMulti, top: state.top, q: state.q,
-      min: state.min, terminalMin: state.terminalMin, agenticMin: state.agenticMin,
+      min: state.min, terminalMin: state.terminalMin, codingMin: state.codingMin, agenticMin: state.agenticMin,
       efforts: state.efforts, costMax: state.costMax, timeMax: state.timeMax,
       released: state.released, sort: state.sort, desc: state.desc,
       multi: state.multi, sortKeys: state.sortKeys, costWeight: state.costWeight,
@@ -767,12 +820,14 @@ const fmt = {
   time: (v) => Math.round(v) + "s",
   score: (v) => String(Math.floor(v)),
   tb: (v) => String(Math.floor(v * 100)),
+  lb_coding: (v) => String(Math.floor(v)),
   agentic: (v) => String(Math.floor(v)),
 };
 const fmtExact = {
   time: (v) => v.toFixed(1) + "s",
   score: (v) => v.toFixed(1),
   tb: (v) => (v * 100).toFixed(1),
+  lb_coding: (v) => v.toFixed(1),
   agentic: (v) => v.toFixed(1),
 };
 
@@ -838,9 +893,9 @@ function tiers(list) {
   return out;
 }
 
-const GREEN_FLOOR = { score: 50, tb: 0.60, agentic: 80 };
-const WHITE_FLOOR = { score: 40, tb: 0.50, agentic: 70 };
-const GREEN_MIN_SPAN = { score: 10, tb: 0.08, agentic: 3 };
+const GREEN_FLOOR = { score: 50, tb: 0.60, lb_coding: 80, agentic: 80 };
+const WHITE_FLOOR = { score: 40, tb: 0.50, lb_coding: 70, agentic: 70 };
+const GREEN_MIN_SPAN = { score: 10, tb: 0.08, lb_coding: 5, agentic: 3 };
 const GREEN_CEIL = Object.fromEntries(Object.entries(GREEN_FLOOR).map(([k, floor]) => {
   const maxVal = Math.max(...D.models.map((m) => m[k]).filter((v) => v != null), floor);
   return [k, Math.max(floor + GREEN_MIN_SPAN[k], maxVal)];
@@ -921,6 +976,7 @@ function render() {
     : col === "time" ? state.timeMax > 0
     : col === "score" ? state.min > 0
     : col === "tb" ? state.terminalMin > 0
+    : col === "lb_coding" ? state.codingMin > 0
     : col === "agentic" ? state.agenticMin > 0 : false;
   const funnelBtn = (col, label) => {
     const active = isFiltered(col), expanded = activeFilterCol === col;
@@ -932,7 +988,7 @@ function render() {
     const priority = sorts.findIndex((s) => s.key === "effort"), active = priority >= 0, descending = active && EFFORT_META.high !== sorts[priority].desc;
     return `<th data-k="effort" class="effort-col${active ? " sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><span class="th-inner"><button class="sort-button" title="${escapeHTML(EFFORT_META.head + " — " + EFFORT_META.help)}">${EFFORT_META.head}<span class="sort-indicator">${active ? (descending ? "↓" : "↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button>${funnelBtn("effort", "Effort")}</span></th>`;
   })();
-  $("head").innerHTML = `<th>#</th>${modelCol}${effortCol}` + D.metrics.map(({ head, key, high }) => {
+  $("head").innerHTML = `<th>#</th><th class="main-col" title="Main model per provider (click to toggle).">M</th>${modelCol}${effortCol}` + D.metrics.map(({ head, key, high }) => {
     const priority = sorts.findIndex((s) => s.key === key), active = priority >= 0, descending = active && high !== sorts[priority].desc;
     const label = shortHead[key] || head;
     return `<th data-k="${key}" class="${active ? "sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><span class="th-inner">${funnelBtn(key, head)}<button class="sort-button" title="${escapeHTML(head + " — " + metric(key).help)}">${label}<span class="sort-indicator">${active ? (descending ? "↓" : "↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button></span></th>`;
@@ -943,7 +999,7 @@ function render() {
     const cells = D.metrics.map(({ key }) => {
       const v = m[key], c = cls(key, v, t), st = scoreStyle(key, v);
       const txt = v == null ? "–" : fmt[key](v);
-      const shared = key === "agentic" && v != null && m.lb_shared;
+      const shared = (key === "agentic" || key === "lb_coding") && v != null && m.lb_shared;
       const tipParts = [];
       if (v != null && fmtExact[key]) tipParts.push(fmtExact[key](v));
       if (shared) tipParts.push("Model-level LiveBench score (shared across effort levels)");
@@ -951,14 +1007,18 @@ function render() {
       const styleAttr = st ? ` style="${st}"` : "";
       return `<td class="${key} ${c}"${styleAttr}${tip}>${txt}</td>`;
     }).join("");
-    const index = modelIndexes.get(m), checked = state.compare.includes(index), favorited = favorites.has(modelId(m));
-    return `<tr data-i="${index}" tabindex="0" class="${state.sel === index ? "sel" : ""} ${favorited ? "favorite" : ""}">` +
-      `<td class="rank">${i + 1}</td><td class="model ${tone.cls}" style="color:${tone.color}" title="${escapeHTML(m.name)}">${escapeHTML(base)}</td>` +
+    const index = modelIndexes.get(m), isMain = isMainModel(m);
+    const checked = state.compare.includes(index), favorited = favorites.has(modelId(m));
+    const rowMaker = makerVar(m.creator) || "var(--accent)";
+    return `<tr data-i="${index}" tabindex="0" style="--row-maker:${rowMaker}" class="${state.sel === index ? "sel" : ""} ${favorited ? "favorite" : ""}">` +
+      `<td class="rank">${i + 1}</td>` +
+      `<td class="main-cell"><button type="button" class="main-pin${isMain ? " active" : ""}" data-main="${index}" aria-label="${isMain ? `Unset ${escapeHTML(m.creator)} Main` : `Set ${escapeHTML(m.name)} as ${escapeHTML(m.creator)} Main`}" title="${isMain ? `${escapeHTML(m.creator)} Main model (click to unset)` : `Set as ${escapeHTML(m.creator)} Main model`}">${isMain ? "M" : "·"}</button></td>` +
+      `<td class="model ${tone.cls}" style="color:${tone.color}" title="${escapeHTML(m.name)}">${escapeHTML(base)}</td>` +
       `<td class="effort-col">${effortBadgeHTML(effort)}</td>${cells}` +
       `<td class="fav-cell"><input class="favorite-check" type="checkbox" data-favorite="${index}" aria-label="Favorite ${escapeHTML(m.name)}" ${favorited ? "checked" : ""}></td>` +
-      `<td class="vs-cell-col"><input class="compare-check" type="checkbox" data-compare="${index}" aria-label="Compare ${escapeHTML(m.name)}" ${checked ? "checked" : ""} ${!checked && state.compare.length === 4 ? "disabled" : ""}></td>` +
+      `<td class="vs-cell-col"><input class="compare-check" type="checkbox" data-compare="${index}" aria-label="Compare ${escapeHTML(m.name)}" ${checked ? "checked" : ""} ${!checked && state.compare.length >= 4 ? "disabled" : ""}></td>` +
       `<td class="hide-cell"><button type="button" class="hide-btn" data-hide="${index}" aria-label="Hide ${escapeHTML(m.name)}" title="Hide ${escapeHTML(m.name)}">×</button></td></tr>`;
-  }).join("") : `<tr><td colspan="11" class="empty">No matching models. Lower the minimums or reset filters.</td></tr>`;
+  }).join("") : `<tr><td colspan="13" class="empty">No matching models. Lower the minimums or reset filters.</td></tr>`;
   updateHiddenButton();
   renderDetail(activeModel);
   renderComparison();
@@ -1022,32 +1082,38 @@ function renderDetail(m) {
   const items = [
     ["In/1M", f(m.price_in, (v) => "$" + v.toFixed(v < 1 ? 2 : 1))], ["Out/1M", f(m.price_out, (v) => "$" + v.toFixed(v < 1 ? 2 : 1))],
     ["Speed", f(m.tps, (v) => v.toFixed(1) + " t/s")], ["TTFT", f(m.ttft, (v) => v.toFixed(1) + "s")],
-    ["Context", f(m.context, (v) => (v / 1000).toLocaleString() + "K")],
-    ["LB Coding", f(m.lb_coding, (v) => String(Math.floor(v)))],
+    ["Context", f(m.context, (v) => (v / 1000).toLocaleString() + "K"), "Maximum context window in tokens."],
+    ["LB Coding", f(m.lb_coding, (v) => v.toFixed(1)), metric("lb_coding")?.help || "LiveBench Coding score."],
   ];
   const modelUrl = m.slug ? `https://artificialanalysis.ai/models/${encodeURIComponent(m.slug)}` : null;
   const idx = modelIndexes.get(m);
+  const isMain = isMainModel(m);
   $("detail").innerHTML = `<div class="name" style="color:${modelTone(m).color}"><span>${modelNameHTML(m.name)}</span>` +
     (m.creator ? `<span class="detail-meta">${escapeHTML(m.creator)}</span>` : "") +
     (m.released ? `<span class="detail-pill">${escapeHTML(m.released)}</span>` : "") +
     `<span class="detail-actions">` +
+    (idx != null ? `<button type="button" class="detail-main${isMain ? " is-main" : ""}" data-main="${idx}" title="${isMain ? `Unset as ${escapeHTML(m.creator)} Main model.` : `Set as ${escapeHTML(m.creator)} Main model.`}">${isMain ? "M ✓" : "Set M"}</button>` : "") +
     (idx != null ? `<button type="button" class="detail-hide" data-hide="${idx}" title="Hide this model from leaderboard.">Hide</button>` : "") +
     (modelUrl ? `<a class="detail-link" href="${modelUrl}" target="_blank" rel="noopener noreferrer">Model page ↗</a>` : "") +
     `</span></div><div class="detail-kpis">` +
-    items.map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("") +
+    items.map(([k, v, tip]) => `<div class="kpi"${tip ? ` title="${escapeHTML(tip)}"` : ""}><div class="k">${k}</div><div class="v">${v}</div></div>`).join("") +
     `</div>`;
 }
 
 function renderComparison() {
-  const models = state.compare.map((i) => D.models[i]);
+  const mains = mainModelIndices();
+  const models = state.compare.map((i) => D.models[i]).filter(Boolean);
   const container = $("vs-result");
   container.replaceChildren();
+  const compareMainsBtn = $("compare-mains");
+  compareMainsBtn.disabled = mains.length < 2;
+  compareMainsBtn.textContent = mains.length ? `VS Mains (${mains.length})` : "VS Mains";
   $("compare-count").textContent = `${models.length} / 4`;
   $("jump-compare").textContent = `VS ${models.length}/4 ↓`;
   $("jump-compare").disabled = models.length < 2;
   $("clear-favorites").disabled = favorites.size === 0;
-  $("clear-compare-top").disabled = models.length === 0;
-  $("clear-compare").disabled = models.length === 0;
+  $("clear-compare-top").disabled = state.compare.length === 0;
+  $("clear-compare").disabled = state.compare.length === 0;
   container.classList.toggle("is-empty", models.length < 2);
   if (models.length < 2) {
     const message = document.createElement("div"); message.className = "empty";
@@ -1059,7 +1125,14 @@ function renderComparison() {
   const label = document.createElement("th"); label.textContent = "Metric"; header.append(label);
   for (const model of models) {
     const th = document.createElement("th");
+    const rowMaker = makerVar(model.creator) || "var(--accent)";
+    th.style.setProperty("--row-maker", rowMaker);
     appendModelName(th, model.name);
+    if (isMainModel(model)) {
+      const tag = document.createElement("span"); tag.className = "main-badge"; tag.textContent = "M";
+      tag.title = `${model.creator} Main model`;
+      th.append(tag);
+    }
     th.title = model.name;
     th.style.color = modelTone(model).color; header.append(th);
   }
@@ -1071,16 +1144,21 @@ function renderComparison() {
     const values = models.map((m) => m[key]).filter((v) => v != null);
     const ranked = [...new Set(values)].sort((a, b) => high ? b - a : a - b);
     const maxVal = values.length ? Math.max(...values) : null;
+    const minVal = values.length ? Math.min(...values) : null;
+    const spread = maxVal != null ? maxVal - minVal : 0;
+    const floor = maxVal != null && high ? Math.max(0, maxVal - Math.max(spread * 1.8, maxVal * 0.60)) : 0;
+    const displayVals = new Set(values.map((v) => fmt[key](v)));
+    const useExact = Boolean(fmtExact[key]) && ranked.length > 1 && displayVals.size < ranked.length;
     const fastest = key === "time" ? Math.min(...values) : null;
     for (const model of models) {
       const value = model[key], cell = row.insertCell();
-      const shared = key === "agentic" && value != null && model.lb_shared;
-      const text = value == null ? "–" : fmt[key](value);
+      const shared = (key === "agentic" || key === "lb_coding") && value != null && model.lb_shared;
+      const text = value == null ? "–" : (useExact ? fmtExact[key](value) : fmt[key](value));
       if (value == null) {
         cell.textContent = text;
         cell.title = "No data";
       } else {
-        const pct = maxVal != null && maxVal > 0 ? Math.max(8, Math.min(100, (value / maxVal) * 100)) : 100;
+        const pct = maxVal != null && maxVal > floor ? Math.max(10, Math.min(100, ((value - floor) / (maxVal - floor)) * 100)) : 100;
         const wrap = document.createElement("div"); wrap.className = "vs-cell";
         const valEl = document.createElement("span"); valEl.className = "vs-val"; valEl.textContent = text;
         const track = document.createElement("span"); track.className = "vs-track"; track.setAttribute("aria-hidden", "true");
@@ -1171,6 +1249,12 @@ $("cost-weight").addEventListener("input", (e) => {
 });
 $("cost-weight").addEventListener("change", () => saveSettings());
 
+$("compare-mains").addEventListener("click", () => {
+  const mains = mainModelIndices().slice(0, 4);
+  if (mains.length < 2) return;
+  state.compare = mains;
+  updateComparisonRows();
+});
 $("clear-compare").addEventListener("click", () => { state.compare = []; updateComparisonRows(); });
 $("clear-compare-top").addEventListener("click", () => { state.compare = []; updateComparisonRows(); });
 $("clear-favorites").addEventListener("click", () => {
@@ -1243,7 +1327,7 @@ function openColFilter(col, anchor) {
   activeFilterCol = col;
   filterPopover.replaceChildren();
   const head = document.createElement("div"); head.className = "col-filter-head";
-  const titles = { model: "Filter Model", effort: "Filter Effort", cost: "Max Cost", time: "Max Time", score: "Min Intelli", tb: "Min Term", agentic: "Min Agentic" };
+  const titles = { model: "Filter Model", effort: "Filter Effort", cost: "Max Cost", time: "Max Time", score: "Min Intelli", tb: "Min Term", lb_coding: "Min Coding", agentic: "Min Agentic" };
   const title = document.createElement("span"); title.textContent = titles[col] || "Filter";
   const clear = document.createElement("button"); clear.type = "button"; clear.className = "col-filter-clear"; clear.textContent = "Clear";
   head.append(title, clear);
@@ -1325,7 +1409,7 @@ function openColFilter(col, anchor) {
     positionColFilter(anchor);
     select.focus();
   } else {
-    const minCfg = MINIMUMS.find((f) => (col === "score" && f.key === "min") || (col === "tb" && f.key === "terminalMin") || (col === "agentic" && f.key === "agenticMin"));
+    const minCfg = MINIMUMS.find((f) => (col === "score" && f.key === "min") || (col === "tb" && f.key === "terminalMin") || (col === "lb_coding" && f.key === "codingMin") || (col === "agentic" && f.key === "agenticMin"));
     if (!minCfg) return;
     const select = document.createElement("select");
     select.disabled = !minCfg.available;
@@ -1368,6 +1452,8 @@ $("multi-sort").addEventListener("change", (e) => {
   state.sortKeys = [{ key: state.sort, desc: state.desc }]; render();
 });
 $("body").addEventListener("click", (e) => {
+  const mainBtn = e.target.closest("[data-main]");
+  if (mainBtn) { e.stopPropagation(); toggleMainModel(+mainBtn.dataset.main); return; }
   const hideBtn = e.target.closest("[data-hide]");
   if (hideBtn) { e.stopPropagation(); hideModel(+hideBtn.dataset.hide); return; }
   if (e.target.closest("[data-compare], [data-favorite]")) return;
@@ -1375,6 +1461,8 @@ $("body").addEventListener("click", (e) => {
   selectModel(+tr.dataset.i);
 });
 $("detail").addEventListener("click", (e) => {
+  const mainBtn = e.target.closest("[data-main]");
+  if (mainBtn) { toggleMainModel(+mainBtn.dataset.main); return; }
   const hideBtn = e.target.closest("[data-hide]");
   if (hideBtn) hideModel(+hideBtn.dataset.hide);
 });
@@ -1400,21 +1488,8 @@ $("reset-scores").addEventListener("click", () => {
   settingsFeedback("reset-scores", "Minimum scores set to Any");
 });
 const PRESETS_KEY = "ai-analysis.presets.v1";
-const BUILTIN_PRESETS = [
-  {
-    name: "Coding Focus",
-    builtin: true,
-    settings: {
-      maker: "all", makers: ["google", "claude", "other"], makerMulti: true,
-      top: 50, q: "", min: 50, terminalMin: 50, agenticMin: 70,
-      efforts: ["medium", "high"], costMax: 0, timeMax: 0,
-      released: "latest", sort: "cost", desc: false,
-      multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60,
-    },
-    favorites: null,
-  },
-];
-const DEFAULT_STATE = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 };
+const BUILTIN_PRESETS = [];
+const DEFAULT_STATE = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, codingMin: 0, agenticMin: 0, efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 };
 function loadPresets() {
   try {
     const raw = JSON.parse(localStorage.getItem(PRESETS_KEY));
@@ -1433,7 +1508,8 @@ function presetSummary(p) {
   else if (s.maker && s.maker !== "all") parts.push(D.makers[s.maker]?.[0] || s.maker);
   if (Array.isArray(s.efforts) && s.efforts.length) parts.push(`Effort(${s.efforts.length})`);
   if (s.min > 0) parts.push(`Intelli≥${s.min}`);
-  if (s.terminalMin > 0) parts.push(`Term≥${s.terminalMin}%`);
+  if (s.terminalMin > 0) parts.push(`Term≥${s.terminalMin}`);
+  if (s.codingMin > 0) parts.push(`Coding≥${s.codingMin}`);
   if (s.agenticMin > 0) parts.push(`Agent≥${s.agenticMin}`);
   if (s.costMax > 0) parts.push(`Cost≤$${s.costMax}`);
   if (s.timeMax > 0) parts.push(`Time≤${s.timeMax}s`);
@@ -1471,7 +1547,8 @@ function setPresetsOpen(open, restoreFocus = false) {
   presetsTrigger.setAttribute("aria-expanded", String(open));
   if (open) {
     renderPresetsPopover();
-    $("preset-name")?.focus();
+    const input = $("preset-name");
+    if (input) { input.focus(); input.select(); }
   } else if (restoreFocus) {
     presetsTrigger.focus();
   }
@@ -1484,12 +1561,21 @@ function applyPreset(preset) {
 }
 function renderPresetsPopover() {
   presetsPopover.replaceChildren();
+  const userPresets = loadPresets();
+  const userNames = new Set(userPresets.map((p) => p.name.toLowerCase()));
   const form = document.createElement("form"); form.className = "preset-form";
   const input = document.createElement("input");
   input.id = "preset-name"; input.type = "text"; input.maxLength = 40;
   input.placeholder = "Preset name"; input.setAttribute("aria-label", "Preset name");
+  if (activePresetName && userNames.has(activePresetName.toLowerCase())) input.value = activePresetName;
   const saveBtn = document.createElement("button");
-  saveBtn.type = "submit"; saveBtn.className = "quiet-button"; saveBtn.textContent = "Save";
+  saveBtn.type = "submit"; saveBtn.className = "quiet-button";
+  const syncSaveLabel = () => {
+    const exists = userNames.has(input.value.trim().toLowerCase());
+    saveBtn.textContent = exists ? "Overwrite" : "Save";
+  };
+  syncSaveLabel();
+  input.addEventListener("input", syncSaveLabel);
   form.append(input, saveBtn);
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1498,20 +1584,17 @@ function renderPresetsPopover() {
     const next = loadPresets();
     const entry = { name, settings: { ...settingsSnapshot(), compare: [] }, favorites: [...favorites] };
     const idx = next.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
-    if (idx >= 0) next.splice(idx, 1);
-    next.unshift(entry);
+    if (idx >= 0) next[idx] = entry;
+    else next.unshift(entry);
     try {
       savePresets(next);
       activePresetName = name;
-      input.value = "";
       renderPresetsPopover();
-      settingsFeedback("presets-trigger", idx >= 0 ? `Updated preset "${name}"` : `Saved preset "${name}"`);
+      settingsFeedback("presets-trigger", idx >= 0 ? `Overwrote preset "${name}"` : `Saved preset "${name}"`);
     } catch { settingsFeedback("presets-trigger", "Could not save preset in this browser.", true); }
   });
   presetsPopover.append(form);
 
-  const userPresets = loadPresets();
-  const userNames = new Set(userPresets.map((p) => p.name.toLowerCase()));
   const allPresets = [...userPresets, ...BUILTIN_PRESETS.filter((p) => !userNames.has(p.name.toLowerCase()))];
   if (!allPresets.length) {
     const empty = document.createElement("div"); empty.className = "preset-empty";
@@ -1573,8 +1656,8 @@ function renderPresetsPopover() {
   const footer = document.createElement("div"); footer.className = "preset-footer";
   const saveDefBtn = document.createElement("button");
   saveDefBtn.type = "button"; saveDefBtn.id = "save-defaults"; saveDefBtn.className = "quiet-button";
-  saveDefBtn.textContent = "Save as default";
-  saveDefBtn.title = "Save current settings and favorites as Reset defaults.";
+  saveDefBtn.textContent = "Save as Reset default";
+  saveDefBtn.title = "Save current filters, sort, and favorites as what the top Reset button restores.";
   saveDefBtn.addEventListener("click", () => {
     try {
       localStorage.setItem(DEFAULT_KEY, JSON.stringify({ ...settingsSnapshot(), favorites: [...favorites], compare: [] }));
@@ -1666,28 +1749,6 @@ function settingsFeedback(buttonId, message, failed = false) {
   settingsNotice = setTimeout(() => { status.textContent = ""; }, 3000);
 }
 
-const BENCH_LINKS = [
-  ["Artificial Analysis", D.sources.aa, "Leaderboard & pricing"],
-  ["LiveBench", D.sources.lb, "Agentic & coding"],
-  ["Chatbot Arena", D.sources.arena, "Human preference"],
-  ["SWE-bench", D.sources.swe, "Real-world coding"],
-].filter(([, url]) => url);
-const linksMenu = $("links-menu"), linksTrigger = $("links-trigger"), linksPopover = $("links-popover");
-linksPopover.innerHTML = BENCH_LINKS.map(([label, url, desc]) =>
-  `<a class="bench-link" role="menuitem" href="${url}" target="_blank" rel="noopener noreferrer"><span>${escapeHTML(label)}<small>${escapeHTML(desc)}</small></span><span class="ext" aria-hidden="true">↗</span></a>`
-).join("");
-let linksCloseTimer;
-const setLinksOpen = (open) => {
-  clearTimeout(linksCloseTimer);
-  linksPopover.hidden = !open;
-  linksTrigger.setAttribute("aria-expanded", String(open));
-};
-linksMenu.addEventListener("mouseenter", () => setLinksOpen(true));
-linksMenu.addEventListener("mouseleave", () => { linksCloseTimer = setTimeout(() => setLinksOpen(false), 120); });
-linksTrigger.addEventListener("click", (e) => { e.stopPropagation(); setLinksOpen(linksPopover.hidden); });
-linksPopover.addEventListener("click", () => setLinksOpen(false));
-document.addEventListener("click", (e) => { if (!e.target.closest("#links-menu")) setLinksOpen(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !linksPopover.hidden) { setLinksOpen(false); linksTrigger.focus(); } });
 $("sub").innerHTML = `Collected ${D.fetched} · <a href="${D.sources.aa}" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>` +
   (D.lbDate ? ` · <a href="${D.sources.lb}" target="_blank" rel="noopener noreferrer">LiveBench</a>` : " · LiveBench unavailable") +
   ` · <a href="https://github.com/savvy773/ai-analysis/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>` +

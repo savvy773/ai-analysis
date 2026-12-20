@@ -35,7 +35,7 @@ class WebBuildTest(unittest.TestCase):
         payload = json.loads(match.group(1))
         self.assertEqual(len(payload["models"]), 2)
         self.assertEqual(list(payload["makers"].keys()), ["all", "google", "claude", "openai", "other"])
-        self.assertEqual([m["key"] for m in payload["metrics"]], ["cost", "time", "score", "tb", "agentic"])
+        self.assertEqual([m["key"] for m in payload["metrics"]], ["cost", "time", "score", "tb", "lb_coding", "agentic"])
         self.assertIn("GREEN_FLOOR", html)
         self.assertIn("scoreStyle", html)
         self.assertIn("effort-col", html)
@@ -44,14 +44,17 @@ class WebBuildTest(unittest.TestCase):
         self.assertIn("data-filter-col", html)
         self.assertIn("PRESETS_KEY", html)
         self.assertIn("BUILTIN_PRESETS", html)
-        self.assertIn("Coding Focus", html)
+        self.assertNotIn("Coding Focus", html)
         self.assertIn("presets-trigger", html)
         self.assertIn("presets-popover", html)
         self.assertIn("HIDDEN_KEY", html)
+        self.assertIn("MAIN_KEY", html)
         self.assertIn("hidden-trigger", html)
         self.assertIn("hidden-popover", html)
         self.assertIn("data-hide", html)
+        self.assertIn("data-main", html)
         self.assertIn("vs-track", html)
+        self.assertNotIn("links-trigger", html)
         for cls in ("effort-minimal", "effort-low", "effort-medium", "effort-high", "effort-xhigh", "effort-max",
                     "hi-1", "hi-2", "hi-3", "hi-4", "contain: layout style", "min-height: 56px",
                     "min-height: 158px", "min-height: 62px"):
