@@ -47,6 +47,11 @@ class WebBuildTest(unittest.TestCase):
         self.assertIn("Coding Focus", html)
         self.assertIn("presets-trigger", html)
         self.assertIn("presets-popover", html)
+        self.assertIn("HIDDEN_KEY", html)
+        self.assertIn("hidden-trigger", html)
+        self.assertIn("hidden-popover", html)
+        self.assertIn("data-hide", html)
+        self.assertIn("vs-track", html)
         for cls in ("effort-minimal", "effort-low", "effort-medium", "effort-high", "effort-xhigh", "effort-max",
                     "hi-1", "hi-2", "hi-3", "hi-4", "contain: layout style", "min-height: 56px",
                     "min-height: 158px", "min-height: 62px"):
