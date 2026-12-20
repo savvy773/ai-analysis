@@ -641,6 +641,7 @@ const FAVORITES_KEY = "ai-analysis.favorites.v1";
 const HIDDEN_KEY = "ai-analysis.hidden.v1";
 const MAIN_KEY = "ai-analysis.main.v1";
 const modelId = (model) => JSON.stringify([model.creator, model.name]);
+const modelIdToIndex = new Map(D.models.map((m, i) => [modelId(m), i]));
 const favorites = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY));
@@ -676,8 +677,8 @@ function mainModelIndices() {
   const out = [];
   for (const id of mainModels.values()) {
     if (hiddenModels.has(id)) continue;
-    const idx = D.models.findIndex((m) => modelId(m) === id);
-    if (idx >= 0) out.push(idx);
+    const idx = modelIdToIndex.get(id);
+    if (idx != null) out.push(idx);
   }
   return out;
 }
@@ -689,12 +690,12 @@ function toggleMainModel(index) {
     mainModels.delete(model.creator);
     saveMain();
     render();
-    settingsFeedback("reset-filters", `${model.creator} Main cleared`);
+    settingsFeedback(null, `${model.creator} Main cleared`);
   } else {
     mainModels.set(model.creator, id);
     saveMain();
     render();
-    settingsFeedback("reset-filters", `${model.creator} Main: ${model.name}`);
+    settingsFeedback(null, `${model.creator} Main: ${model.name}`);
   }
 }
 function saveHidden() {
@@ -781,8 +782,8 @@ function restoreSettings(source, useExplicit = true) {
           .map((s) => ({ key: s.key, desc: s.desc === true }));
       }
       if (Array.isArray(saved.compare)) {
-        state.compare = [...new Set(saved.compare.map((id) => D.models.findIndex((m) => JSON.stringify([m.creator, m.name]) === id)))]
-          .filter((i) => i >= 0).slice(0, 4);
+        state.compare = [...new Set(saved.compare.filter((id) => !hiddenModels.has(id)).map((id) => modelIdToIndex.get(id)))]
+          .filter((i) => i != null).slice(0, 4);
       }
     }
   } catch { /* Storage may be unavailable or contain invalid JSON. */ }
@@ -1542,7 +1543,7 @@ function applySnapshot(snapshotJson, favList = null) {
 const presetsMenu = $("presets-menu"), presetsTrigger = $("presets-trigger"), presetsPopover = $("presets-popover");
 let activePresetName = null;
 function setPresetsOpen(open, restoreFocus = false) {
-  if (open) closeColFilter();
+  if (open) { closeColFilter(); setHiddenOpen(false); }
   presetsPopover.hidden = !open;
   presetsTrigger.setAttribute("aria-expanded", String(open));
   if (open) {
@@ -1675,6 +1676,7 @@ function updateHiddenButton() {
   hiddenTrigger.classList.toggle("has-hidden", n > 0);
 }
 function setHiddenOpen(open, returnFocus = false) {
+  if (open) { closeColFilter(); setPresetsOpen(false); }
   hiddenPopover.hidden = !open;
   hiddenTrigger.setAttribute("aria-expanded", String(open));
   if (open) renderHiddenPopover();
@@ -1734,15 +1736,17 @@ $("reset-filters").addEventListener("click", () => {
 let settingsNotice;
 const feedbackTimers = new Map();
 function settingsFeedback(buttonId, message, failed = false) {
-  const button = $(buttonId), status = $("settings-status");
-  clearTimeout(feedbackTimers.get(buttonId));
-  button.classList.remove("feedback-success", "feedback-error");
-  void button.offsetWidth;
-  button.classList.add(failed ? "feedback-error" : "feedback-success");
-  feedbackTimers.set(buttonId, setTimeout(() => {
+  const button = buttonId ? $(buttonId) : null, status = $("settings-status");
+  if (button) {
+    clearTimeout(feedbackTimers.get(buttonId));
     button.classList.remove("feedback-success", "feedback-error");
-    feedbackTimers.delete(buttonId);
-  }, 1300));
+    void button.offsetWidth;
+    button.classList.add(failed ? "feedback-error" : "feedback-success");
+    feedbackTimers.set(buttonId, setTimeout(() => {
+      button.classList.remove("feedback-success", "feedback-error");
+      feedbackTimers.delete(buttonId);
+    }, 1300));
+  }
   status.classList.toggle("feedback-error", failed);
   status.textContent = message;
   clearTimeout(settingsNotice);
