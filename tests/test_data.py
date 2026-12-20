@@ -13,10 +13,12 @@ class SourceNumbersTest(unittest.TestCase):
         with (patch.object(d, "fetch", return_value="source"),
               patch.object(d, "parse", return_value=raw),
               patch.object(d, "fetch_livebench") as livebench,
+              patch.object(d, "fetch_designarena") as designarena,
               patch.object(d.Path, "write_text") as write):
             with self.assertRaisesRegex(ValueError, "유효한 모델이 없습니다"):
                 d.load(refresh=True)
         livebench.assert_not_called()
+        designarena.assert_not_called()
         write.assert_not_called()
 
     def test_nextjs_missing_values_do_not_break_model_conversion(self):
@@ -159,12 +161,12 @@ class SourceNumbersTest(unittest.TestCase):
             "2-alpha|None": {"agentic": 80.0, "coding": 80.0},
         }
         models = d.to_models(raw, lb)
-        got = {m.name: (m.agentic, m.lb_coding, m.lb_shared) for m in models}
-        self.assertEqual(got["Mistral Large 4 (high)"], (55.0, 60.0, True))
-        self.assertEqual(got["Muse Wonder (max)"], (61.0, 62.0, True))
-        self.assertEqual(got["Amazon Ergo"], (48.0, 52.0, False))
-        self.assertEqual(got["Nemotron 3.5 Super VL"], (44.0, 50.0, False))
-        self.assertEqual(got["Alpha 2"], (None, None, False))
+        got = {m.name: (m.agentic, m.lb_shared) for m in models}
+        self.assertEqual(got["Mistral Large 4 (high)"], (55.0, True))
+        self.assertEqual(got["Muse Wonder (max)"], (61.0, True))
+        self.assertEqual(got["Amazon Ergo"], (48.0, False))
+        self.assertEqual(got["Nemotron 3.5 Super VL"], (44.0, False))
+        self.assertEqual(got["Alpha 2"], (None, False))
 
     def test_fetch_livebench_skips_non_numeric_task_cells(self):
         index = '<script src="/static/js/main.abcdef01.js"></script>'
@@ -186,8 +188,44 @@ class SourceNumbersTest(unittest.TestCase):
         with patch.object(d, "fetch", side_effect=fake_fetch):
             scores, date = d.fetch_livebench()
         self.assertEqual(date, "2026-12-16")
-        self.assertEqual(scores["model-x|None"], {"agentic": 80.0, "coding": 70.5})
-        self.assertEqual(scores["model-y|None"], {"agentic": None, "coding": 60.0})
+        self.assertEqual(scores["model-x|None"], {"agentic": 80.0})
+        self.assertEqual(scores["model-y|None"], {"agentic": None})
+
+    def test_parse_designarena_and_3d_filter_and_shared_matching(self):
+        html = (
+            r'{\"category\":\"3d\",\"data\":['
+            r'{\"modelId\":\"gpt-6.3-astra-max\",\"elo\":1581},'
+            r'{\"modelId\":\"claude-fable-5-2\",\"elo\":1486},'
+            r'{\"modelId\":\"claude-fable-5-2-thinking\",\"elo\":1400}'
+            r']}'
+        )
+        da = d.parse_designarena(html)
+        self.assertEqual(da["gpt-6-3-astra|max"], 1581.0)
+        self.assertEqual(da["claude-fable-5-2|None"], 1486.0)
+
+        raw = [
+            {"slug": "a", "shortName": "GPT-6.3 Astra (max)", "intelligenceIndex": 60, "intelligenceIndexCostPerTask": 1.0},
+            {"slug": "b", "shortName": "Claude Fable 5.2 (medium)", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 2.0},
+            {"slug": "c", "shortName": "Other Model", "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.5},
+        ]
+        models = d.to_models(raw, designarena=da)
+        self.assertEqual([(m.threed, m.threed_shared) for m in models], [(1581.0, False), (1486.0, True), (None, False)])
+        self.assertEqual([m.name for m in d.select(models, min_3d=1400)], ["GPT-6.3 Astra (max)", "Claude Fable 5.2 (medium)"])
+        self.assertEqual([m.name for m in d.select(models, min_3d=1500)], ["GPT-6.3 Astra (max)"])
+        self.assertEqual(d.cells(models[0])["threed"], "1581")
+
+    def test_no_halluc_parsed_and_filtered(self):
+        raw = [
+            {"slug": "a", "shortName": "Gemini 4", "intelligenceIndex": 55, "intelligenceIndexCostPerTask": 1.0,
+             "scores": {"omniscience-non-hallucination": 0.86}},
+            {"slug": "b", "shortName": "Other", "intelligenceIndex": 55, "intelligenceIndexCostPerTask": 1.0,
+             "scores": {"omniscience-non-hallucination": 0.42}},
+            {"slug": "c", "shortName": "Missing", "intelligenceIndex": 55, "intelligenceIndexCostPerTask": 1.0},
+        ]
+        models = d.to_models(raw)
+        self.assertEqual([m.no_halluc for m in models], [0.86, 0.42, None])
+        self.assertEqual([m.name for m in d.select(models, min_no_halluc=70)], ["Gemini 4"])
+        self.assertEqual(d.cells(models[0])["no_halluc"], "86")
 
 
 if __name__ == "__main__":

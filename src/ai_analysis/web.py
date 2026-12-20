@@ -21,10 +21,12 @@ def build(models: list[d.Model], fetched_at: datetime, lb_date: str | None, view
         "metrics": [{"head": h, "key": k, "high": d.SORTS[k][1], "help": st.METRIC_HELP[k]} for h, k in st.METRICS],
         "fetched": fetched_at.astimezone().strftime("%y%m%d %H:%M"),
         "lbDate": lb_date,
+        "has3d": any(m.threed is not None for m in models),
         "warnings": d.coverage_warnings(models),
         "sources": {
             "aa": d.URL,
             "lb": d.LB_URL,
+            "threed": d.DESIGN_3D_URL,
             "arena": "https://lmarena.ai/leaderboard",
             "swe": "https://www.swebench.com/",
         },
@@ -109,7 +111,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, tr:focus-visibl
   outline: 2px solid var(--accent); outline-offset: 2px; }
 body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
   font: 13px/1.45 "Pretendard Variable", Pretendard, Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; }
-main { max-width: 940px; margin: 0 auto; padding: 14px 20px 20px; }
+main { max-width: 1120px; margin: 0 auto; padding: 14px 20px 20px; }
 .brand { display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1; margin: 0; white-space: nowrap; }
 .brand-mark { width: 20px; height: 20px; flex: none; display: block; }
 .brand-sub { font-weight: 500; color: var(--muted); margin-left: -3px; }
@@ -117,12 +119,26 @@ main { max-width: 940px; margin: 0 auto; padding: 14px 20px 20px; }
 .header-actions { display: flex; align-items: center; gap: 5px; margin-left: auto; font-size: 12px; flex-shrink: 0; }
 .header-actions #q { flex: 0 1 126px; width: 126px; max-width: 126px; min-width: 96px; }
 .header-actions #q, .header-actions .quiet-button { height: 26px; padding: 1px 8px; border-radius: 7px; }
-.presets-menu, .hidden-menu { position: relative; }
-.presets-trigger, .hidden-trigger { height: 26px; padding: 0 7px; font-size: 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 3px; }
-.hidden-trigger.has-hidden { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.presets-popover, .hidden-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 35; width: 270px; padding: 8px;
+.presets-menu, .hidden-menu, .cols-menu { position: relative; }
+.presets-trigger, .hidden-trigger, .cols-trigger { height: 26px; padding: 0 6px; font-size: 11.5px; border-radius: 7px; display: inline-flex; align-items: center; gap: 3px; }
+.hidden-trigger.has-hidden, .cols-trigger.has-hidden { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.presets-popover, .hidden-popover, .cols-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 35; width: 270px; padding: 8px;
   background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow); }
-.presets-popover[hidden], .hidden-popover[hidden] { display: none; }
+.cols-popover { width: 232px; }
+.col-order-item { display: flex; align-items: center; gap: 5px; padding: 3px 4px; border-radius: 6px; border: 1px solid transparent; }
+.col-order-item:hover { background: var(--row-hover); }
+.col-order-item.dragging { opacity: .45; }
+.col-order-item.drop-before { border-top-color: var(--accent); }
+.col-order-item.drop-after { border-bottom-color: var(--accent); }
+.drag-handle { cursor: grab; color: var(--muted); font-size: 12px; line-height: 1; padding: 2px 3px; user-select: none; letter-spacing: -1px; }
+.drag-handle:active { cursor: grabbing; }
+.col-order-label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; }
+.col-order-label input { flex: none; min-width: 0; width: 14px; height: 14px; margin: 0; }
+.col-move-btns { display: inline-flex; gap: 1px; flex: none; }
+.col-move-btn { width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; font-size: 11px; line-height: 1; }
+.col-move-btn:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
+.col-move-btn:disabled { opacity: .25; cursor: default; }
+.presets-popover[hidden], .hidden-popover[hidden], .cols-popover[hidden] { display: none; }
 .hidden-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .hidden-head strong { font-size: 12px; font-weight: 600; }
 .hidden-head .quiet-button { height: 22px; padding: 0 7px; font-size: 11px; border-radius: 6px; }
@@ -165,10 +181,10 @@ tr:hover .main-pin, .main-pin:focus-visible { opacity: .65; }
 .report-footer { margin-top: 10px; padding-top: 8px; min-height: 26px; border-top: 1px solid var(--line); }
 .report-footer .sub { margin: 0; text-align: center; font-size: 11px; line-height: 1.3; }
 .sub { color: var(--muted); font-size: 11.5px; margin: 0 0 6px; }
-.toolbar-top { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-height: 36px; margin-bottom: 6px; font-size: 12px;
-  padding: 4px 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.toolbar-top { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; min-height: 32px; margin-bottom: 6px; font-size: 11.5px;
+  padding: 4px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
 @media (min-width: 721px) {
-  .report-header, .toolbar-top { flex-wrap: nowrap; }
+  .report-header { flex-wrap: nowrap; }
 }
 .report-header .tabs { font-size: 11px; padding: 2px; gap: 1px; min-height: 24px; border-radius: 7px; }
 .report-header .tabs button { padding: 2px 6px; border-radius: 5px; line-height: 1.35; }
@@ -183,7 +199,8 @@ tr:hover .main-pin, .main-pin:focus-visible { opacity: .65; }
 .maker-toggle input:checked { border-color: var(--accent); }
 .maker-toggle input:checked::before { transform: translateX(10px); }
 .maker-toggle input:checked + span { color: var(--accent); font-weight: 600; }
-.toolbar-top .sort-settings { margin-left: 2px; padding-left: 6px; border-left: 1px solid var(--line); min-width: 0; flex-wrap: nowrap; height: 26px; }
+.toolbar-right { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0; min-width: 0; }
+.toolbar-top .sort-settings { padding-left: 6px; border-left: 1px solid var(--line); min-width: 0; flex-wrap: nowrap; height: 23px; }
 .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .tabs { display: flex; gap: 2px; background: var(--chip); padding: 3px; border-radius: 9px; border: 1px solid var(--line); flex-wrap: wrap; }
 .tabs button { border: 0; background: transparent; color: var(--muted); padding: 5px 9px;
@@ -198,17 +215,21 @@ input:hover, select:hover { border-color: var(--line-strong); }
 input:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 input { flex: 1; min-width: 160px; }
 #q { flex: 0 1 180px; width: 180px; min-width: 140px; }
-.filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.score-filter { display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 1px 0 6px;
-  background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; transition: border-color .12s ease; }
+.filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-width: 0; }
+.filter-sep { width: 1px; height: 14px; background: var(--line-strong); margin: 0 2px; flex: none; }
+.score-filter { display: inline-flex; align-items: center; gap: 1px; height: 23px; padding: 0 1px 0 6px;
+  background: var(--chip); border: 1px solid transparent; border-radius: 6px; transition: border-color .12s ease, background .12s ease; }
+.score-filter.is-active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
+.score-filter.is-active > label { color: var(--accent); }
+.score-filter[hidden] { display: none; }
 .score-filter:hover { border-color: var(--line-strong); }
 .score-filter:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-.score-filter > label { color: var(--muted); font-size: 11px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
-.toolbar-top .score-filter select { width: auto; min-width: 0; height: 24px; padding: 0 2px 0 2px; border: 0;
-  background: transparent; font-size: 11px; font-weight: 600; border-radius: 5px; cursor: pointer; }
+.score-filter > label { color: var(--muted); font-size: 10.5px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
+.toolbar-top .score-filter select { width: auto; min-width: 0; height: 21px; padding: 0 1px; border: 0;
+  background: transparent; font-size: 10.5px; font-weight: 600; border-radius: 4px; cursor: pointer; }
 .toolbar-top .score-filter select:focus { box-shadow: none; }
 .toolbar-top .score-filter select option { background: var(--panel); color: var(--text); }
-.toolbar-top #reset-scores { width: 26px; height: 26px; padding: 0; border-radius: 7px; font-size: 14px; line-height: 1; }
+.toolbar-top #reset-scores { width: 23px; height: 23px; padding: 0; border-radius: 6px; font-size: 13px; line-height: 1; }
 .quiet-button { border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px;
   font: inherit; font-weight: 500; color: var(--text); background: var(--panel); cursor: pointer; }
 .quiet-button:hover:not(:disabled) { background: var(--row-hover); border-color: var(--accent); color: var(--accent); }
@@ -238,9 +259,9 @@ input { flex: 1; min-width: 160px; }
 .toggle input:checked::before { transform: translateX(10px); background: var(--panel); }
 #sort-order { color: var(--accent); flex: 0 1 auto; max-width: 240px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .compare-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.result-summary { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; flex: 1 1 auto; height: 26px; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; }
+.result-summary { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; flex: 1 1 auto; height: 23px; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; }
 #result-count { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
-.compare-shortcuts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; height: 26px; padding-left: 6px; border-left: 1px solid var(--line); }
+.compare-shortcuts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; height: 23px; padding-left: 6px; border-left: 1px solid var(--line); }
 .clear-separator { color: var(--muted); }
 .compare-shortcuts .quiet-button { padding: 2px 6px; font-size: 11px; }
 #jump-compare { width: auto; min-width: 74px; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -274,43 +295,45 @@ input { flex: 1; min-width: 160px; }
 }
 .favorite-check:active { transform: scale(.9); }
 .leaderboard th.favorite-heading { text-transform: none; }
-.leaderboard { max-height: 520px; overflow: auto; overflow-anchor: none; contain: layout style; }
-.leaderboard table { table-layout: fixed; min-width: 840px; border-collapse: separate; border-spacing: 0; }
+.leaderboard { width: fit-content; max-width: 100%; max-height: 520px; overflow: auto; overflow-anchor: none; contain: layout style; }
+.leaderboard.is-empty { width: 100%; }
+.leaderboard table { width: auto; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
 .leaderboard tbody tr { border-top: 0; }
 .leaderboard tbody td { border-bottom: 1px solid var(--line); }
 .leaderboard tbody tr:last-child td { border-bottom: 0; }
-.leaderboard th { height: 30px; padding: 4px 8px; line-height: 18px; }
-.leaderboard td { height: 26px; padding: 3px 8px; line-height: 18px; }
+.leaderboard th { height: 30px; padding: 4px 5px; line-height: 18px; }
+.leaderboard td { height: 26px; padding: 3px 5px; line-height: 18px; }
 .leaderboard thead th { z-index: 1; }
-.leaderboard th:first-child { width: 30px; }
-.leaderboard th.main-col, .leaderboard td.main-cell { width: 24px; text-align: center; padding-left: 1px; padding-right: 1px; }
+.leaderboard th:first-child { width: 28px; }
+.leaderboard th.main-col, .leaderboard td.main-cell { width: 22px; text-align: center; padding-left: 1px; padding-right: 1px; }
 .leaderboard th.main-col { text-transform: none; cursor: default; }
-.leaderboard th.model-col { width: 158px; text-align: left; }
+.leaderboard th.model-col { width: 175px; text-align: left; }
 .leaderboard td.model { text-align: left; }
-.leaderboard th[data-k="cost"] { width: 74px; }
-.leaderboard th[data-k="time"] { width: 76px; }
-.leaderboard th[data-k="score"] { width: 78px; }
-.leaderboard th[data-k="tb"] { width: 88px; }
-.leaderboard th[data-k="lb_coding"] { width: 82px; }
-.leaderboard th[data-k="agentic"] { width: 78px; }
-.leaderboard th.fav-col, .leaderboard th.vs-col { width: 34px; }
+.leaderboard th[data-k="cost"] { width: 62px; }
+.leaderboard th[data-k="time"] { width: 62px; }
+.leaderboard th[data-k="score"] { width: 66px; }
+.leaderboard th[data-k="tb"] { width: 60px; }
+.leaderboard th[data-k="agentic"] { width: 64px; }
+.leaderboard th[data-k="threed"] { width: 58px; }
+.leaderboard th[data-k="no_halluc"] { width: 62px; }
+.leaderboard th.fav-col, .leaderboard th.vs-col { width: 30px; }
 .leaderboard th.hide-col { width: 34px; text-transform: none; cursor: default; }
 .leaderboard th.fav-col, .leaderboard td.fav-cell,
 .leaderboard th.vs-col, .leaderboard td.vs-cell-col,
-.leaderboard th.hide-col, .leaderboard td.hide-cell { text-align: center; padding-left: 3px; padding-right: 3px; }
+.leaderboard th.hide-col, .leaderboard td.hide-cell { text-align: center; padding-left: 2px; padding-right: 2px; }
 .leaderboard th.model-col, .leaderboard td.model { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; }
-.leaderboard th.effort-col, .leaderboard td.effort-col { width: 82px; text-align: left; padding-left: 4px; padding-right: 2px; overflow: hidden; text-overflow: ellipsis; }
+.leaderboard th.effort-col, .leaderboard td.effort-col { width: 68px; text-align: left; padding-left: 4px; padding-right: 2px; overflow: hidden; text-overflow: ellipsis; }
 .leaderboard th.effort-col { letter-spacing: .02em; }
 .leaderboard td.effort-col .effort { margin-left: 0; }
-.th-inner { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; }
+.th-inner { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; }
 .leaderboard th[data-k]:not(.effort-col) .th-inner { justify-content: flex-end; }
 .leaderboard th.effort-col .th-inner { justify-content: flex-start; }
 .filter-btn { display: inline-flex; align-items: center; justify-content: center; flex: none;
-  width: 24px; height: 24px; margin: -3px 0; padding: 0; border: 0; border-radius: 5px;
+  width: 18px; height: 20px; margin: -2px 0; padding: 0; border: 0; border-radius: 4px;
   background: transparent; color: var(--muted); opacity: .68; cursor: pointer; }
 .filter-btn:hover { opacity: 1; background: var(--accent-soft); color: var(--accent); }
 .filter-btn.active { opacity: 1; color: var(--accent); background: var(--accent-soft); }
-.filter-btn svg { width: 12px; height: 12px; display: block; }
+.filter-btn svg { width: 11px; height: 11px; display: block; }
 .col-filter-popover { position: fixed; z-index: 40; min-width: 170px; max-width: 240px; padding: 8px;
   background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow);
   font-size: 12px; color: var(--text); }
@@ -482,8 +505,12 @@ a { color: var(--accent); }
     </div>
     <div class="header-actions">
     <input id="q" type="search" aria-label="Search models" placeholder="Search" title="Search model or maker; regex allowed.">
+    <div class="cols-menu" id="cols-menu">
+      <button class="quiet-button cols-trigger" id="cols-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Show or hide metric columns.">Cols ▾</button>
+      <div class="cols-popover" id="cols-popover" role="dialog" aria-label="Visible columns" hidden></div>
+    </div>
     <div class="hidden-menu" id="hidden-menu">
-      <button class="quiet-button hidden-trigger" id="hidden-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Manage hidden models.">Hidden ▾</button>
+      <button class="quiet-button hidden-trigger" id="hidden-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Manage hidden models.">Hide ▾</button>
       <div class="hidden-popover" id="hidden-popover" role="dialog" aria-label="Hidden models" hidden></div>
     </div>
     <div class="presets-menu" id="presets-menu">
@@ -509,36 +536,43 @@ a { color: var(--accent); }
         <option value="12">12 mo</option><option value="all">All</option>
       </select>
     </div>
-    <div class="score-filter">
+    <span class="filter-sep" aria-hidden="true"></span>
+    <div class="score-filter" data-col="score">
       <label for="min-score" title="Minimum Intelligence; Any = no limit.">Intelli</label>
       <select id="min-score" title="Minimum Intelligence; Any = no limit."></select>
     </div>
-    <div class="score-filter">
+    <div class="score-filter" data-col="tb">
       <label for="min-terminal" title="Minimum Terminal; Any = no limit.">Term</label>
       <select id="min-terminal" title="Minimum Terminal; Any = no limit."></select>
     </div>
-    <div class="score-filter">
-      <label for="min-coding" title="Minimum LiveBench Coding; Any = no limit.">Coding</label>
-      <select id="min-coding" title="Minimum LiveBench Coding; Any = no limit."></select>
-    </div>
-    <div class="score-filter">
+    <div class="score-filter" data-col="agentic">
       <label for="min-agentic" title="Minimum Agentic; Any = no limit.">Agent</label>
       <select id="min-agentic" title="Minimum Agentic; Any = no limit."></select>
     </div>
+    <div class="score-filter" data-col="threed">
+      <label for="min-3d" title="Minimum DesignArena 3D Elo; Any = no limit.">3D</label>
+      <select id="min-3d" title="Minimum DesignArena 3D Elo; Any = no limit."></select>
+    </div>
+    <div class="score-filter" data-col="no_halluc">
+      <label for="min-no-halluc" title="Minimum Non-Hallucination; Any = no limit.">Hallu</label>
+      <select id="min-no-halluc" title="Minimum Non-Hallucination; Any = no limit."></select>
+    </div>
     <button class="quiet-button reset-button" id="reset-scores" type="button" aria-label="Reset minimum scores to Any" title="Set all minimum scores to Any.">↺</button>
     </div>
+    <div class="toolbar-right">
     <div class="sort-settings">
-      <label class="toggle" title="Sort by multiple columns; ties use displayed values."><input id="multi-sort" type="checkbox" role="switch">Multi</label>
+      <label class="toggle maker-toggle" title="Sort by multiple columns; ties use displayed values."><input id="multi-sort" type="checkbox" role="switch"><span>Multi</span></label>
     </div>
     <div class="result-summary"><span id="result-count" role="status"></span><span id="sort-order"></span></div>
     <div class="compare-shortcuts"><button class="quiet-button" id="jump-compare" type="button" title="Jump to comparison.">VS 0/4 ↓</button>
       <button class="quiet-button" id="clear-favorites" type="button" title="Clear favorites.">Clear fav</button>
       <span class="clear-separator" aria-hidden="true">|</span>
-      <button class="quiet-button" id="clear-compare-top" type="button" title="Clear VS selections.">Clear</button></div></div>
+      <button class="quiet-button" id="clear-compare-top" type="button" title="Clear VS selections.">Clear</button></div>
+    </div>
+  </div>
   <div class="card leaderboard" tabindex="0" role="region" aria-label="Model leaderboard"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <div class="legend">
-    <span><b class="best">Best</b> · <b class="good">●</b> Top 30% (Cost/Time)</span><span>Green: Intelli 50+ · Terminal 60+ · Coding/Agent 80+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span>
-    <span><b class="poor">●</b> Bottom 30%</span><span>Effort: <span class="effort effort-minimal">min</span> › <span class="effort effort-low">low</span> › <span class="effort effort-medium">med</span> › <span class="effort effort-high">high</span> › <span class="effort effort-xhigh">xhigh</span> › <span class="effort effort-max">max</span></span><span>Click headers to sort · Check up to 4 models to compare</span>
+    <span><b class="best">Best</b> · <b class="good">●</b> Top 30% · <b class="poor">●</b> Bottom 30%</span><span>Green: Int 50+ · Term 60+ · Agent 80+ · 3D 1400+ · Hallu 70+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span><span>Effort: <span class="effort effort-minimal">min</span> › <span class="effort effort-low">low</span> › <span class="effort effort-medium">med</span> › <span class="effort effort-high">high</span> › <span class="effort effort-xhigh">xhigh</span> › <span class="effort effort-max">max</span></span>
   </div>
   <div class="detail" id="detail"></div>
   <section class="comparison" aria-labelledby="vs-title" tabindex="-1">
@@ -572,7 +606,23 @@ a { color: var(--accent); }
 <div id="col-filter-popover" class="col-filter-popover" role="dialog" aria-label="Column filter" hidden></div>
 <script>
 const D = /*DATA*/null;
-const state = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, codingMin: 0, agenticMin: 0, efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, ...D.view, compare: [], multi: false, sortKeys: [], costWeight: 60 };
+const state = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, threedMin: 0, noHallucMin: 0, hiddenCols: [], colOrder: [], efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, ...D.view, compare: [], multi: false, sortKeys: [], costWeight: 60 };
+const ALL_METRIC_KEYS = D.metrics.map((m) => m.key);
+function normalizeColOrder(order) {
+  if (!Array.isArray(order) || !order.length) return [];
+  const valid = [...new Set(order.filter((k) => ALL_METRIC_KEYS.includes(k)))];
+  for (const k of ALL_METRIC_KEYS) if (!valid.includes(k)) valid.push(k);
+  return valid.every((k, i) => k === ALL_METRIC_KEYS[i]) ? [] : valid;
+}
+function orderedMetrics() {
+  const keys = state.colOrder.length ? state.colOrder : ALL_METRIC_KEYS;
+  return keys.map((k) => metric(k)).filter(Boolean);
+}
+function visibleMetrics() {
+  const hidden = new Set(state.hiddenCols);
+  const vis = orderedMetrics().filter((m) => !hidden.has(m.key));
+  return vis.length ? vis : orderedMetrics();
+}
 const MAKER_KEYS = Object.keys(D.makers).filter((k) => k !== "all");
 state.makers = state.maker && state.maker !== "all" && Object.hasOwn(D.makers, state.maker) ? [state.maker] : [];
 const $ = (id) => document.getElementById(id);
@@ -751,8 +801,9 @@ function toggleFavorite(index, checked) {
 const MINIMUMS = [
   { id: "min-score", key: "min", value: (m) => m.score, options: [0, 40, 45, 50, 55, 60] },
   { id: "min-terminal", key: "terminalMin", value: (m) => m.tb == null ? null : m.tb * 100, options: [0, 40, 45, 50, 55, 60] },
-  { id: "min-coding", key: "codingMin", value: (m) => m.lb_coding, options: [0, 70, 75, 80, 85] },
   { id: "min-agentic", key: "agenticMin", value: (m) => m.agentic, options: [0, 70, 75, 80] },
+  { id: "min-3d", key: "threedMin", value: (m) => m.threed, options: [0, 1200, 1300, 1400, 1500] },
+  { id: "min-no-halluc", key: "noHallucMin", value: (m) => m.no_halluc == null ? null : m.no_halluc * 100, options: [0, 40, 50, 60, 70, 80] },
 ].map((f) => ({ ...f, available: D.models.some((m) => f.value(m) != null) }));
 function restoreSettings(source, useExplicit = true) {
   try {
@@ -772,6 +823,11 @@ function restoreSettings(source, useExplicit = true) {
       if ([...$("released").options].some((o) => o.value === saved.released)) state.released = saved.released;
       if (Number.isFinite(saved.costWeight) && saved.costWeight >= 0 && saved.costWeight <= 100) state.costWeight = saved.costWeight;
       for (const { key } of MINIMUMS) if (Number.isFinite(saved[key])) state[key] = saved[key];
+      if (Array.isArray(saved.hiddenCols)) {
+        const clean = [...new Set(saved.hiddenCols.filter((k) => ALL_METRIC_KEYS.includes(k)))];
+        state.hiddenCols = clean.length < ALL_METRIC_KEYS.length ? clean : [];
+      }
+      if (Array.isArray(saved.colOrder)) state.colOrder = normalizeColOrder(saved.colOrder);
       if (Array.isArray(saved.efforts)) state.efforts = [...new Set(saved.efforts.filter((k) => EFFORT_FILTER_KEYS.includes(k)))];
       if (Number.isFinite(saved.costMax) && saved.costMax >= 0) state.costMax = saved.costMax;
       if (Number.isFinite(saved.timeMax) && saved.timeMax >= 0) state.timeMax = saved.timeMax;
@@ -788,7 +844,7 @@ function restoreSettings(source, useExplicit = true) {
     }
   } catch { /* Storage may be unavailable or contain invalid JSON. */ }
   const explicit = useExplicit ? D.view.explicit || [] : [];
-  for (const key of explicit) if (["maker", "sort", "top", "q", "min", "terminalMin", "codingMin", "agenticMin", "released"].includes(key)) state[key] = D.view[key];
+  for (const key of explicit) if (["maker", "sort", "top", "q", "min", "terminalMin", "agenticMin", "threedMin", "noHallucMin", "released"].includes(key)) state[key] = D.view[key];
   if (explicit.includes("maker")) state.makers = state.maker === "all" ? [] : [state.maker];
   if (state.makers.length === MAKER_KEYS.length) state.makers = [];
   state.maker = state.makers.length === 1 ? state.makers[0] : "all";
@@ -799,8 +855,8 @@ function restoreSettings(source, useExplicit = true) {
 }
 function settingsSnapshot() {
   return { maker: state.maker, makers: state.makers, makerMulti: state.makerMulti, top: state.top, q: state.q,
-      min: state.min, terminalMin: state.terminalMin, codingMin: state.codingMin, agenticMin: state.agenticMin,
-      efforts: state.efforts, costMax: state.costMax, timeMax: state.timeMax,
+      min: state.min, terminalMin: state.terminalMin, agenticMin: state.agenticMin, threedMin: state.threedMin, noHallucMin: state.noHallucMin,
+      hiddenCols: state.hiddenCols, colOrder: state.colOrder, efforts: state.efforts, costMax: state.costMax, timeMax: state.timeMax,
       released: state.released, sort: state.sort, desc: state.desc,
       multi: state.multi, sortKeys: state.sortKeys, costWeight: state.costWeight,
       compare: state.compare.map((i) => JSON.stringify([D.models[i].creator, D.models[i].name])) };
@@ -821,15 +877,16 @@ const fmt = {
   time: (v) => Math.round(v) + "s",
   score: (v) => String(Math.floor(v)),
   tb: (v) => String(Math.floor(v * 100)),
-  lb_coding: (v) => String(Math.floor(v)),
   agentic: (v) => String(Math.floor(v)),
+  threed: (v) => String(Math.round(v)),
+  no_halluc: (v) => String(Math.floor(v * 100)),
 };
 const fmtExact = {
   time: (v) => v.toFixed(1) + "s",
   score: (v) => v.toFixed(1),
   tb: (v) => (v * 100).toFixed(1),
-  lb_coding: (v) => v.toFixed(1),
   agentic: (v) => v.toFixed(1),
+  no_halluc: (v) => (v * 100).toFixed(1) + "%",
 };
 
 function matchesMaker(m) {
@@ -868,8 +925,8 @@ function rows(list = matchingModels()) {
       const sortValue = (value) => {
         if (value == null || !state.multi || key === "effort") return value;
         if (key === "cost") return Number(value.toFixed(value < 0.01 ? 3 : value < 0.1 ? 2 : 1));
-        if (key === "time") return Math.round(value);
-        return Math.floor(key === "tb" ? value * 100 : value);
+        if (key === "time" || key === "threed") return Math.round(value);
+        return Math.floor(key === "tb" || key === "no_halluc" ? value * 100 : value);
       };
       const av = sortValue(key === "effort" ? effortValue(a) : a[key]);
       const bv = sortValue(key === "effort" ? effortValue(b) : b[key]);
@@ -894,9 +951,9 @@ function tiers(list) {
   return out;
 }
 
-const GREEN_FLOOR = { score: 50, tb: 0.60, lb_coding: 80, agentic: 80 };
-const WHITE_FLOOR = { score: 40, tb: 0.50, lb_coding: 70, agentic: 70 };
-const GREEN_MIN_SPAN = { score: 10, tb: 0.08, lb_coding: 5, agentic: 3 };
+const GREEN_FLOOR = { score: 50, tb: 0.60, agentic: 80, threed: 1400, no_halluc: 0.70 };
+const WHITE_FLOOR = { score: 40, tb: 0.50, agentic: 70, threed: 1300, no_halluc: 0.50 };
+const GREEN_MIN_SPAN = { score: 10, tb: 0.08, agentic: 3, threed: 150, no_halluc: 0.25 };
 const GREEN_CEIL = Object.fromEntries(Object.entries(GREEN_FLOOR).map(([k, floor]) => {
   const maxVal = Math.max(...D.models.map((m) => m[k]).filter((v) => v != null), floor);
   return [k, Math.max(floor + GREEN_MIN_SPAN[k], maxVal)];
@@ -977,19 +1034,21 @@ function render() {
     : col === "time" ? state.timeMax > 0
     : col === "score" ? state.min > 0
     : col === "tb" ? state.terminalMin > 0
-    : col === "lb_coding" ? state.codingMin > 0
-    : col === "agentic" ? state.agenticMin > 0 : false;
+    : col === "agentic" ? state.agenticMin > 0
+    : col === "threed" ? state.threedMin > 0
+    : col === "no_halluc" ? state.noHallucMin > 0 : false;
   const funnelBtn = (col, label) => {
     const active = isFiltered(col), expanded = activeFilterCol === col;
     return `<button type="button" class="filter-btn${active ? " active" : ""}" data-filter-col="${col}" aria-haspopup="dialog" aria-expanded="${expanded}" aria-label="Filter ${escapeHTML(label)}" title="Filter ${escapeHTML(label)}">${FUNNEL_ICON}</button>`;
   };
-  const shortHead = { score: "Intelli", agentic: "Agent" };
+  const shortHead = { score: "Intelli", tb: "Term", agentic: "Agent", no_halluc: "Hallu" };
+  const visMetrics = visibleMetrics();
   const modelCol = `<th class="model-col"><span class="th-inner"><span>Model</span>${funnelBtn("model", "Model")}</span></th>`;
   const effortCol = (() => {
     const priority = sorts.findIndex((s) => s.key === "effort"), active = priority >= 0, descending = active && EFFORT_META.high !== sorts[priority].desc;
     return `<th data-k="effort" class="effort-col${active ? " sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><span class="th-inner"><button class="sort-button" title="${escapeHTML(EFFORT_META.head + " — " + EFFORT_META.help)}">${EFFORT_META.head}<span class="sort-indicator">${active ? (descending ? "↓" : "↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button>${funnelBtn("effort", "Effort")}</span></th>`;
   })();
-  $("head").innerHTML = `<th>#</th><th class="main-col" title="Main model per provider (click to toggle).">M</th>${modelCol}${effortCol}` + D.metrics.map(({ head, key, high }) => {
+  $("head").innerHTML = `<th>#</th><th class="main-col" title="Main model per provider (click to toggle).">M</th>${modelCol}${effortCol}` + visMetrics.map(({ head, key, high }) => {
     const priority = sorts.findIndex((s) => s.key === key), active = priority >= 0, descending = active && high !== sorts[priority].desc;
     const label = shortHead[key] || head;
     return `<th data-k="${key}" class="${active ? "sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><span class="th-inner">${funnelBtn(key, head)}<button class="sort-button" title="${escapeHTML(head + " — " + metric(key).help)}">${label}<span class="sort-indicator">${active ? (descending ? "↓" : "↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button></span></th>`;
@@ -997,13 +1056,15 @@ function render() {
   $("body").innerHTML = list.length ? list.map((m, i) => {
     const tone = modelTone(m);
     const { base, effort } = splitModelName(m.name);
-    const cells = D.metrics.map(({ key }) => {
+    const cells = visMetrics.map(({ key }) => {
       const v = m[key], c = cls(key, v, t), st = scoreStyle(key, v);
       const txt = v == null ? "–" : fmt[key](v);
-      const shared = (key === "agentic" || key === "lb_coding") && v != null && m.lb_shared;
+      const sharedLb = key === "agentic" && v != null && m.lb_shared;
+      const sharedDa = key === "threed" && v != null && m.threed_shared;
       const tipParts = [];
       if (v != null && fmtExact[key]) tipParts.push(fmtExact[key](v));
-      if (shared) tipParts.push("Model-level LiveBench score (shared across effort levels)");
+      if (sharedLb) tipParts.push("Model-level LiveBench score (shared across effort levels)");
+      if (sharedDa) tipParts.push("Model-level DesignArena 3D score (shared across effort levels)");
       const tip = tipParts.length ? ` title="${escapeHTML(tipParts.join(" · "))}"` : "";
       const styleAttr = st ? ` style="${st}"` : "";
       return `<td class="${key} ${c}"${styleAttr}${tip}>${txt}</td>`;
@@ -1019,7 +1080,9 @@ function render() {
       `<td class="fav-cell"><input class="favorite-check" type="checkbox" data-favorite="${index}" aria-label="Favorite ${escapeHTML(m.name)}" ${favorited ? "checked" : ""}></td>` +
       `<td class="vs-cell-col"><input class="compare-check" type="checkbox" data-compare="${index}" aria-label="Compare ${escapeHTML(m.name)}" ${checked ? "checked" : ""} ${!checked && state.compare.length >= 4 ? "disabled" : ""}></td>` +
       `<td class="hide-cell"><button type="button" class="hide-btn" data-hide="${index}" aria-label="Hide ${escapeHTML(m.name)}" title="Hide ${escapeHTML(m.name)}">×</button></td></tr>`;
-  }).join("") : `<tr><td colspan="13" class="empty">No matching models. Lower the minimums or reset filters.</td></tr>`;
+  }).join("") : `<tr><td colspan="${7 + visMetrics.length}" class="empty">No matching models. Lower the minimums or reset filters.</td></tr>`;
+  leaderboard.classList.toggle("is-empty", !list.length);
+  syncColVisibility();
   updateHiddenButton();
   renderDetail(activeModel);
   renderComparison();
@@ -1084,7 +1147,6 @@ function renderDetail(m) {
     ["In/1M", f(m.price_in, (v) => "$" + v.toFixed(v < 1 ? 2 : 1))], ["Out/1M", f(m.price_out, (v) => "$" + v.toFixed(v < 1 ? 2 : 1))],
     ["Speed", f(m.tps, (v) => v.toFixed(1) + " t/s")], ["TTFT", f(m.ttft, (v) => v.toFixed(1) + "s")],
     ["Context", f(m.context, (v) => (v / 1000).toLocaleString() + "K"), "Maximum context window in tokens."],
-    ["LB Coding", f(m.lb_coding, (v) => v.toFixed(1)), metric("lb_coding")?.help || "LiveBench Coding score."],
   ];
   const modelUrl = m.slug ? `https://artificialanalysis.ai/models/${encodeURIComponent(m.slug)}` : null;
   const idx = modelIndexes.get(m);
@@ -1138,7 +1200,7 @@ function renderComparison() {
     th.style.color = modelTone(model).color; header.append(th);
   }
   const body = table.createTBody();
-  for (const { head, key, high } of D.metrics) {
+  for (const { head, key, high } of visibleMetrics()) {
     const row = body.insertRow(); const label = row.insertCell();
     label.innerHTML = `${escapeHTML(head)}<span class="vs-dir" aria-hidden="true">${high ? "↑" : "↓"}</span>`;
     label.title = `${metric(key).help} (${high ? "Higher is better" : "Lower is better"})`;
@@ -1153,7 +1215,7 @@ function renderComparison() {
     const fastest = key === "time" ? Math.min(...values) : null;
     for (const model of models) {
       const value = model[key], cell = row.insertCell();
-      const shared = (key === "agentic" || key === "lb_coding") && value != null && model.lb_shared;
+      const shared = value != null && ((key === "agentic" && model.lb_shared) || (key === "threed" && model.threed_shared));
       const text = value == null ? "–" : (useExact ? fmtExact[key](value) : fmt[key](value));
       if (value == null) {
         cell.textContent = text;
@@ -1325,10 +1387,12 @@ function positionColFilter(anchor) {
 function openColFilter(col, anchor) {
   if (activeFilterCol === col && !filterPopover.hidden) { closeColFilter(true); return; }
   setPresetsOpen(false);
+  setHiddenOpen(false);
+  setColsOpen(false);
   activeFilterCol = col;
   filterPopover.replaceChildren();
   const head = document.createElement("div"); head.className = "col-filter-head";
-  const titles = { model: "Filter Model", effort: "Filter Effort", cost: "Max Cost", time: "Max Time", score: "Min Intelli", tb: "Min Term", lb_coding: "Min Coding", agentic: "Min Agentic" };
+  const titles = { model: "Filter Model", effort: "Filter Effort", cost: "Max Cost", time: "Max Time", score: "Min Intelli", tb: "Min Term", agentic: "Min Agentic", threed: "Min 3D", no_halluc: "Min Hallu" };
   const title = document.createElement("span"); title.textContent = titles[col] || "Filter";
   const clear = document.createElement("button"); clear.type = "button"; clear.className = "col-filter-clear"; clear.textContent = "Clear";
   head.append(title, clear);
@@ -1410,7 +1474,7 @@ function openColFilter(col, anchor) {
     positionColFilter(anchor);
     select.focus();
   } else {
-    const minCfg = MINIMUMS.find((f) => (col === "score" && f.key === "min") || (col === "tb" && f.key === "terminalMin") || (col === "lb_coding" && f.key === "codingMin") || (col === "agentic" && f.key === "agenticMin"));
+    const minCfg = MINIMUMS.find((f) => (col === "score" && f.key === "min") || (col === "tb" && f.key === "terminalMin") || (col === "agentic" && f.key === "agenticMin") || (col === "threed" && f.key === "threedMin") || (col === "no_halluc" && f.key === "noHallucMin"));
     if (!minCfg) return;
     const select = document.createElement("select");
     select.disabled = !minCfg.available;
@@ -1490,7 +1554,7 @@ $("reset-scores").addEventListener("click", () => {
 });
 const PRESETS_KEY = "ai-analysis.presets.v1";
 const BUILTIN_PRESETS = [];
-const DEFAULT_STATE = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, codingMin: 0, agenticMin: 0, efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 };
+const DEFAULT_STATE = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, agenticMin: 0, threedMin: 0, noHallucMin: 0, hiddenCols: [], colOrder: [], efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 };
 function loadPresets() {
   try {
     const raw = JSON.parse(localStorage.getItem(PRESETS_KEY));
@@ -1510,8 +1574,11 @@ function presetSummary(p) {
   if (Array.isArray(s.efforts) && s.efforts.length) parts.push(`Effort(${s.efforts.length})`);
   if (s.min > 0) parts.push(`Intelli≥${s.min}`);
   if (s.terminalMin > 0) parts.push(`Term≥${s.terminalMin}`);
-  if (s.codingMin > 0) parts.push(`Coding≥${s.codingMin}`);
   if (s.agenticMin > 0) parts.push(`Agent≥${s.agenticMin}`);
+  if (s.threedMin > 0) parts.push(`3D≥${s.threedMin}`);
+  if (s.noHallucMin > 0) parts.push(`Hallu≥${s.noHallucMin}`);
+  if (Array.isArray(s.hiddenCols) && s.hiddenCols.length) parts.push(`Cols:${ALL_METRIC_KEYS.length - s.hiddenCols.length}/${ALL_METRIC_KEYS.length}`);
+  else if (Array.isArray(s.colOrder) && s.colOrder.length) parts.push("Cols:custom");
   if (s.costMax > 0) parts.push(`Cost≤$${s.costMax}`);
   if (s.timeMax > 0) parts.push(`Time≤${s.timeMax}s`);
   if (s.released && s.released !== "latest") parts.push(s.released === "all" ? "Rel:All" : `${s.released}m`);
@@ -1520,7 +1587,7 @@ function presetSummary(p) {
   return parts.length ? parts.join(" · ") : "Default view";
 }
 function applySnapshot(snapshotJson, favList = null) {
-  Object.assign(state, { ...DEFAULT_STATE, makers: [], efforts: [], compare: [], sortKeys: [{ key: "cost", desc: false }] });
+  Object.assign(state, { ...DEFAULT_STATE, makers: [], hiddenCols: [], colOrder: [], efforts: [], compare: [], sortKeys: [{ key: "cost", desc: false }] });
   closeColFilter();
   restoreSettings(snapshotJson, false);
   if (Array.isArray(favList)) {
@@ -1543,7 +1610,7 @@ function applySnapshot(snapshotJson, favList = null) {
 const presetsMenu = $("presets-menu"), presetsTrigger = $("presets-trigger"), presetsPopover = $("presets-popover");
 let activePresetName = null;
 function setPresetsOpen(open, restoreFocus = false) {
-  if (open) { closeColFilter(); setHiddenOpen(false); }
+  if (open) { closeColFilter(); setHiddenOpen(false); setColsOpen(false); }
   presetsPopover.hidden = !open;
   presetsTrigger.setAttribute("aria-expanded", String(open));
   if (open) {
@@ -1669,14 +1736,143 @@ function renderPresetsPopover() {
   footer.append(saveDefBtn);
   presetsPopover.append(footer);
 }
+const colsTrigger = $("cols-trigger"), colsPopover = $("cols-popover");
+function syncColVisibility() {
+  const hidden = new Set(state.hiddenCols);
+  for (const el of document.querySelectorAll(".score-filter[data-col]")) {
+    el.hidden = hidden.has(el.dataset.col);
+  }
+  for (const { id, key } of MINIMUMS) {
+    $(id).closest(".score-filter")?.classList.toggle("is-active", state[key] > 0);
+  }
+  const vis = ALL_METRIC_KEYS.length - state.hiddenCols.length;
+  colsTrigger.textContent = state.hiddenCols.length ? `Cols ${vis}/${ALL_METRIC_KEYS.length} ▾` : "Cols ▾";
+  colsTrigger.classList.toggle("has-hidden", state.hiddenCols.length > 0 || state.colOrder.length > 0);
+}
+function setColsOpen(open, returnFocus = false) {
+  if (open) { closeColFilter(); setPresetsOpen(false); setHiddenOpen(false); }
+  colsPopover.hidden = !open;
+  colsTrigger.setAttribute("aria-expanded", String(open));
+  if (open) renderColsPopover();
+  else if (returnFocus) colsTrigger.focus();
+}
+function moveCol(fromKey, toIndex) {
+  const order = [...(state.colOrder.length ? state.colOrder : ALL_METRIC_KEYS)];
+  const fromIndex = order.indexOf(fromKey);
+  if (fromIndex < 0 || toIndex < 0 || toIndex >= order.length || fromIndex === toIndex) return;
+  order.splice(fromIndex, 1);
+  order.splice(toIndex, 0, fromKey);
+  state.colOrder = normalizeColOrder(order);
+  render();
+  renderColsPopover();
+}
+function renderColsPopover() {
+  colsPopover.replaceChildren();
+  const head = document.createElement("div"); head.className = "hidden-head";
+  const title = document.createElement("strong"); title.textContent = "Columns";
+  const resetCols = document.createElement("button"); resetCols.type = "button"; resetCols.className = "quiet-button";
+  resetCols.textContent = "Reset"; resetCols.disabled = state.hiddenCols.length === 0 && state.colOrder.length === 0;
+  resetCols.addEventListener("click", () => { state.hiddenCols = []; state.colOrder = []; render(); renderColsPopover(); });
+  head.append(title, resetCols);
+  colsPopover.append(head);
+  const wrap = document.createElement("div"); wrap.className = "col-filter-checks";
+  const hidden = new Set(state.hiddenCols);
+  const metrics = orderedMetrics();
+  const visibleCount = ALL_METRIC_KEYS.length - hidden.size;
+  let dragKey = null;
+  const clearDropMarks = () => {
+    for (const el of wrap.querySelectorAll(".col-order-item")) el.classList.remove("drop-before", "drop-after");
+  };
+  metrics.forEach(({ head: label, key }, idx) => {
+    const row = document.createElement("div");
+    row.className = "col-order-item";
+    row.draggable = true;
+    row.dataset.colKey = key;
+    row.addEventListener("dragstart", (e) => {
+      dragKey = key;
+      row.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", key);
+    });
+    row.addEventListener("dragend", () => {
+      dragKey = null;
+      row.classList.remove("dragging");
+      clearDropMarks();
+    });
+    row.addEventListener("dragover", (e) => {
+      if (!dragKey || dragKey === key) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      clearDropMarks();
+      const rect = row.getBoundingClientRect();
+      row.classList.add(e.clientY < rect.top + rect.height / 2 ? "drop-before" : "drop-after");
+    });
+    row.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const fromKey = dragKey || e.dataTransfer.getData("text/plain");
+      if (!fromKey || fromKey === key) return;
+      const order = [...(state.colOrder.length ? state.colOrder : ALL_METRIC_KEYS)];
+      const fromIdx = order.indexOf(fromKey);
+      let targetIdx = order.indexOf(key);
+      if (fromIdx < 0 || targetIdx < 0) return;
+      const after = row.classList.contains("drop-after");
+      order.splice(fromIdx, 1);
+      targetIdx = order.indexOf(key) + (after ? 1 : 0);
+      order.splice(targetIdx, 0, fromKey);
+      state.colOrder = normalizeColOrder(order);
+      clearDropMarks();
+      render();
+      renderColsPopover();
+    });
+
+    const handle = document.createElement("span");
+    handle.className = "drag-handle"; handle.textContent = "⋮⋮"; handle.title = "Drag to reorder";
+    handle.setAttribute("aria-hidden", "true");
+
+    const labelEl = document.createElement("label"); labelEl.className = "col-order-label";
+    const cb = document.createElement("input"); cb.type = "checkbox";
+    const isVis = !hidden.has(key);
+    cb.checked = isVis;
+    cb.disabled = isVis && visibleCount <= 1;
+    cb.addEventListener("change", () => {
+      const next = new Set(state.hiddenCols);
+      if (cb.checked) next.delete(key);
+      else if (ALL_METRIC_KEYS.length - next.size > 1) next.add(key);
+      state.hiddenCols = ALL_METRIC_KEYS.filter((k) => next.has(k));
+      render();
+      renderColsPopover();
+    });
+    const text = document.createElement("span"); text.textContent = label;
+    labelEl.append(cb, text);
+
+    const btns = document.createElement("span"); btns.className = "col-move-btns";
+    const up = document.createElement("button"); up.type = "button"; up.className = "col-move-btn";
+    up.textContent = "↑"; up.title = `Move ${label} up`; up.setAttribute("aria-label", `Move ${label} up`);
+    up.disabled = idx === 0;
+    up.addEventListener("click", (e) => { e.stopPropagation(); moveCol(key, idx - 1); });
+    const down = document.createElement("button"); down.type = "button"; down.className = "col-move-btn";
+    down.textContent = "↓"; down.title = `Move ${label} down`; down.setAttribute("aria-label", `Move ${label} down`);
+    down.disabled = idx === metrics.length - 1;
+    down.addEventListener("click", (e) => { e.stopPropagation(); moveCol(key, idx + 1); });
+    btns.append(up, down);
+
+    row.append(handle, labelEl, btns);
+    wrap.append(row);
+  });
+  colsPopover.append(wrap);
+}
+colsTrigger.addEventListener("click", (e) => { e.stopPropagation(); setColsOpen(colsPopover.hidden); });
+document.addEventListener("click", (e) => { if (!colsPopover.hidden && !e.target.closest("#cols-menu")) setColsOpen(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !colsPopover.hidden) setColsOpen(false, true); });
+
 const hiddenTrigger = $("hidden-trigger"), hiddenPopover = $("hidden-popover");
 function updateHiddenButton() {
   const n = hiddenModels.size;
-  hiddenTrigger.textContent = n ? `Hidden ${n} ▾` : "Hidden ▾";
+  hiddenTrigger.textContent = n ? `Hide ${n} ▾` : "Hide ▾";
   hiddenTrigger.classList.toggle("has-hidden", n > 0);
 }
 function setHiddenOpen(open, returnFocus = false) {
-  if (open) { closeColFilter(); setPresetsOpen(false); }
+  if (open) { closeColFilter(); setPresetsOpen(false); setColsOpen(false); }
   hiddenPopover.hidden = !open;
   hiddenTrigger.setAttribute("aria-expanded", String(open));
   if (open) renderHiddenPopover();
@@ -1755,6 +1951,7 @@ function settingsFeedback(buttonId, message, failed = false) {
 
 $("sub").innerHTML = `Collected ${D.fetched} · <a href="${D.sources.aa}" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>` +
   (D.lbDate ? ` · <a href="${D.sources.lb}" target="_blank" rel="noopener noreferrer">LiveBench</a>` : " · LiveBench unavailable") +
+  (D.has3d ? ` · <a href="${D.sources.threed}" target="_blank" rel="noopener noreferrer">DesignArena 3D</a>` : " · DesignArena 3D unavailable") +
   ` · <a href="https://github.com/savvy773/ai-analysis/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>` +
   D.warnings.map((w) => ` · <strong>${escapeHTML(w)}</strong>`).join("");
 $("q").value = state.q;

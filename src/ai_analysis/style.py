@@ -2,7 +2,7 @@
 from . import data as d
 
 # (헤더, 값 키) — 왼쪽일수록 중요
-METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("Coding", "lb_coding"), ("Agentic", "agentic")]
+METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("Agentic", "agentic"), ("3D", "threed"), ("No-Halluc", "no_halluc")]
 METRIC_HELP = {
     "cost": (
         "Cost per benchmark task (USD, avg)\n"
@@ -25,17 +25,22 @@ METRIC_HELP = {
         "Success rate on real CLI / terminal engineering tasks. Uses one common version across all models.\n"
         "Higher is better. Green starts at 60+."
     ),
-    "lb_coding": (
-        "LiveBench Coding Score\n"
-        "Contamination-free coding benchmark measuring code generation and completion accuracy.\n"
-        "Model-level scores may be shared across effort levels.\n"
-        "Higher is better. Green starts at 80+."
-    ),
     "agentic": (
         "LiveBench Agentic Score\n"
         "Multi-step repo/coding task score (2.0: Long Agentic; v1: Agentic Coding).\n"
         "Model-level scores may be shared across effort levels.\n"
         "Higher is better. Green starts at 80+."
+    ),
+    "threed": (
+        "DesignArena 3D Elo\n"
+        "Blind human-voted Elo rating for 3D scene and WebGL/Three.js generation.\n"
+        "Model-level scores may be shared across effort levels.\n"
+        "Higher is better. Green starts at 1400+."
+    ),
+    "no_halluc": (
+        "Omniscience Non-Hallucination (Artificial Analysis)\n"
+        "Rate at which the model abstains instead of hallucinating on questions it does not know (0–100).\n"
+        "Higher is better. Green starts at 70+."
     ),
 }
 HEAD = ["#", "Model", *(h for h, _ in METRICS)]

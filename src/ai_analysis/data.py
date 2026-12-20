@@ -16,6 +16,7 @@ from pathlib import Path
 URL = os.environ.get("AA_URL", "https://artificialanalysis.ai/leaderboards/models")
 DATES_URL = os.environ.get("AA_DATES_URL", "https://artificialanalysis.ai/models/comparisons")
 LB_URL = os.environ.get("LB_URL", "https://livebench.ai")
+DESIGN_3D_URL = os.environ.get("DESIGN_3D_URL", "https://www.designarena.ai/leaderboard/3d")
 # src/ai_analysis/data.py → 프로젝트 루트
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CACHE_DIR = Path(os.environ.get("AA_CACHE_DIR", PROJECT_ROOT / ".cache"))
@@ -38,8 +39,9 @@ SORTS = {
     "time": ("time", False),
     "score": ("score", True),
     "tb": ("tb", True),
-    "lb_coding": ("lb_coding", True),
     "agentic": ("agentic", True),
+    "threed": ("threed", True),
+    "no_halluc": ("no_halluc", True),
 }
 
 # 출시 시기 필터: latest = 브랜드별 최신 두 버전, 숫자 = 최근 N개월(30일 단위)
@@ -66,8 +68,10 @@ class Model:
     price_out: float | None
     context: int | None
     agentic: float | None = None  # LiveBench Agentic Coding
-    lb_coding: float | None = None  # LiveBench Coding
     lb_shared: bool = False  # LiveBench 2.0 대표 점수가 effort별로 공유됨
+    threed: float | None = None  # DesignArena 3D Elo
+    threed_shared: bool = False  # DesignArena 3D 대표 점수가 effort별로 공유됨
+    no_halluc: float | None = None  # AA Omniscience Non-Hallucination (0..1)
     released: str | None = None  # 출시일 YYYY-MM-DD
     slug: str | None = None  # Artificial Analysis 모델 페이지 슬러그
     old: bool = False  # 같은 브랜드의 최신 두 버전보다 오래됨
@@ -109,7 +113,7 @@ def livebench_sources(bundle: str) -> list[tuple[str, str, str]]:
 
 
 def fetch_livebench() -> tuple[dict[str, dict], str]:
-    """LiveBench 최신 표 → {"base|effort": {"agentic": .., "coding": ..}}, 표 날짜."""
+    """LiveBench 최신 표 → {"base|effort": {"agentic": ..}}, 표 날짜."""
     index = fetch(f"{LB_URL}/")
     bundle = fetch(f"{LB_URL}/" + re.search(r"static/js/main\.[0-9a-f]+\.js", index).group(0))
     for table_url, categories_url, date in livebench_sources(bundle):
@@ -138,9 +142,45 @@ def fetch_livebench() -> tuple[dict[str, dict], str]:
                 vals = [v for t in categories.get(cat, []) if (v := numeric(row.get(t))) is not None]
                 return sum(vals) / len(vals) if vals else None
             base, effort = model_key(row["model"])
-            scores[f"{base}|{effort}"] = {"agentic": avg(agentic), "coding": avg("Coding")}
+            scores[f"{base}|{effort}"] = {"agentic": avg(agentic)}
         return scores, date
     raise ValueError("LiveBench 표를 찾지 못했습니다.")
+
+
+def parse_designarena(html: str, category: str = "3d") -> dict[str, float]:
+    """DesignArena 리더보드 HTML → {"base|effort": elo}."""
+    text = html.replace('\\"', '"')
+    decoder = json.JSONDecoder()
+    match = re.search(rf'"category":"{re.escape(category)}"[^{{]*?"data":(\[\{{"modelId":)', text)
+    if match:
+        start = match.start(1)
+    else:
+        fallback = re.search(r'"data":(\[\{"modelId":)', text)
+        if not fallback:
+            raise ValueError("DesignArena 표를 찾지 못했습니다.")
+        start = fallback.start(1)
+    try:
+        rows, _ = decoder.raw_decode(text, start)
+    except json.JSONDecodeError as e:
+        raise ValueError("DesignArena 데이터 형식이 올바르지 않습니다.") from e
+    scores: dict[str, float] = {}
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("modelId"):
+            continue
+        elo = numeric(row.get("elo"))
+        if elo is None:
+            continue
+        base, effort = model_key(str(row["modelId"]))
+        if base:
+            scores.setdefault(f"{base}|{effort}", elo)
+    if not scores:
+        raise ValueError("DesignArena 점수를 찾지 못했습니다.")
+    return scores
+
+
+def fetch_designarena() -> dict[str, float]:
+    """DesignArena 3D 리더보드 수집."""
+    return parse_designarena(fetch(DESIGN_3D_URL), category="3d")
 
 
 def parse_release_dates(html: str) -> dict[str, str]:
@@ -242,14 +282,37 @@ def _canonical_lb_key(base: str) -> tuple[str, ...]:
     return tuple(sorted(tokens))
 
 
-def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list[Model]:
+def _canonical_map(table: dict[str, object]) -> dict[tuple[str, ...], object]:
+    by_canon: dict[tuple[str, ...], list[object]] = {}
+    for k, val in table.items():
+        base, _, effort = k.partition("|")
+        if effort == "None" and base:
+            by_canon.setdefault(_canonical_lb_key(base), []).append(val)
+    return {ck: vals[0] for ck, vals in by_canon.items() if len(vals) == 1}
+
+
+def _lookup_shared(table: dict[str, object], canonical: dict[tuple[str, ...], object],
+                   base: str, effort: str | None, creator: str):
+    exact = table.get(f"{base}|{effort}")
+    if exact is not None:
+        return exact, False
+    val = table.get(f"{base}|None")
+    if val is None:
+        val = canonical.get(_canonical_lb_key(base))
+    if val is None and creator:
+        creator_tokens = [t for t in re.split(r"[^a-z0-9]+", creator.lower()) if t]
+        base_tokens = [t for t in base.split("-") if t]
+        if creator_tokens and len(base_tokens) > len(creator_tokens) and base_tokens[:len(creator_tokens)] == creator_tokens:
+            val = canonical.get(_canonical_lb_key("-".join(base_tokens[len(creator_tokens):])))
+    return val, bool(effort and val is not None)
+
+
+def to_models(raw: list[dict], livebench: dict[str, dict] | None = None,
+              designarena: dict[str, float] | None = None) -> list[Model]:
     livebench = livebench or {}
-    by_canon: dict[tuple[str, ...], list[dict]] = {}
-    for k, val in livebench.items():
-        lb_base, _, lb_effort = k.partition("|")
-        if lb_effort == "None" and lb_base:
-            by_canon.setdefault(_canonical_lb_key(lb_base), []).append(val)
-    canonical_lb = {ck: vals[0] for ck, vals in by_canon.items() if len(vals) == 1}
+    designarena = designarena or {}
+    canonical_lb = _canonical_map(livebench)
+    canonical_da = _canonical_map(designarena)
     tb_key = terminal_key(raw)
     out = []
     for m in raw:
@@ -261,20 +324,12 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
         creator = m.get("modelCreatorName", "")
         base, effort = model_key(name)
         # LiveBench 2.0은 effort 없이 모델당 한 줄이라 기본 이름으로도 찾되, effort별 공유 여부를 기록한다
-        exact_lb = livebench.get(f"{base}|{effort}")
-        if exact_lb is not None:
-            lb, lb_shared = exact_lb, False
-        else:
-            lb = livebench.get(f"{base}|None")
-            if lb is None:
-                lb = canonical_lb.get(_canonical_lb_key(base))
-            if lb is None and creator:
-                creator_tokens = [t for t in re.split(r"[^a-z0-9]+", creator.lower()) if t]
-                base_tokens = [t for t in base.split("-") if t]
-                if creator_tokens and len(base_tokens) > len(creator_tokens) and base_tokens[:len(creator_tokens)] == creator_tokens:
-                    lb = canonical_lb.get(_canonical_lb_key("-".join(base_tokens[len(creator_tokens):])))
-            lb = lb or {}
-            lb_shared = bool(effort and (numeric(lb.get("agentic")) is not None or numeric(lb.get("coding")) is not None))
+        lb_raw, lb_fallback = _lookup_shared(livebench, canonical_lb, base, effort, creator)
+        lb = lb_raw if isinstance(lb_raw, dict) else {}
+        lb_shared = lb_fallback and numeric(lb.get("agentic")) is not None
+        da_raw, da_fallback = _lookup_shared(designarena, canonical_da, base, effort, creator)
+        threed = numeric(da_raw)
+        threed_shared = da_fallback and threed is not None
         context = numeric(m.get("contextWindowTokens"))
         out.append(Model(
             name=name.replace(" (with fallback)", "").replace(" with fallback", ""),
@@ -292,8 +347,10 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None) -> list
             price_out=numeric(m.get("price1mOutputTokens")),
             context=int(context) if context is not None else None,
             agentic=numeric(lb.get("agentic")),
-            lb_coding=numeric(lb.get("coding")),
             lb_shared=lb_shared,
+            threed=threed,
+            threed_shared=threed_shared,
+            no_halluc=numeric((m.get("scores") or {}).get("omniscience-non-hallucination")),
             released=m.get("releaseDate"),
             slug=(m.get("release") or m).get("slug"),
         ))
@@ -319,7 +376,7 @@ def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Mode
             fetched_at = datetime.fromisoformat(data["fetched_at"])
             age = (datetime.now(UTC) - fetched_at).total_seconds()
             if 0 <= age < CACHE_TTL_HOURS * 3600:
-                models = to_models(data["models"], data.get("livebench"))
+                models = to_models(data["models"], data.get("livebench"), data.get("designarena_3d"))
                 if models:
                     return models, fetched_at, data.get("livebench_date")
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
@@ -331,7 +388,7 @@ def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Mode
     if not models:
         raise ValueError("유효한 모델이 없습니다. 점수·비용 데이터 형식을 확인하세요.")
     need_dates = not html_path and any(not m.get("releaseDate") for m in raw)
-    livebench, lb_date = {}, None
+    livebench, lb_date, designarena = {}, None, {}
 
     def load_dates() -> dict[str, str]:
         try:
@@ -345,26 +402,33 @@ def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Mode
         except (OSError, ValueError, KeyError, TypeError, AttributeError, csv.Error):
             return {}, None  # LiveBench가 없어도 나머지 열은 보여 준다
 
+    def load_design() -> dict[str, float]:
+        try:
+            return fetch_designarena()
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return {}  # DesignArena가 없어도 나머지 열은 보여 준다
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        dates_fut = pool.submit(load_dates) if need_dates else None
+        lb_fut = pool.submit(load_lb)
+        da_fut = pool.submit(load_design)
+        dates = dates_fut.result() if dates_fut else {}
+        livebench, lb_date = lb_fut.result()
+        designarena = da_fut.result()
     if need_dates:
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            dates_fut = pool.submit(load_dates)
-            lb_fut = pool.submit(load_lb)
-            dates = dates_fut.result()
-            livebench, lb_date = lb_fut.result()
         for m in raw:
             if not m.get("releaseDate"):
                 date = dates.get((m.get("release") or m).get("slug"))
                 if date:
                     m["releaseDate"] = date
-    else:
-        livebench, lb_date = load_lb()
-    if livebench or need_dates:
-        models = to_models(raw, livebench)
+    if livebench or designarena or need_dates:
+        models = to_models(raw, livebench, designarena)
     fetched_at = datetime.now(UTC)
     if not html_path:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         CACHE_FILE.write_text(json.dumps({"fetched_at": fetched_at.isoformat(), "models": raw,
-                                          "livebench": livebench, "livebench_date": lb_date}), encoding="utf-8")
+                                          "livebench": livebench, "livebench_date": lb_date,
+                                          "designarena_3d": designarena}), encoding="utf-8")
     return models, fetched_at, lb_date
 
 
@@ -387,7 +451,8 @@ def matches_release(m: Model, released: str) -> bool:
 
 def select(models: list[Model], maker: str = "all", top: int = 20, min_score: float = 0,
            pattern: str | None = None, sort: str = "cost", reverse: bool = False,
-           min_terminal: float = 0, min_agentic: float = 0, released: str = "all") -> list[Model]:
+           min_terminal: float = 0, min_agentic: float = 0, min_3d: float = 0,
+           min_no_halluc: float = 0, released: str = "all") -> list[Model]:
     """제조사·검색어로 거른 뒤 점수 상위 top개를 골라 sort 기준으로 나열한다."""
     rx = re.compile(pattern, re.IGNORECASE) if pattern else None
     rows = [
@@ -395,6 +460,8 @@ def select(models: list[Model], maker: str = "all", top: int = 20, min_score: fl
         if m.score >= min_score and matches_maker(m, maker) and matches_release(m, released)
         and (min_terminal <= 0 or (m.tb is not None and m.tb * 100 >= min_terminal))
         and (min_agentic <= 0 or (m.agentic is not None and m.agentic >= min_agentic))
+        and (min_3d <= 0 or (m.threed is not None and m.threed >= min_3d))
+        and (min_no_halluc <= 0 or (m.no_halluc is not None and m.no_halluc * 100 >= min_no_halluc))
         and (not rx or rx.search(f"{m.name} {m.creator}"))
     ]
     rows.sort(key=lambda m: -m.score)
@@ -417,6 +484,7 @@ def cells(m: Model) -> dict[str, str]:
         "time": fmt(m.time, ".0f", "s"),
         "score": fmt(m.score, ".1f"),
         "tb": fmt(None if m.tb is None else m.tb * 100, ".1f"),
-        "lb_coding": fmt(m.lb_coding, ".1f"),
         "agentic": fmt(m.agentic, ".1f"),
+        "threed": fmt(m.threed, ".0f"),
+        "no_halluc": fmt(None if m.no_halluc is None else m.no_halluc * 100, ".0f"),
     }

@@ -43,7 +43,7 @@ def render_table(rows: list[d.Model], title: str) -> Table:
             text = v[k]
             row.append(f"[{style}]{text}[/]" if style else text)
         table.add_row(*row)
-    table.caption = f"[{st.BEST}]best[/]  [{st.GOOD}]top 30%[/]  [{st.POOR}]bottom 30%[/]  · Agentic = LiveBench Long Agentic (v1: Agentic Coding)"
+    table.caption = f"[{st.BEST}]best[/]  [{st.GOOD}]top 30%[/]  [{st.POOR}]bottom 30%[/]  · Agentic = LiveBench · 3D = DesignArena 3D Elo"
     return table
 
 
@@ -78,10 +78,13 @@ def open_report(args) -> int:
         print(f"불러오지 못했습니다: {e}", file=sys.stderr)
         return 1
     view = {"maker": args.maker, "sort": args.sort, "top": args.top, "q": args.filter or "",
-            "min": args.min, "terminalMin": args.min_terminal, "agenticMin": args.min_agentic, "released": args.released}
+            "min": args.min, "terminalMin": args.min_terminal, "agenticMin": args.min_agentic,
+            "threedMin": getattr(args, "min_3d", 0.0), "noHallucMin": getattr(args, "min_no_halluc", 0.0),
+            "released": args.released}
     view["explicit"] = [key for flag, key in (("--maker", "maker"), ("--sort", "sort"),
                         ("--top", "top"), ("--filter", "q"), ("--min", "min"),
-                        ("--min-terminal", "terminalMin"), ("--min-agentic", "agenticMin"), ("--released", "released"))
+                        ("--min-terminal", "terminalMin"), ("--min-agentic", "agenticMin"),
+                        ("--min-3d", "threedMin"), ("--min-no-halluc", "noHallucMin"), ("--released", "released"))
                         if any(arg == flag or arg.startswith(flag + "=") for arg in sys.argv[1:])]
     path = Path(args.out).resolve() if args.out else web.REPORT_PATH
     try:
@@ -104,6 +107,8 @@ def main() -> int:
     ap.add_argument("--min", type=float, choices=[0, 40, 45, 50, 55, 60], default=40.0, help="Minimum Intelligence (default 40; 0=Any)")
     ap.add_argument("--min-terminal", type=float, choices=[0, 40, 45, 50, 55, 60], default=0.0, help="Minimum Terminal percentage, AND with --min (default 0)")
     ap.add_argument("--min-agentic", type=float, choices=[0, 70, 75, 80], default=0.0, help="Minimum Agentic, AND with the other minimums (default 0)")
+    ap.add_argument("--min-3d", type=float, choices=[0, 1200, 1300, 1400, 1500], default=0.0, help="Minimum DesignArena 3D Elo, AND with the other minimums (default 0)")
+    ap.add_argument("--min-no-halluc", type=float, choices=[0, 40, 50, 60, 70, 80], default=0.0, help="Minimum Non-Hallucination percentage, AND with the other minimums (default 0)")
     ap.add_argument("--released", choices=d.RELEASED, default="latest", help="latest = each brand's two newest versions (default), 6/12 = last N months, all = no limit")
     ap.add_argument("--filter", help="모델명/제작사 정규식 필터 (예: 'opus|sol')")
     ap.add_argument("--refresh", action="store_true", default=True, help="Fetch current source data (default)")
@@ -132,7 +137,8 @@ def main() -> int:
         return 1
     warn(models)
     rows = d.select(models, args.maker, args.top, args.min, args.filter, args.sort,
-                    min_terminal=args.min_terminal, min_agentic=args.min_agentic, released=args.released)
+                    min_terminal=args.min_terminal, min_agentic=args.min_agentic,
+                    min_3d=args.min_3d, min_no_halluc=args.min_no_halluc, released=args.released)
     scope = f"top {args.top}" if args.top else "all"
     if args.min:
         scope += f" · score ≥ {args.min:.1f}"
@@ -140,6 +146,10 @@ def main() -> int:
         scope += f" · Terminal ≥ {args.min_terminal:.1f}"
     if args.min_agentic:
         scope += f" · Agentic ≥ {args.min_agentic:.1f}"
+    if args.min_3d:
+        scope += f" · 3D ≥ {args.min_3d:.0f}"
+    if args.min_no_halluc:
+        scope += f" · No-Halluc ≥ {args.min_no_halluc:.0f}"
     title = f"{d.MAKERS[args.maker][0]} · {scope} by score · sort: {args.sort} · {len(rows)} models"
     print_table(args, rows, title)
     return 0

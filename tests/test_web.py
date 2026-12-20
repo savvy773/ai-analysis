@@ -14,11 +14,13 @@ from ai_analysis import web
 
 
 def _sample_model(name: str, creator: str = "OpenAI", score: float = 50.0, cost: float = 1.0,
-                  time: float | None = 100.0, tb: float | None = 0.5, agentic: float | None = 70.0) -> d.Model:
+                  time: float | None = 100.0, tb: float | None = 0.5, agentic: float | None = 70.0,
+                  threed: float | None = 1450.0, no_halluc: float | None = 0.80) -> d.Model:
     return d.Model(
         name=name, creator=creator, score=score, cost=cost, time=time, tb=tb,
         tps=100.0, ttft=2.0, price_in=0.1, price_out=0.5, context=1000000,
-        agentic=agentic, lb_coding=70.0, lb_shared=True, released="2026-12-01", slug="sample",
+        agentic=agentic, lb_shared=True, threed=threed, threed_shared=True, no_halluc=no_halluc,
+        released="2026-12-01", slug="sample",
     )
 
 
@@ -35,7 +37,15 @@ class WebBuildTest(unittest.TestCase):
         payload = json.loads(match.group(1))
         self.assertEqual(len(payload["models"]), 2)
         self.assertEqual(list(payload["makers"].keys()), ["all", "google", "claude", "openai", "other"])
-        self.assertEqual([m["key"] for m in payload["metrics"]], ["cost", "time", "score", "tb", "lb_coding", "agentic"])
+        self.assertEqual([m["key"] for m in payload["metrics"]], ["cost", "time", "score", "tb", "agentic", "threed", "no_halluc"])
+        self.assertTrue(payload["has3d"])
+        self.assertIn("min-3d", html)
+        self.assertIn("min-no-halluc", html)
+        self.assertIn("cols-trigger", html)
+        self.assertIn("cols-popover", html)
+        self.assertIn("hiddenCols", html)
+        self.assertIn("colOrder", html)
+        self.assertIn("drag-handle", html)
         self.assertIn("GREEN_FLOOR", html)
         self.assertIn("scoreStyle", html)
         self.assertIn("effort-col", html)
