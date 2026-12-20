@@ -35,7 +35,7 @@ class WebBuildTest(unittest.TestCase):
         payload = json.loads(match.group(1))
         self.assertEqual(len(payload["models"]), 2)
         self.assertEqual(list(payload["makers"].keys()), ["all", "google", "claude", "openai", "other"])
-        self.assertEqual([m["key"] for m in payload["metrics"]], ["cost", "time", "score", "agentic", "tb"])
+        self.assertEqual([m["key"] for m in payload["metrics"]], ["cost", "time", "score", "tb", "agentic"])
         self.assertIn("GREEN_FLOOR", html)
         self.assertIn("scoreStyle", html)
         self.assertIn("effort-col", html)
@@ -48,10 +48,13 @@ class WebBuildTest(unittest.TestCase):
         self.assertIn("presets-trigger", html)
         self.assertIn("presets-popover", html)
         for cls in ("effort-minimal", "effort-low", "effort-medium", "effort-high", "effort-xhigh", "effort-max",
-                    "hi-1", "hi-2", "hi-3", "hi-4", "contain: layout style", "min-height: 196px",
-                    "min-height: 158px", "min-height: 76px"):
+                    "hi-1", "hi-2", "hi-3", "hi-4", "contain: layout style", "min-height: 56px",
+                    "min-height: 158px", "min-height: 62px"):
             self.assertIn(cls, html)
 
+        self.assertIn('time: (v) => Math.round(v) + "s"', html)
+        self.assertIn("tb: (v) => String(Math.floor(v * 100))", html)
+        self.assertNotIn('Math.floor(v * 100) + "%"', html)
         if shutil.which("node"):
             script_match = re.search(r"<script>\n(.*?)\n</script>", html, re.S)
             self.assertIsNotNone(script_match)

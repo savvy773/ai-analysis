@@ -32,7 +32,7 @@ class SourceNumbersTest(unittest.TestCase):
         self.assertIsNone(model.tps)
         self.assertIsNone(model.ttft)
         self.assertEqual(d.cells(model)["time"], "-")
-        self.assertEqual(d.cells(model)["tb"], "0.0%")
+        self.assertEqual(d.cells(model)["tb"], "0.0")
 
     def test_nested_scores_object_is_parsed(self):
         html = r'{\"slug\":\"nested\",\"intelligenceIndex\":45,\"scores\":{\"terminalbench-4-0\":0.25},\"intelligenceIndexCostPerTask\":0.2}'
@@ -104,7 +104,7 @@ class SourceNumbersTest(unittest.TestCase):
         for cost in [0, -1]:
             self.assertEqual(d.to_models([dict(base, intelligenceIndexCostPerTask=cost)]), [])
         model = d.to_models([dict(base, intelligenceIndex="45.2", intelligenceIndexCostPerTask="0.3", medianEndToEndResponseTimeSeconds="15.9")])[0]
-        self.assertEqual(d.cells(model)["time"], "15.9s")
+        self.assertEqual(d.cells(model)["time"], "16s")
         self.assertEqual(model.score, 45.2)
 
     def test_release_shaped_models_are_parsed_per_effort(self):

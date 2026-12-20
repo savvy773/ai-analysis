@@ -234,7 +234,7 @@ input { flex: 1; min-width: 160px; }
 .favorite-check { accent-color: #c99223; }
 .leaderboard th.favorite-heading { text-transform: none; }
 .compare-check:disabled { opacity: .3; cursor: default; }
-.leaderboard { height: 684px; overflow: auto; overflow-anchor: none; contain: layout style; }
+.leaderboard { max-height: 520px; overflow: auto; overflow-anchor: none; contain: layout style; }
 .leaderboard table { table-layout: fixed; min-width: 780px; border-collapse: separate; border-spacing: 0; }
 .leaderboard tbody tr { border-top: 0; }
 .leaderboard tbody td { border-bottom: 1px solid var(--line); }
@@ -283,27 +283,31 @@ input { flex: 1; min-width: 160px; }
 .sort-indicator:empty { display: none; }
 .sort-button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 #q[aria-invalid="true"] { border-color: #e57373; }
-.rank-middle-good { color: #245b9c; background: #eaf2ff; }
-.rank-middle-poor { color: #80651d; background: #fff9e8; }
-.rank-last { color: #a14e12; background: #fff0df; }
+.rank-middle-good { color: #0369a1; background: rgba(14, 165, 233, .10); box-shadow: inset 2px 0 0 rgba(14, 165, 233, .45); }
+.rank-middle-poor { color: #a16207; background: rgba(234, 179, 8, .12); box-shadow: inset 2px 0 0 rgba(202, 138, 4, .45); }
+.rank-last { color: #c2410c; background: rgba(234, 88, 12, .11); box-shadow: inset 2px 0 0 rgba(234, 88, 12, .50); }
 @media (prefers-color-scheme: dark) {
-  .rank-middle-good { color: #a6c8ff; background: #253955; }
-  .rank-middle-poor { color: #dcc787; background: #383322; }
-  .rank-last { color: #efb176; background: #3e3025; }
+  .rank-middle-good { color: #7dd3fc; background: rgba(56, 189, 248, .12); box-shadow: inset 2px 0 0 rgba(125, 211, 252, .45); }
+  .rank-middle-poor { color: #fcd34d; background: rgba(251, 191, 36, .10); box-shadow: inset 2px 0 0 rgba(251, 191, 36, .40); }
+  .rank-last { color: #fb923c; background: rgba(251, 146, 60, .14); box-shadow: inset 2px 0 0 rgba(251, 146, 60, .55); }
 }
-.winner { color: var(--best); background: var(--best-bg); font-weight: 600; }
+.winner { color: #15803d; background: rgba(22, 163, 74, .12); box-shadow: inset 2px 0 0 rgba(22, 163, 74, .65); font-weight: 700; }
+@media (prefers-color-scheme: dark) {
+  .winner { color: #4ade80; background: rgba(52, 211, 153, .16); box-shadow: inset 2px 0 0 rgba(74, 222, 128, .65); }
+}
 .badge { display: inline-block; font-size: 10px; margin-left: 6px; padding: 1px 5px;
   border: 1px solid currentColor; border-radius: 4px; }
-#vs-result th { text-transform: none; letter-spacing: 0; white-space: nowrap; min-width: 120px; cursor: default; }
+#vs-result th { text-transform: none; letter-spacing: 0; white-space: nowrap; cursor: default; }
 #vs-result tbody tr { cursor: default; }
-#vs-result { overflow: auto; overflow-anchor: none; min-height: 196px; contain: layout style; }
-#vs-result.is-empty { border-style: dashed; background: transparent; box-shadow: none; display: flex; align-items: center; justify-content: center; }
+#vs-result { width: fit-content; max-width: 100%; overflow: auto; overflow-anchor: none; min-height: 0; contain: layout style; }
+#vs-result.is-empty { width: 100%; min-height: 56px; border-style: dashed; background: transparent; box-shadow: none; display: flex; align-items: center; justify-content: center; }
 #vs-result.is-empty .empty { padding: 10px 14px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
-#vs-result table { table-layout: fixed; min-width: 600px; }
-#vs-result th { height: 42px; overflow: hidden; text-overflow: ellipsis; }
-#vs-result td { height: 30px; line-height: 18px; }
-#vs-result th:first-child { width: 90px; }
-#vs-result td:not(:first-child), #vs-result th:not(:first-child) { text-align: right; }
+#vs-result table { width: auto; table-layout: fixed; }
+#vs-result th { height: 32px; padding: 4px 10px; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
+#vs-result td { height: 26px; padding: 3px 10px; line-height: 18px; font-size: 12.5px; }
+#vs-result th:first-child, #vs-result td:first-child { width: 96px; }
+#vs-result td:first-child { color: var(--muted); font-size: 11.5px; font-weight: 500; }
+#vs-result th:not(:first-child), #vs-result td:not(:first-child) { width: 176px; text-align: right; }
 @media (max-width: 600px) {
   main { padding: 12px 10px 20px; }
   .tabs { width: 100%; }
@@ -313,7 +317,7 @@ input { flex: 1; min-width: 160px; }
   .toolbar-top .sort-settings { margin-left: 0; padding-left: 0; border-left: 0; }
   th, td { padding: 6px 8px; }
 }
-.comparison { margin-top: 10px; }
+.comparison { margin-top: 8px; }
 .comparison-meta { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .comparison-meta .sub { margin: 0; }
 .recommendations { margin-top: 10px; }
@@ -345,7 +349,7 @@ input { flex: 1; min-width: 160px; }
 #recommendations-result td.model { overflow: hidden; text-overflow: ellipsis; }
 #recommendations-result th, #recommendations-result tr { cursor: default; }
 .comparison h2 { font-size: 13.5px; margin: 0; }
-.compare-heading { margin-bottom: 6px; }
+.compare-heading { margin-bottom: 5px; }
 .comparison select { min-width: 0; max-width: 100%; }
 .comparison label { display: flex; align-items: center; gap: 8px; }
 .comparison th:first-child, .comparison td:first-child { text-align: left; }
@@ -392,20 +396,20 @@ td.hi-4 { color: var(--hi-4-fg); font-weight: 600; }
 td.hi-1.best-mark, td.hi-2.best-mark, td.hi-3.best-mark, td.hi-4.best-mark { font-weight: 700; }
 td.best-muted { color: var(--text); font-weight: 600; }
 .hi-swatch { display: inline-block; width: 8px; height: 8px; border-radius: 2px; vertical-align: -1px; margin-left: 2px; }
-.legend { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; margin-top: 7px; padding: 0 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 10px; color: var(--muted); font-size: 11px; margin-top: 6px; padding: 0 2px; }
 .legend b.best { color: var(--best); } .legend b.good { color: var(--good); } .legend b.poor { color: var(--poor); }
 .shared-mark { color: var(--muted); font-size: 11px; margin-left: 1px; }
-.detail { margin-top: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
-  padding: 8px 12px; min-height: 76px; contain: layout style; display: flex; flex-direction: column; gap: 7px; }
-.detail .name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 22px; font-size: 13px; font-weight: 600; }
+.detail { margin-top: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+  padding: 6px 10px; min-height: 62px; contain: layout style; display: flex; flex-direction: column; gap: 5px; }
+.detail .name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 20px; font-size: 13px; font-weight: 600; }
 .detail .detail-meta { color: var(--muted); font-weight: 400; font-size: 11.5px; }
 .detail .detail-pill { font-size: 10.5px; font-weight: 500; color: var(--muted); background: var(--chip); padding: 1px 6px; border-radius: 999px; }
 .detail .detail-link { margin-left: auto; font-size: 11px; font-weight: 500; text-decoration: none; color: var(--accent);
   padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); }
 .detail .detail-link:hover { text-decoration: underline; }
-.detail-kpis { display: flex; flex-wrap: wrap; align-items: center; min-height: 28px; gap: 6px; }
-.detail .kpi { background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; min-width: 0;
-  display: inline-flex; align-items: baseline; gap: 7px; }
+.detail-kpis { display: flex; flex-wrap: wrap; align-items: center; min-height: 24px; gap: 5px; }
+.detail .kpi { background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 2px 8px; min-width: 0;
+  display: inline-flex; align-items: baseline; gap: 6px; }
 .detail .k, .detail .v { white-space: nowrap; }
 .detail .k { color: var(--muted); font-size: 10.5px; } .detail .v { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .empty { padding: 24px; text-align: center; color: var(--muted); }
@@ -454,12 +458,12 @@ a { color: var(--accent); }
       <select id="min-score" title="Minimum Intelligence; Any = no limit."></select>
     </div>
     <div class="score-filter">
-      <label for="min-agentic" title="Minimum Agentic; Any = no limit.">Agent</label>
-      <select id="min-agentic" title="Minimum Agentic; Any = no limit."></select>
+      <label for="min-terminal" title="Minimum Terminal; Any = no limit.">Term</label>
+      <select id="min-terminal" title="Minimum Terminal; Any = no limit."></select>
     </div>
     <div class="score-filter">
-      <label for="min-terminal" title="Minimum Terminal (%); Any = no limit.">Term</label>
-      <select id="min-terminal" title="Minimum Terminal (%); Any = no limit."></select>
+      <label for="min-agentic" title="Minimum Agentic; Any = no limit.">Agent</label>
+      <select id="min-agentic" title="Minimum Agentic; Any = no limit."></select>
     </div>
     <button class="quiet-button reset-button" id="reset-scores" type="button" aria-label="Reset minimum scores to Any" title="Set all minimum scores to Any.">↺</button>
     </div>
@@ -598,8 +602,8 @@ function toggleFavorite(index, checked) {
 }
 const MINIMUMS = [
   { id: "min-score", key: "min", value: (m) => m.score, options: [0, 40, 45, 50, 55, 60] },
-  { id: "min-agentic", key: "agenticMin", value: (m) => m.agentic, options: [0, 70, 75, 80] },
   { id: "min-terminal", key: "terminalMin", value: (m) => m.tb == null ? null : m.tb * 100, options: [0, 40, 45, 50, 55, 60] },
+  { id: "min-agentic", key: "agenticMin", value: (m) => m.agentic, options: [0, 70, 75, 80] },
 ].map((f) => ({ ...f, available: D.models.some((m) => f.value(m) != null) }));
 function restoreSettings(source, useExplicit = true) {
   try {
@@ -665,14 +669,15 @@ restoreSettings();
 function activeSorts() { return state.multi ? state.sortKeys : [{ key: state.sort, desc: state.desc }]; }
 const fmt = {
   cost: (v) => v < 0.01 ? "$" + v.toFixed(3) : v < 0.1 ? "$" + v.toFixed(2) : "$" + v.toFixed(1),
-  time: (v) => v.toFixed(1) + "s",
+  time: (v) => Math.round(v) + "s",
   score: (v) => String(Math.floor(v)),
-  tb: (v) => Math.floor(v * 100) + "%",
+  tb: (v) => String(Math.floor(v * 100)),
   agentic: (v) => String(Math.floor(v)),
 };
 const fmtExact = {
+  time: (v) => v.toFixed(1) + "s",
   score: (v) => v.toFixed(1),
-  tb: (v) => (v * 100).toFixed(1) + "%",
+  tb: (v) => (v * 100).toFixed(1),
   agentic: (v) => v.toFixed(1),
 };
 
@@ -712,7 +717,7 @@ function rows(list = matchingModels()) {
       const sortValue = (value) => {
         if (value == null || !state.multi || key === "effort") return value;
         if (key === "cost") return Number(value.toFixed(value < 0.01 ? 3 : value < 0.1 ? 2 : 1));
-        if (key === "time") return Number(value.toFixed(1));
+        if (key === "time") return Math.round(value);
         return Math.floor(key === "tb" ? value * 100 : value);
       };
       const av = sortValue(key === "effort" ? effortValue(a) : a[key]);
@@ -1120,7 +1125,7 @@ function openColFilter(col, anchor) {
   activeFilterCol = col;
   filterPopover.replaceChildren();
   const head = document.createElement("div"); head.className = "col-filter-head";
-  const titles = { model: "Filter Model", effort: "Filter Effort", cost: "Max Cost", time: "Max Time", score: "Min Intelli", tb: "Min Term (%)", agentic: "Min Agentic" };
+  const titles = { model: "Filter Model", effort: "Filter Effort", cost: "Max Cost", time: "Max Time", score: "Min Intelli", tb: "Min Term", agentic: "Min Agentic" };
   const title = document.createElement("span"); title.textContent = titles[col] || "Filter";
   const clear = document.createElement("button"); clear.type = "button"; clear.className = "col-filter-clear"; clear.textContent = "Clear";
   head.append(title, clear);
@@ -1207,7 +1212,7 @@ function openColFilter(col, anchor) {
     const select = document.createElement("select");
     select.disabled = !minCfg.available;
     select.setAttribute("aria-label", titles[col]);
-    for (const v of minCfg.options) select.add(new Option(v === 0 ? "Any" : `≥ ${v}${col === "tb" ? "%" : ""}`, String(v)));
+    for (const v of minCfg.options) select.add(new Option(v === 0 ? "Any" : `≥ ${v}`, String(v)));
     select.value = String(state[minCfg.key]);
     const applyMin = (val) => { state[minCfg.key] = val; $(minCfg.id).value = String(val); state.sel = null; render(); };
     select.addEventListener("change", () => applyMin(Number(select.value)));

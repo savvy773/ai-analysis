@@ -137,7 +137,7 @@ def main() -> int:
     if args.min:
         scope += f" · score ≥ {args.min:.1f}"
     if args.min_terminal:
-        scope += f" · Terminal ≥ {args.min_terminal:.1f}%"
+        scope += f" · Terminal ≥ {args.min_terminal:.1f}"
     if args.min_agentic:
         scope += f" · Agentic ≥ {args.min_agentic:.1f}"
     title = f"{d.MAKERS[args.maker][0]} · {scope} by score · sort: {args.sort} · {len(rows)} models"

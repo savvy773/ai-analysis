@@ -2,7 +2,7 @@
 from . import data as d
 
 # (헤더, 값 키) — 왼쪽일수록 중요
-METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Agentic", "agentic"), ("Terminal", "tb")]
+METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("Agentic", "agentic")]
 METRIC_HELP = {
     "cost": (
         "Cost per benchmark task (USD, avg)\n"
@@ -21,9 +21,9 @@ METRIC_HELP = {
         "Higher is better. Green starts at 50+."
     ),
     "tb": (
-        "Terminal-Bench (%)\n"
+        "Terminal-Bench Score\n"
         "Success rate on real CLI / terminal engineering tasks. Uses one common version across all models.\n"
-        "Higher is better. Green starts at 60%+."
+        "Higher is better. Green starts at 60+."
     ),
     "agentic": (
         "LiveBench Agentic Score\n"

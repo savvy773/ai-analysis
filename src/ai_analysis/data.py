@@ -413,8 +413,8 @@ def fmt(v, spec: str, suffix: str = "", prefix: str = "") -> str:
 def cells(m: Model) -> dict[str, str]:
     return {
         "cost": fmt(m.cost, ".1f", prefix="$"),
-        "time": fmt(m.time, ".1f", "s"),
+        "time": fmt(m.time, ".0f", "s"),
         "score": fmt(m.score, ".1f"),
-        "tb": fmt(None if m.tb is None else m.tb * 100, ".1f", "%"),
+        "tb": fmt(None if m.tb is None else m.tb * 100, ".1f"),
         "agentic": fmt(m.agentic, ".1f"),
     }
