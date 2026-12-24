@@ -292,7 +292,7 @@ input { flex: 1; min-width: 160px; }
 .leaderboard th:first-child { width: 30px; }
 .leaderboard th.main-col, .leaderboard td.main-cell { width: 20px; text-align: center; padding-left: 1px; padding-right: 1px; }
 .leaderboard th.main-col { text-transform: none; cursor: default; }
-.leaderboard th.model-col { width: 184px; text-align: left; }
+.leaderboard th.model-col { width: 180px; text-align: left; }
 .leaderboard td.model { text-align: left; }
 .leaderboard th[data-k="cost"] { width: 62px; }
 .leaderboard th[data-k="time"] { width: 64px; }
@@ -300,14 +300,14 @@ input { flex: 1; min-width: 160px; }
 .leaderboard th[data-k="tb"] { width: 64px; }
 .leaderboard th[data-k="agentic"] { width: 72px; }
 .leaderboard th[data-k="threed"] { width: 54px; }
-.leaderboard th[data-k="no_halluc"] { width: 66px; }
+.leaderboard th[data-k="no_halluc"] { width: 76px; }
 .leaderboard th.fav-col, .leaderboard th.vs-col { width: 29px; }
-.leaderboard th.hide-col { width: 34px; text-transform: none; cursor: default; }
+.leaderboard th.hide-col { width: 32px; text-transform: none; cursor: default; }
 .leaderboard th.fav-col, .leaderboard td.fav-cell,
 .leaderboard th.vs-col, .leaderboard td.vs-cell-col,
 .leaderboard th.hide-col, .leaderboard td.hide-cell { text-align: center; padding-left: 2px; padding-right: 2px; }
 .leaderboard th.model-col, .leaderboard td.model { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; }
-.leaderboard th.effort-col, .leaderboard td.effort-col { width: 88px; text-align: left; padding-left: 4px; padding-right: 2px; }
+.leaderboard th.effort-col, .leaderboard td.effort-col { width: 86px; text-align: left; padding-left: 4px; padding-right: 2px; }
 .leaderboard th.effort-col { letter-spacing: .02em; }
 .leaderboard td.effort-col .effort { margin-left: 0; }
 .th-inner { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; }
@@ -527,7 +527,7 @@ a { color: var(--accent); }
   </div>
   <div class="card leaderboard" tabindex="0" role="region" aria-label="Model leaderboard"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <div class="legend">
-    <span><b class="best">Best</b> · <b class="good">●</b> Top 30% · <b class="poor">●</b> Bottom 30%</span><span>Green: Int 50+ · Term 60+ · Agent 80+ · Hallu 70+ · 3D 1400+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span>
+    <span><b class="best">Best</b> · <b class="good">●</b> Top 30% · <b class="poor">●</b> Bottom 30%</span><span>Green: Int 50+ · Term 60+ · Agent 80+ · No-Hal 70+ · 3D 1400+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span>
   </div>
   <section class="hidden-panel" id="hidden-panel" aria-labelledby="hidden-title" hidden>
     <h2 id="hidden-title"></h2>
@@ -592,7 +592,7 @@ const EFFORT_ORDER = { "non-reasoning": 0, minimal: 1, low: 2, medium: 3, high: 
 const EFFORT_FILTER_KEYS = ["minimal", "low", "medium", "high", "xhigh", "max"];
 const COST_MAX_OPTIONS = [0, 0.5, 1, 2, 5, 10];
 const TIME_MAX_OPTIONS = [0, 60, 180, 300, 600, 1200];
-const EFFORT_META = { key: "effort", head: "Effort", high: true, help: "Reasoning effort level (non-reasoning → max)." };
+const EFFORT_META = { key: "effort", head: "Effort", high: true, help: "How long the model thinks, low to max.\nMore effort usually scores higher but costs more and takes longer." };
 const sortMeta = (k) => k === "effort" ? EFFORT_META : metric(k);
 function splitModelName(name) {
   const match = String(name ?? "").match(EFFORT_RX);
@@ -1007,18 +1007,18 @@ function render() {
     const active = isFiltered(col), expanded = activeFilterCol === col;
     return `<button type="button" class="filter-btn${active ? " active" : ""}" data-filter-col="${col}" aria-haspopup="dialog" aria-expanded="${expanded}" aria-label="Filter ${escapeHTML(label)}" title="Filter ${escapeHTML(label)}">${FUNNEL_ICON}</button>`;
   };
-  const shortHead = { score: "Intelli", tb: "Term", agentic: "Agent", no_halluc: "Hallu" };
+  const shortHead = { score: "Intelli", tb: "Term", agentic: "Agent", no_halluc: "No-Hal" };
   const visMetrics = visibleMetrics();
   const modelCol = `<th class="model-col"><span class="th-inner"><span>Model</span>${funnelBtn("model", "Model")}</span></th>`;
   const effortCol = (() => {
     const priority = sorts.findIndex((s) => s.key === "effort"), active = priority >= 0, descending = active && EFFORT_META.high !== sorts[priority].desc;
     return `<th data-k="effort" class="effort-col${active ? " sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><span class="th-inner"><button class="sort-button" title="${escapeHTML(EFFORT_META.head + " — " + EFFORT_META.help)}">${EFFORT_META.head}<span class="sort-indicator">${active ? (descending ? "↓" : "↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button>${funnelBtn("effort", "Effort")}</span></th>`;
   })();
-  $("head").innerHTML = `<th>#</th><th class="main-col" title="Main model per provider (click to toggle).">M</th>${modelCol}${effortCol}` + visMetrics.map(({ head, key, high }) => {
+  $("head").innerHTML = `<th>#</th><th class="main-col" title="Your main model for each maker. Click to set.">M</th>${modelCol}${effortCol}` + visMetrics.map(({ head, key, high }) => {
     const priority = sorts.findIndex((s) => s.key === key), active = priority >= 0, descending = active && high !== sorts[priority].desc;
     const label = shortHead[key] || head;
     return `<th data-k="${key}" class="${active ? "sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><span class="th-inner">${funnelBtn(key, head)}<button class="sort-button" title="${escapeHTML(head + " — " + metric(key).help)}">${label}<span class="sort-indicator">${active ? (descending ? "↓" : "↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button></span></th>`;
-  }).join("") + `<th class="favorite-heading fav-col" title="Mark favorites.">Fav</th><th class="vs-col">VS</th><th class="hide-col" title="Hide model from leaderboard.">Hide</th>`;
+  }).join("") + `<th class="favorite-heading fav-col" title="Mark favorites.">Fav</th><th class="vs-col" title="Pick 2 to 4 models to compare below.">VS</th><th class="hide-col" title="Hide a model. Bring it back in Hidden, below the table.">Hide</th>`;
   $("body").innerHTML = list.length ? list.map((m, i) => {
     const tone = modelTone(m);
     const { base, effort } = splitModelName(m.name);
@@ -1169,7 +1169,7 @@ function renderComparison() {
   for (const { head, key, high } of visibleMetrics()) {
     const row = body.insertRow(); const label = row.insertCell();
     label.innerHTML = `${escapeHTML(head)}<span class="vs-dir" aria-hidden="true">${high ? "↑" : "↓"}</span>`;
-    label.title = `${metric(key).help} (${high ? "Higher is better" : "Lower is better"})`;
+    label.title = metric(key).help;
     const values = models.map((m) => m[key]).filter((v) => v != null);
     const ranked = [...new Set(values)].sort((a, b) => high ? b - a : a - b);
     const maxVal = values.length ? Math.max(...values) : null;
@@ -1358,7 +1358,7 @@ function openColFilter(col, anchor) {
   activeFilterCol = col;
   filterPopover.replaceChildren();
   const head = document.createElement("div"); head.className = "col-filter-head";
-  const titles = { model: "Filter Model", effort: "Filter Effort", cost: "Max Cost", time: "Max Time", score: "Min Intelli", tb: "Min Term", agentic: "Min Agentic", threed: "Min 3D", no_halluc: "Min Hallu" };
+  const titles = { model: "Filter Model", effort: "Filter Effort", cost: "Max Cost", time: "Max Time", score: "Min Intelli", tb: "Min Term", agentic: "Min Agentic", threed: "Min 3D", no_halluc: "Min No-Halluc" };
   const title = document.createElement("span"); title.textContent = titles[col] || "Filter";
   const clear = document.createElement("button"); clear.type = "button"; clear.className = "col-filter-clear"; clear.textContent = "Clear";
   head.append(title, clear);
@@ -1546,7 +1546,7 @@ function presetSummary(p) {
   if (s.terminalMin > 0) parts.push(`Term≥${s.terminalMin}`);
   if (s.agenticMin > 0) parts.push(`Agent≥${s.agenticMin}`);
   if (s.threedMin > 0) parts.push(`3D≥${s.threedMin}`);
-  if (s.noHallucMin > 0) parts.push(`Hallu≥${s.noHallucMin}`);
+  if (s.noHallucMin > 0) parts.push(`No-Hal≥${s.noHallucMin}`);
   if (Array.isArray(s.hiddenCols) && s.hiddenCols.length) parts.push(`Cols:${ALL_METRIC_KEYS.length - s.hiddenCols.length}/${ALL_METRIC_KEYS.length}`);
   else if (Array.isArray(s.colOrder) && s.colOrder.length) parts.push("Cols:custom");
   if (s.costMax > 0) parts.push(`Cost≤$${s.costMax}`);

@@ -3,44 +3,42 @@ from . import data as d
 
 # (헤더, 값 키) — 왼쪽일수록 중요
 METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("Agentic", "agentic"), ("No-Halluc", "no_halluc"), ("3D", "threed")]
+# 헤더 설명: 어느 쪽이 좋은지 → 무엇을 재는지 → 출처
 METRIC_HELP = {
     "cost": (
-        "Cost per benchmark task (USD, avg)\n"
-        "Total API cost to solve one Intelligence Index task, including input, output, and reasoning tokens.\n"
-        "Not the per-1M token price (see In/1M & Out/1M in details).\n"
-        "Lower is better."
+        "Lower is better.\n"
+        "Average API cost to finish one test task (not the per-token price).\n"
+        "Source: Artificial Analysis"
     ),
     "time": (
-        "Time per benchmark task (seconds)\n"
-        "Total end-to-end time to finish one Intelligence Index task, including thinking time (fallback: median response time).\n"
-        "Lower is better."
+        "Lower is better.\n"
+        "Average time to finish one test task, thinking included.\n"
+        "Source: Artificial Analysis"
     ),
     "score": (
-        "Intelligence Index (Artificial Analysis)\n"
-        "Composite benchmark score covering reasoning, coding, math, and knowledge.\n"
-        "Higher is better. Green starts at 50+."
+        "Higher is better.\n"
+        "Overall score for reasoning, coding, math, and knowledge.\n"
+        "Source: Artificial Analysis · green from 50"
     ),
     "tb": (
-        "Terminal-Bench Score\n"
-        "Success rate on real CLI / terminal engineering tasks. Uses one common version across all models.\n"
-        "Higher is better. Green starts at 60+."
+        "Higher is better.\n"
+        "Share of real command-line tasks it completed (%).\n"
+        "Source: Terminal-Bench · green from 60"
     ),
     "agentic": (
-        "LiveBench Agentic Score\n"
-        "Multi-step repo/coding task score (2.0: Long Agentic; v1: Agentic Coding).\n"
-        "Model-level scores may be shared across effort levels.\n"
-        "Higher is better. Green starts at 80+."
+        "Higher is better.\n"
+        "How well it handles multi-step coding work.\n"
+        "Source: LiveBench · green from 80 · may be one score for all efforts"
     ),
     "threed": (
-        "DesignArena 3D Elo\n"
-        "Blind human-voted Elo rating for 3D scene and WebGL/Three.js generation.\n"
-        "Model-level scores may be shared across effort levels.\n"
-        "Higher is better. Green starts at 1400+."
+        "Higher is better.\n"
+        "Rating from people voting blind between 3D scenes made by two models.\n"
+        "Source: DesignArena · green from 1400 · may be one score for all efforts"
     ),
     "no_halluc": (
-        "Omniscience Non-Hallucination (Artificial Analysis)\n"
-        "Rate at which the model abstains instead of hallucinating on questions it does not know (0–100).\n"
-        "Higher is better. Green starts at 70+."
+        "Higher is better.\n"
+        "When it doesn't know the answer, how often it says so instead of making one up (%).\n"
+        "Source: Artificial Analysis · green from 70"
     ),
 }
 HEAD = ["#", "Model", *(h for h, _ in METRICS)]

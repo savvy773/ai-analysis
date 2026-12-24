@@ -9,6 +9,8 @@
 | Intelligence | Intelligence Index | Artificial Analysis |
 | Terminal | Terminal-Bench — 터미널 에이전트 코딩. 가장 많은 모델이 가진 버전 하나를 자동 선택 (2026-12 기준 4.1) | Artificial Analysis |
 | Agentic | Agentic Coding (JS/TS/Python 저장소 작업) 평균 | LiveBench |
+| No-Halluc (표에서는 No-Hal) | 답을 모를 때 지어내지 않고 모른다고 한 비율. 높을수록 좋다 | Artificial Analysis |
+| 3D | 두 모델의 3D 장면을 보고 고르는 블라인드 투표 점수 | DesignArena |
 
 색: 선택한 행만 보라색 배경·테두리로 채운다. 굵은 초록은 열 최고 값 · 연두 상위 30% · 회색 하위 30%. 모델명은 계열마다 다른 색: Claude는 따뜻한 색(Opus 주황 · Sonnet 노랑 · Fable 분홍 · Haiku 베이지), OpenAI는 초록 계통, Google은 파랑 계통. 이전 세대는 같은 색을 흐리게 표시한다. 숫자는 별표 없이 오른쪽으로 정렬한다.
 수치는 소수 첫째 자리로 표시한다. 필터·단일 정렬·우위 판정은 원본 값, Multi-sort의 동률 판정은 표시값을 사용한다.
