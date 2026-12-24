@@ -53,6 +53,7 @@ class WebBuildTest(unittest.TestCase):
         self.assertIn("EFFORT_ORDER", html)
         self.assertIn("col-filter-popover", html)
         self.assertIn("data-filter-col", html)
+        self.assertIn("{ ArrowUp: -1, ArrowDown: 1 }", html)
         self.assertIn("modelIdToIndex.get(saved.sel)", html)  # the selected row survives a reload
         self.assertIn('e.target.closest(".sort-button")', html)  # only the column name sorts
         self.assertIn("PRESETS_KEY", html)

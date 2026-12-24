@@ -439,6 +439,8 @@ tbody tr.sel { background: var(--sel-bg); }
 .leaderboard tbody tr.sel td { box-shadow: inset 0 1px var(--accent), inset 0 -1px var(--accent); }
 .leaderboard tbody tr.sel td:first-child { box-shadow: inset 4px 0 var(--accent), inset 0 1px var(--accent), inset 0 -1px var(--accent); color: var(--accent); font-weight: 700; }
 .leaderboard tbody tr.sel td:last-child { box-shadow: inset -1px 0 var(--accent), inset 0 1px var(--accent), inset 0 -1px var(--accent); }
+.leaderboard tbody tr { scroll-margin-top: 30px; }
+.leaderboard tr.sel:focus-visible { outline: none; }  /* the selection frame already shows it */
 .leaderboard tr.favorite td.model { font-weight: 650; }
 td.rank { color: var(--muted); width: 36px; font-size: 12px; }
 td.model { font-weight: 500; }
@@ -1025,7 +1027,7 @@ function render() {
     const priority = sorts.findIndex((s) => s.key === key), active = priority >= 0, descending = active && high !== sorts[priority].desc;
     const label = shortHead[key] || head;
     return `<th data-k="${key}" class="${active ? "sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><span class="th-inner">${funnelBtn(key, head)}<button class="sort-button" title="${escapeHTML(head + " — " + metric(key).help)}">${label}<span class="sort-indicator">${active ? (descending ? "↓" : "↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button></span></th>`;
-  }).join("") + `<th class="favorite-heading fav-col" title="Mark favorites.">Fav</th><th class="vs-col" title="Pick 2 to 4 models to compare below.">VS</th><th class="hide-col" title="Hide a model. Bring it back in Hidden, below the table.">Hide</th>`;
+  }).join("") + `<th class="favorite-heading fav-col" title="Mark favorites.">Fav</th><th class="vs-col" title="Pick 2 to 4 models to compare below. Key: Space on the selected row.">VS</th><th class="hide-col" title="Hide a model. Bring it back in Hidden, below the table.">Hide</th>`;
   $("body").innerHTML = list.length ? list.map((m, i) => {
     const tone = modelTone(m);
     const { base, effort } = splitModelName(m.name);
@@ -1518,8 +1520,21 @@ $("detail").addEventListener("click", (e) => {
   const hideBtn = e.target.closest("[data-hide]");
   if (hideBtn) hideModel(+hideBtn.dataset.hide);
 });
-$("body").addEventListener("keydown", (e) => {
-  if (e.target.matches("tr[data-i]") && ["Enter", " "].includes(e.key)) { e.preventDefault(); selectModel(+e.target.dataset.i); }
+// ↑ ↓ move the selection, Space toggles VS. Works from the table, or right after a reload with nothing focused.
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !filterPopover.hidden) return;
+  const step = { ArrowUp: -1, ArrowDown: 1 }[e.key], onRow = e.target.matches("body, .leaderboard, tr[data-i]");
+  if (step ? !onRow && !e.target.closest(".leaderboard") : !onRow || !["Enter", " "].includes(e.key)) return;
+  const list = [...document.querySelectorAll("#body tr[data-i]")];
+  const current = e.target.closest("tr[data-i]") ?? document.querySelector("#body tr.sel");
+  const row = list[Math.min(Math.max(list.indexOf(current) + (step ?? 0), 0), list.length - 1)];
+  if (!row) return;
+  e.preventDefault();
+  selectModel(+row.dataset.i);
+  row.focus({ preventScroll: true }); row.scrollIntoView({ block: "nearest" });
+  if (e.key !== " " || e.repeat) return;
+  const vs = row.querySelector("[data-compare]");
+  if (vs.disabled) settingsFeedback(null, "VS is full (4 of 4)", true); else vs.click();
 });
 $("released").addEventListener("change", (e) => { state.released = e.target.value; state.sel = null; render(); });
 $("top").addEventListener("change", (e) => { state.top = +e.target.value; render(); });
