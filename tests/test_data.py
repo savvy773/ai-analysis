@@ -1,5 +1,6 @@
 """공개 페이지의 Next.js 누락 값 때문에 표 생성이 중단된 오류의 회귀 검사."""
 import math
+import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
@@ -68,6 +69,17 @@ class SourceNumbersTest(unittest.TestCase):
         self.assertEqual([m.name for m in d.select(models, min_agentic=70)], ["a"])
         self.assertEqual(len(d.select(models)), 3)
 
+    def test_new_models_pass_minimums_until_their_scores_arrive(self):
+        new, past = ((datetime.now(UTC).date() - timedelta(days=n)).isoformat() for n in (d.NEW_MODEL_DAYS - 1, d.NEW_MODEL_DAYS + 1))
+        raw = [{"slug": s, "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2, "releaseDate": day}
+               for s, day in (("new", new), ("past", past), ("scored", new))]
+        models = d.to_models(raw, {"scored|None": {"agentic": 60}})
+        # 점수가 나온 뒤에는 새 모델도 기준을 넘어야 한다
+        self.assertEqual([m.name for m in d.select(models, min_agentic=70)], ["new"])
+        for key in ("min_terminal", "min_3d", "min_no_halluc"):
+            with self.subTest(key=key):
+                self.assertEqual([m.name for m in d.select(models, **{key: 40})], ["new", "scored"])
+
     def test_models_two_versions_behind_their_brand_are_old(self):
         names = ["GPT-6.3 Astra (max)", "GPT-6.2 Sol (low)", "GPT-6.1 Terra (max)", "GPT-6 Luna (low)", "gpt-oss-120b (high)",
                  "DeepSeek V4.1 Flash 1017 (max)", "DeepSeek V4 Pro 0813 (max)", "Qwen4 35B A3B (high)", "Qwen3.8-Flash-Next",
@@ -85,6 +97,28 @@ class SourceNumbersTest(unittest.TestCase):
         models = d.to_models([{"slug": n, "shortName": n, "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2}
                               for n in ("Claude Opus 5.5 (max)", "Claude Opus 5.6", "Claude Opus 6")])
         self.assertEqual([m.name for m in models if m.old], ["Claude Opus 5.5 (max)"])
+
+    def test_previous_generation_is_shown_only_on_request(self):
+        rows = [("Claude Opus 5.6 (high)", "2026-12-21", None), ("Claude Opus 5.5 (high)", "2026-09-22", "2026-12-22"), ("Claude Opus 5 (high)", "2026-07-01", "2026-09-23"),
+                ("Claude Sonnet 5.6 (high)", "2026-12-21", None), ("Claude Sonnet 5.5 (high)", "2026-12-01", "2026-12-22"),
+                ("Claude Fable 5.2 (high)", "2026-11-09", None), ("Claude Haiku 5.5 (high)", "2026-10-07", None), ("Claude Haiku 4.5 (high)", "2026-01-01", "2026-10-08")]
+        models = d.to_models([{"slug": n, "shortName": n, "releaseDate": day, "archived": gone, "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2}
+                              for n, day, gone in rows])
+        # 내려간 Sonnet 5.5가 더 새것이어도 Fable 5.2를 밀어내지 않고, 숨은 라인(Haiku)은 직전 세대도 숨긴다
+        latest = {"Claude Opus 5.6 (high)", "Claude Sonnet 5.6 (high)", "Claude Fable 5.2 (high)"}
+        self.assertEqual({m.name for m in d.select(models, released="latest")}, latest)
+        self.assertEqual({m.name for m in d.select(models, released="prev")}, latest | {"Claude Opus 5.5 (high)", "Claude Sonnet 5.5 (high)"})
+
+    def test_history_keeps_last_values_of_models_that_leave_the_leaderboard(self):
+        old, new = ({"id": i, "release": {"slug": s}, "intelligenceIndex": v} for i, s, v in (("1", "m-1", 45), ("2", "m-2", 55)))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(d, "HISTORY_FILE", d.Path(tmp) / "history.jsonl"):
+            self.assertEqual(d.update_history([old], [old]), [])
+            self.assertFalse(d.HISTORY_FILE.exists())  # 내려간 모델이 없으면 파일을 건드리지 않는다
+            gone = d.update_history([new], [old])
+            self.assertEqual([(m["id"], m["intelligenceIndex"]) for m in gone], [("1", 45)])
+            self.assertRegex(gone[0]["archived"], r"^\d{4}-\d\d-\d\d$")
+            self.assertEqual(d.update_history([new], [new]), gone)  # 다음 실행에도 남는다
+            self.assertEqual(d.update_history([old, new], [new]), [])  # 다시 올라오면 현재 값을 쓴다
 
     def test_release_dates_are_joined_and_filtered_by_age(self):
         recent, past = ((datetime.now(UTC).date() - timedelta(days=n)).isoformat() for n in (179, 181))

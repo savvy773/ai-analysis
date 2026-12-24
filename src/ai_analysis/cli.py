@@ -109,7 +109,7 @@ def main() -> int:
     ap.add_argument("--min-agentic", type=float, choices=[0, 70, 75, 80], default=0.0, help="Minimum Agentic, AND with the other minimums (default 0)")
     ap.add_argument("--min-3d", type=float, choices=[0, 1200, 1300, 1400, 1500], default=0.0, help="Minimum DesignArena 3D Elo, AND with the other minimums (default 0)")
     ap.add_argument("--min-no-halluc", type=float, choices=[0, 40, 50, 60, 70, 80], default=0.0, help="Minimum Non-Hallucination percentage, AND with the other minimums (default 0)")
-    ap.add_argument("--released", choices=d.RELEASED, default="latest", help="latest = each brand's two newest versions (default), 6/12 = last N months, all = no limit")
+    ap.add_argument("--released", choices=d.RELEASED, default="latest", help="latest = each brand's two newest versions (default), prev = latest plus the generation right before, 6/12 = last N months, all = no limit")
     ap.add_argument("--filter", help="모델명/제작사 정규식 필터 (예: 'opus|sol')")
     ap.add_argument("--refresh", action="store_true", default=True, help="Fetch current source data (default)")
     ap.add_argument("--cached", dest="refresh", action="store_false", help="Use cached data while valid")

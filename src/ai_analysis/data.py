@@ -21,6 +21,8 @@ DESIGN_3D_URL = os.environ.get("DESIGN_3D_URL", "https://www.designarena.ai/lead
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CACHE_DIR = Path(os.environ.get("AA_CACHE_DIR", PROJECT_ROOT / ".cache"))
 CACHE_FILE = CACHE_DIR / "models.json"
+# 리더보드에서 내려간 모델의 마지막 값 (한 줄에 모델 하나, Git에 남긴다)
+HISTORY_FILE = PROJECT_ROOT / "history.jsonl"
 CACHE_TTL_HOURS = float(os.environ.get("AA_CACHE_TTL_HOURS", "6"))
 
 # 제조사 탭: 키 → (표시 이름, 사이트의 modelCreatorName). other는 나머지 전부
@@ -44,8 +46,10 @@ SORTS = {
     "no_halluc": ("no_halluc", True),
 }
 
-# 출시 시기 필터: latest = 브랜드별 최신 두 버전, 숫자 = 최근 N개월(30일 단위)
-RELEASED = ("latest", "6", "12", "all")
+# 출시 시기 필터: latest = 브랜드별 최신 두 버전, prev = latest + 바로 앞 세대, 숫자 = 최근 N개월(30일 단위)
+RELEASED = ("latest", "prev", "6", "12", "all")
+# 출시 후 이 기간(약 6개월)에는 아직 없는 점수를 미달로 보지 않는다 (LiveBench 등은 늦게 올라오거나 빠진다)
+NEW_MODEL_DAYS = 180
 # 다른 등급의 새 버전에 밀려 숨지 않도록 버전을 따로 세는 등급
 OWN_LINES = ("claude opus",)
 
@@ -74,7 +78,9 @@ class Model:
     no_halluc: float | None = None  # AA Omniscience Non-Hallucination (0..1)
     released: str | None = None  # 출시일 YYYY-MM-DD
     slug: str | None = None  # Artificial Analysis 모델 페이지 슬러그
+    archived: str | None = None  # 리더보드에서 내려가 마지막 값을 기록한 날 YYYY-MM-DD
     old: bool = False  # 같은 브랜드의 최신 두 버전보다 오래됨
+    previous: bool = False  # 보이는 라인의 최신 버전 바로 앞 세대
 
     def get(self, key: str):
         return getattr(self, key)
@@ -211,6 +217,36 @@ def parse(html: str) -> list[dict]:
     return [m for m in raw_models.values() if m.get("intelligenceIndex") is not None]
 
 
+def line_version(key: str) -> tuple[tuple[str, ...], tuple[int, ...]]:
+    """"claude-opus-5-5" → (("claude", "opus"), (5, 5)). 같은 라인끼리 버전을 비교할 때 쓴다."""
+    tokens = key.split("-")
+    return tuple(t for t in tokens if not t.isdigit()), tuple(int(t) for t in tokens if t.isdigit())
+
+
+def release_slug(m: dict) -> str | None:
+    return (m.get("release") or m).get("slug")
+
+
+def load_history() -> list[dict]:
+    try:
+        return [json.loads(line) for line in HISTORY_FILE.read_text(encoding="utf-8").splitlines() if line]
+    except (OSError, ValueError):
+        return []
+
+
+def update_history(current: list[dict], cached: list[dict]) -> list[dict]:
+    """직전 수집(cached)에는 있었는데 리더보드에서 사라진 모델의 마지막 값을 기록하고, 지금 없는 모델의 기록을 돌려준다."""
+    live = {release_slug(m) for m in current}
+    history = {m["id"]: m for m in load_history()}
+    gone = [m for m in cached if m.get("id") and release_slug(m) not in live]
+    if gone:
+        today = datetime.now(UTC).date().isoformat()
+        history |= {m["id"]: m | {"archived": today} for m in gone}
+        lines = (json.dumps(m, ensure_ascii=False, separators=(",", ":")) for m in history.values())
+        HISTORY_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return [m for m in history.values() if release_slug(m) not in live]
+
+
 def numeric(value) -> float | None:
     """Next.js 누락 값($undefined 등)을 제외하고 유한한 수만 반환한다."""
     if isinstance(value, bool):
@@ -252,10 +288,11 @@ def mark_old(models: list[Model]) -> None:
     """브랜드별로 버전을 줄 세워 최신 두 버전보다 뒤에 있는 모델에 표시한다.
 
     출시일이 있으면 같은 브랜드 내 최신 출시일 순을 우선해 버전 번호가 낮은 새 라인업(예: Fable 5.2)이 숨지 않게 한다.
+    보이는 라인(예: Claude Opus)의 최신 버전 바로 앞 버전은 세대 비교용으로 따로 표시한다.
     """
     versions: dict[str, dict[tuple[int, ...], str]] = {}
     for m in models:
-        if v := version(m.name):
+        if not m.archived and (v := version(m.name)):
             line_vers = versions.setdefault(v[0], {})
             cur = line_vers.get(v[1], "")
             if m.released and m.released > cur:
@@ -268,7 +305,16 @@ def mark_old(models: list[Model]) -> None:
     }
     for m in models:
         v = version(m.name)
-        m.old = bool(v) and v[1] not in newest[v[0]]
+        m.old = bool(m.archived) or (bool(v) and v[1] not in newest[v[0]])
+    lines: dict[tuple[str, ...], dict[tuple[int, ...], list[Model]]] = {}
+    for m in models:
+        line, ver = line_version(model_key(m.name)[0])
+        lines.setdefault(line, {}).setdefault(ver, []).append(m)
+    for vers in lines.values():
+        latest, *previous = sorted(vers, reverse=True)
+        if previous and not all(m.old for m in vers[latest]):
+            for m in vers[previous[0]]:
+                m.previous = True
 
 
 def _canonical_lb_key(base: str) -> tuple[str, ...]:
@@ -352,7 +398,8 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None,
             threed_shared=threed_shared,
             no_halluc=numeric((m.get("scores") or {}).get("omniscience-non-hallucination")),
             released=m.get("releaseDate"),
-            slug=(m.get("release") or m).get("slug"),
+            slug=release_slug(m),
+            archived=m.get("archived"),
         ))
     mark_old(out)
     return out
@@ -361,6 +408,7 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None,
 def coverage_warnings(models: list[Model]) -> list[str]:
     """원본 형식이 바뀌면 값이 조용히 비므로, 거의 모든 모델에 있어야 할 지표가 10% 넘게 비면 알린다."""
     warnings = []
+    models = [m for m in models if not m.archived]
     for label, key in (("Time", "time"), ("Terminal", "tb"), ("Release date", "released")):
         missing = sum(m.get(key) is None for m in models)
         if missing > len(models) * 0.1:
@@ -376,7 +424,7 @@ def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Mode
             fetched_at = datetime.fromisoformat(data["fetched_at"])
             age = (datetime.now(UTC) - fetched_at).total_seconds()
             if 0 <= age < CACHE_TTL_HOURS * 3600:
-                models = to_models(data["models"], data.get("livebench"), data.get("designarena_3d"))
+                models = to_models(data["models"] + update_history(data["models"], []), data.get("livebench"), data.get("designarena_3d"))
                 if models:
                     return models, fetched_at, data.get("livebench_date")
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
@@ -418,11 +466,18 @@ def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Mode
     if need_dates:
         for m in raw:
             if not m.get("releaseDate"):
-                date = dates.get((m.get("release") or m).get("slug"))
+                date = dates.get(release_slug(m))
                 if date:
                     m["releaseDate"] = date
-    if livebench or designarena or need_dates:
-        models = to_models(raw, livebench, designarena)
+    history = []
+    if not html_path:
+        try:
+            cached = json.loads(CACHE_FILE.read_text(encoding="utf-8"))["models"]
+        except (OSError, ValueError, KeyError, TypeError):
+            cached = []
+        history = update_history(raw, cached)
+    if livebench or designarena or need_dates or history:
+        models = to_models(raw + history, livebench, designarena)
     fetched_at = datetime.now(UTC)
     if not html_path:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -440,13 +495,25 @@ def matches_maker(m: Model, maker: str) -> bool:
     return m.creator == MAKERS[maker][1]
 
 
+def days_ago(days: int) -> str:
+    return (datetime.now(UTC).date() - timedelta(days=days)).isoformat()
+
+
+def meets(m: Model, value: float | None, minimum: float) -> bool:
+    """최소 점수 조건. 값이 없으면 새 모델만 통과한다."""
+    if minimum <= 0:
+        return True
+    if value is None:
+        return m.released is not None and m.released >= days_ago(NEW_MODEL_DAYS)
+    return value >= minimum
+
+
 def matches_release(m: Model, released: str) -> bool:
     if released == "all":
         return True
-    if released == "latest":
-        return not m.old
-    since = datetime.now(UTC).date() - timedelta(days=30 * int(released))
-    return m.released is None or m.released >= since.isoformat()
+    if released in ("latest", "prev"):
+        return not m.old or (released == "prev" and m.previous)
+    return m.released is None or m.released >= days_ago(30 * int(released))
 
 
 def select(models: list[Model], maker: str = "all", top: int = 20, min_score: float = 0,
@@ -458,10 +525,10 @@ def select(models: list[Model], maker: str = "all", top: int = 20, min_score: fl
     rows = [
         m for m in models
         if m.score >= min_score and matches_maker(m, maker) and matches_release(m, released)
-        and (min_terminal <= 0 or (m.tb is not None and m.tb * 100 >= min_terminal))
-        and (min_agentic <= 0 or (m.agentic is not None and m.agentic >= min_agentic))
-        and (min_3d <= 0 or (m.threed is not None and m.threed >= min_3d))
-        and (min_no_halluc <= 0 or (m.no_halluc is not None and m.no_halluc * 100 >= min_no_halluc))
+        and meets(m, None if m.tb is None else m.tb * 100, min_terminal)
+        and meets(m, m.agentic, min_agentic)
+        and meets(m, m.threed, min_3d)
+        and meets(m, None if m.no_halluc is None else m.no_halluc * 100, min_no_halluc)
         and (not rx or rx.search(f"{m.name} {m.creator}"))
     ]
     rows.sort(key=lambda m: -m.score)

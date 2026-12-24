@@ -3,6 +3,7 @@ import json
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urljoin
 
 from . import data as d
 from . import style as st
@@ -17,6 +18,7 @@ def build(models: list[d.Model], fetched_at: datetime, lb_date: str | None, view
         "models": [asdict(m) for m in models],
         "makers": {k: list(v) for k, v in d.MAKERS.items()},
         "named": sorted(d.NAMED_CREATORS),
+        "newDays": d.NEW_MODEL_DAYS,
         "colors": st.MAKER_COLOR,
         "metrics": [{"head": h, "key": k, "high": d.SORTS[k][1], "help": st.METRIC_HELP[k]} for h, k in st.METRICS],
         "fetched": fetched_at.astimezone().strftime("%y%m%d %H:%M"),
@@ -24,9 +26,9 @@ def build(models: list[d.Model], fetched_at: datetime, lb_date: str | None, view
         "has3d": any(m.threed is not None for m in models),
         "warnings": d.coverage_warnings(models),
         "sources": {
-            "aa": d.URL,
-            "lb": d.LB_URL,
-            "threed": d.DESIGN_3D_URL,
+            "aa": urljoin(d.URL, "/"),
+            "lb": urljoin(d.LB_URL, "/"),
+            "threed": urljoin(d.DESIGN_3D_URL, "/"),
             "arena": "https://lmarena.ai/leaderboard",
             "swe": "https://www.swebench.com/",
         },
@@ -206,8 +208,8 @@ tr:hover .main-pin, .main-pin:focus-visible { opacity: .65; }
 .tabs button { border: 0; background: transparent; color: var(--muted); padding: 5px 9px;
   border-radius: 7px; font: inherit; font-weight: 600; cursor: pointer; }
 .tabs button:hover:not(.on) { color: var(--text); }
-.tabs button.on { background: var(--panel); color: var(--text); font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0,0,0,.16); }
+.tabs button.on { background: var(--accent-soft); color: var(--text); font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
 .tabs .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 input, select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
   border-radius: 8px; padding: 6px 10px; }
@@ -530,9 +532,9 @@ a { color: var(--accent); }
       </select>
     </div>
     <div class="score-filter">
-      <label for="released" title="Latest = each brand's two newest versions; months = released within that time.">Rel</label>
-      <select id="released" title="Latest = each brand's two newest versions; months = released within that time.">
-        <option value="latest">Latest</option><option value="6">6 mo</option>
+      <label for="released" title="Latest = each brand's two newest versions; + Prev = also the generation right before, to compare; months = released within that time.">Rel</label>
+      <select id="released" title="Latest = each brand's two newest versions; + Prev = also the generation right before, to compare; months = released within that time.">
+        <option value="latest">Latest</option><option value="prev">+ Prev</option><option value="6">6 mo</option>
         <option value="12">12 mo</option><option value="all">All</option>
       </select>
     </div>
@@ -894,10 +896,12 @@ function matchesMaker(m) {
   return state.makers.some((k) => k === "other" ? !D.named.includes(m.creator) : m.creator === D.makers[k][1]);
 }
 
+const daysAgo = (days) => new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
 function matchesRelease(m) {
   if (state.released === "all") return true;
   if (state.released === "latest") return !m.old;
-  return !m.released || m.released >= new Date(Date.now() - state.released * 30 * 864e5).toISOString().slice(0, 10);
+  if (state.released === "prev") return !m.old || m.previous;
+  return !m.released || m.released >= daysAgo(state.released * 30);
 }
 
 function matchingModels(hidden = { older: [], unscored: [] }) {
@@ -912,7 +916,9 @@ function matchingModels(hidden = { older: [], unscored: [] }) {
     (state.costMax <= 0 || m.cost <= state.costMax) &&
     (state.timeMax <= 0 || m.time == null || m.time <= state.timeMax) &&
     active.every((f) => f.value(m) == null || f.value(m) >= state[f.key]));
-  const scored = (m) => (state.timeMax <= 0 || m.time != null) && active.every((f) => f.value(m) != null);
+  // Benchmarks lag a release, so a new model's missing score is unknown, not a fail.
+  const newSince = daysAgo(D.newDays);
+  const scored = (m) => m.released >= newSince || (state.timeMax <= 0 || m.time != null) && active.every((f) => f.value(m) != null);
   hidden.older = list.filter((m) => !matchesRelease(m));
   hidden.unscored = list.filter((m) => matchesRelease(m) && !scored(m));
   return list.filter((m) => matchesRelease(m) && scored(m));
@@ -999,7 +1005,7 @@ function renderTabs() {
   const tabs = $("tabs");
   tabs.classList.toggle("is-multi", state.makerMulti);
   tabs.innerHTML = Object.entries(D.makers).map(([k, [label, creator]]) => {
-    const dot = creator && D.colors[creator] ? `<span class="dot" style="background:${makerVar(creator)}"></span>` : "";
+    const dot = k === "all" ? "" : `<span class="dot" style="background:${makerVar(creator) || "var(--muted)"}"></span>`;
     const allActive = state.makers.length === 0;
     const on = k === "all" ? allActive : (state.makerMulti ? (allActive || state.makers.includes(k)) : state.makers.includes(k));
     return `<button type="button" data-k="${k}" class="${on ? "on" : ""}" aria-pressed="${on}">${dot}${label}</button>`;
@@ -1154,6 +1160,7 @@ function renderDetail(m) {
   $("detail").innerHTML = `<div class="name" style="color:${modelTone(m).color}"><span>${modelNameHTML(m.name)}</span>` +
     (m.creator ? `<span class="detail-meta">${escapeHTML(m.creator)}</span>` : "") +
     (m.released ? `<span class="detail-pill">${escapeHTML(m.released)}</span>` : "") +
+    (m.archived ? `<span class="detail-pill" title="No longer on the leaderboard; these are the last recorded values.">Last values ${escapeHTML(m.archived)}</span>` : "") +
     `<span class="detail-actions">` +
     (idx != null ? `<button type="button" class="detail-main${isMain ? " is-main" : ""}" data-main="${idx}" title="${isMain ? `Unset as ${escapeHTML(m.creator)} Main model.` : `Set as ${escapeHTML(m.creator)} Main model.`}">${isMain ? "M ✓" : "Set M"}</button>` : "") +
     (idx != null ? `<button type="button" class="detail-hide" data-hide="${idx}" title="Hide this model from leaderboard.">Hide</button>` : "") +
@@ -1581,7 +1588,7 @@ function presetSummary(p) {
   else if (Array.isArray(s.colOrder) && s.colOrder.length) parts.push("Cols:custom");
   if (s.costMax > 0) parts.push(`Cost≤$${s.costMax}`);
   if (s.timeMax > 0) parts.push(`Time≤${s.timeMax}s`);
-  if (s.released && s.released !== "latest") parts.push(s.released === "all" ? "Rel:All" : `${s.released}m`);
+  if (s.released && s.released !== "latest") parts.push({ all: "Rel:All", prev: "+Prev" }[s.released] ?? `${s.released}m`);
   if (s.sort) parts.push(`Sort:${sortMeta(s.sort)?.head || s.sort}`);
   if (p.favorites?.length) parts.push(`Fav:${p.favorites.length}`);
   return parts.length ? parts.join(" · ") : "Default view";

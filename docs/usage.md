@@ -13,7 +13,7 @@
 색: 굵은 초록은 열 최고 값 · 연두 상위 30% · 회색 하위 30%. 모델명은 Claude 주황 · OpenAI 민트 · Google 파랑. 숫자는 별표 없이 오른쪽으로 정렬한다.
 수치는 소수 첫째 자리로 표시한다. 필터·단일 정렬·우위 판정은 원본 값, Multi-sort의 동률 판정은 표시값을 사용한다.
 기본 최소 Intel는 40이며, `Min → Int` 또는 `--min`으로 바꿀 수 있다. `Min → Terminal %`과 `--min-terminal`은 최소 Terminal 백분율이며 기본값은 제한 없음이다. Agentic과 `--min-agentic`도 기본값은 제한 없음이다. 세 조건은 AND로 적용한다.
-LiveBench에 모델명과 추론 강도가 일치하는 값이 없으면 Agentic 칸이 `–`로 나온다.
+LiveBench에 모델명과 추론 강도가 일치하는 값이 없으면 Agentic 칸이 `–`로 나온다. 출시 6개월(180일) 이내 모델은 점수가 아직 없어도 최소 조건에 걸리지 않고 `–`로 표시되며, 점수가 올라오면 기준을 적용한다.
 
 ## 실행
 
@@ -40,7 +40,7 @@ ai-analysis --markdown --sort agentic     # 마크다운 표 출력
 | 상단 탭 | 제조사: All · Claude · OpenAI · Google · Other |
 | Top 선택 | 점수 상위 20 / 30 / 40 / 50 (기본 20) |
 | 기본 표 높이 | 20개 행을 내부 세로 스크롤 없이 표시. Top 30 / 40 / 50에서는 표 내부 스크롤 사용 |
-| Released | 출시 시기. Latest(기본)는 브랜드별 최신 두 버전만 표시(예: GPT 6.3·6.2는 남고 6.1·6은 숨김), Claude Opus는 따로 세어 다른 Claude 새 버전에 밀려 숨지 않는다. 6·12 mo는 최근 N개월(30일 단위) 출시, All은 전부. 숨긴 수는 오른쪽에 표시. CLI는 `--released` |
+| Released | 출시 시기. Latest(기본)는 브랜드별 최신 두 버전만 표시(예: GPT 6.3·6.2는 남고 6.1·6은 숨김), Claude Opus는 따로 세어 다른 Claude 새 버전에 밀려 숨지 않는다. + Prev는 여기에 바로 앞 세대(예: Opus 5.6의 5.5)를 더해 비교할 때 쓴다. 리더보드에서 내려간 모델은 마지막으로 기록한 값이며 상세에 기록일이 나온다. 6·12 mo는 최근 N개월(30일 단위) 출시, All은 전부. 숨긴 수는 오른쪽에 표시. CLI는 `--released` |
 | 검색창 | 모델명 검색(정규식, 예: `opus\|sol`) |
 | Intelligence / Terminal / Agentic | Intelligence·Terminal은 Any · 40 · 45 · 50 · 55 · 60, Agentic은 Any · 50 · 60 · 70 · 75 · 80. Any는 해당 제한만 해제 |
 | ↺ (점수 초기화) | Intelligence·Terminal·Agentic을 모두 Any로 변경. 제조사·검색·Top·정렬·즐겨찾기·VS 선택은 유지 |

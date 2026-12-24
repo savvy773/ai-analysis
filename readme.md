@@ -45,6 +45,7 @@ The same options work with `uv run ai_compare.py`. Refreshing the browser displa
 ai-analysis/
 ├─ ai_compare.py       Launcher
 ├─ report.html         Generated report (excluded from Git)
+├─ history.jsonl       Last values of models that left the leaderboard
 ├─ docs/
 │  ├─ images/          README screenshot
 │  ├─ usage.md         Options, controls, and metric definitions
