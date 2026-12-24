@@ -282,9 +282,9 @@ input { flex: 1; min-width: 160px; }
 }
 .favorite-check:active { transform: scale(.9); }
 .leaderboard th.favorite-heading { text-transform: none; }
-.leaderboard { width: fit-content; max-width: 100%; max-height: 520px; overflow: auto; scrollbar-gutter: stable; overflow-anchor: none; contain: layout style; }
+.leaderboard { max-height: 520px; overflow: auto; scrollbar-gutter: stable; overflow-anchor: none; contain: layout style; }
 /* A set width makes the fixed layout apply: columns keep the widths below whatever rows are shown. */
-.leaderboard table, #vs-result table, #recommendations-result table { width: 0; table-layout: fixed; }
+.leaderboard table, #vs-result table, #recommendations-result table { width: 100%; table-layout: fixed; }
 .leaderboard table { border-collapse: separate; border-spacing: 0; }
 .leaderboard tbody tr { border-top: 0; }
 .leaderboard tbody td { border-bottom: 1px solid var(--line); }
@@ -365,9 +365,9 @@ input { flex: 1; min-width: 160px; }
   border: 1px solid currentColor; border-radius: 4px; }
 #vs-result th { text-transform: none; letter-spacing: 0; white-space: nowrap; cursor: default; }
 #vs-result tbody tr { cursor: default; }
-#vs-result { width: fit-content; max-width: 100%; overflow: auto; overflow-anchor: none; min-height: 0; contain: layout style; }
-#vs-result.is-empty { width: 100%; min-height: 56px; border-style: dashed; background: transparent; box-shadow: none; display: flex; align-items: center; justify-content: center; }
-#vs-result.is-empty .empty { padding: 10px 14px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+#vs-result { overflow: auto; overflow-anchor: none; min-height: 0; contain: layout style; }
+#vs-result.is-empty { min-height: 38px; border-style: dashed; background: transparent; box-shadow: none; display: flex; align-items: center; justify-content: center; }
+#vs-result.is-empty .empty { padding: 6px 14px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
 #vs-result th { height: 28px; padding: 3px 9px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
 #vs-result td { height: 28px; padding: 3px 9px; line-height: 15px; font-size: 12px; }
 #vs-result th:first-child, #vs-result td:first-child { width: 96px; }
@@ -392,30 +392,37 @@ input { flex: 1; min-width: 160px; }
 .comparison-meta .sub { margin: 0; }
 .recommendations { margin-top: 10px; }
 .recommendations h2 { font-size: 13.5px; margin: 0; }
-.recommendation-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.recommendation-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .recommendation-meta { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .recommendation-meta .sub { margin: 0; }
-.weight-control { display: inline-flex; align-items: center; gap: 12px; font-size: 11.5px; color: var(--muted); }
+.weight-control { display: flex; flex: 0 0 calc(100% - 461px); box-sizing: border-box; padding: 0 11px 0 28px; align-items: center; gap: 12px; font-size: 11.5px; color: var(--muted); }
+.weight-control span:last-child { text-align: right; }
 .weight-control span { min-width: 62px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.weight-control span:first-child { text-align: right; }
 #cost-share { color: var(--accent); } #time-share { color: var(--time); }
 /* One bar split in two: the left part is the cost share, the right part the time share. */
-.weight-control input { appearance: none; flex: none; width: 170px; min-width: 0; height: 6px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+.weight-control input { appearance: none; flex: 1; width: 0; min-width: 0; height: 6px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
   background: linear-gradient(to right, var(--accent) var(--pct, 60%), var(--time) var(--pct, 60%)); }
+@media (max-width: 600px) { .weight-control { flex-basis: 100%; padding: 4px 2px; } }
 .weight-control input:focus { box-shadow: none; }
 .weight-control input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border: 0; border-radius: 50%;
   background: var(--text); box-shadow: 0 0 0 3px var(--bg); transition: transform .12s ease; }
 .weight-control input:is(:hover, :focus-visible)::-webkit-slider-thumb { transform: scale(1.15); }
 .weight-control input::-moz-range-track { background: transparent; }
 .weight-control input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 3px var(--bg); }
-#recommendations-result { width: fit-content; max-width: 100%; overflow: auto; min-height: 158px; contain: layout style; }
-#recommendations-result.is-empty { width: 100%; }
+#recommendations-result { overflow: auto; min-height: 158px; contain: layout style; }
 #recommendations-result .empty { min-height: 156px; display: flex; align-items: center; justify-content: center; }
 #recommendations-result th:first-child, #recommendations-result td:first-child { width: 34px; }
 #recommendations-result th:nth-child(2), #recommendations-result td:nth-child(2) { width: 196px; text-align: left; }
 #recommendations-result th:nth-child(3), #recommendations-result td:nth-child(3) { width: 90px; text-align: left; }
 #recommendations-result td:nth-child(3) .effort { margin-left: 0; }
-#recommendations-result th:nth-child(n+4), #recommendations-result td:nth-child(n+4) { width: 78px; }
+#recommendations-result :is(th, td):nth-child(n+4) { width: 70px; }
+/* Value takes the rest of the row as a bar; the slider in the heading sits right above it (460px = the other columns). */
+#recommendations-result table { min-width: 560px; }
+#recommendations-result :is(th, td):nth-child(6) { width: auto; padding-left: 28px; }
+.value-cell { display: flex; align-items: center; gap: 12px; }
+.value-cell .vs-track { flex: 1; height: 6px; }
+td:not(.winner) > .value-cell { --vs-bar: color-mix(in srgb, var(--best) 50%, transparent); }
+.value-cell b { width: 36px; font-weight: inherit; }
 #recommendations-result td, #recommendations-result th { height: 26px; padding: 3px 10px; }
 #recommendations-result td.model { overflow: hidden; text-overflow: ellipsis; }
 #recommendations-result th, #recommendations-result tr { cursor: default; }
@@ -1245,7 +1252,8 @@ function renderRecommendations(models = matchingModels()) {
   slider.style.setProperty("--pct", `${state.costWeight}%`);
   $("cost-share").textContent = `${state.costWeight}%`;
   $("time-share").textContent = `${100 - state.costWeight}%`;
-  $("recommendation-summary").textContent = `Top 5 of ${ranked.length} matching models · No time limit · ${models.length - ranked.length} missing valid cost/time`;
+  const missing = models.length - ranked.length;
+  $("recommendation-summary").textContent = `Top ${Math.min(5, ranked.length)} of ${ranked.length} by cost and time` + (missing ? ` · ${missing} without data` : "");
   const container = $("recommendations-result");
   container.replaceChildren();
   container.classList.toggle("is-empty", !ranked.length);
@@ -1276,7 +1284,8 @@ function renderRecommendations(models = matchingModels()) {
         cell.className = "effort-col";
         cell.innerHTML = effortBadgeHTML(effort);
       } else {
-        cell.textContent = text;
+        if (column === 5) cell.innerHTML = `<div class="value-cell"><span class="vs-track"><span class="vs-fill" style="width:${value / ranked[0].value * 100}%"></span></span><b>${text}</b></div>`;
+        else cell.textContent = text;
         if (column === 5 && value === ranked[0].value) cell.className = "winner";
       }
     }

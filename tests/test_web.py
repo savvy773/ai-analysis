@@ -70,7 +70,7 @@ class WebBuildTest(unittest.TestCase):
         self.assertIn("vs-track", html)
         self.assertNotIn("links-trigger", html)
         for cls in ("effort-minimal", "effort-low", "effort-medium", "effort-high", "effort-xhigh", "effort-max",
-                    "hi-1", "hi-2", "hi-3", "hi-4", "contain: layout style", "min-height: 56px",
+                    "hi-1", "hi-2", "hi-3", "hi-4", "contain: layout style", "min-height: 38px",
                     "min-height: 158px", "min-height: 62px"):
             self.assertIn(cls, html)
 
