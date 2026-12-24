@@ -283,34 +283,35 @@ input { flex: 1; min-width: 160px; }
 }
 .favorite-check:active { transform: scale(.9); }
 .leaderboard th.favorite-heading { text-transform: none; }
-.leaderboard { width: fit-content; max-width: 100%; max-height: 520px; overflow: auto; overflow-anchor: none; contain: layout style; }
-.leaderboard.is-empty { width: 100%; }
-.leaderboard table { width: auto; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.leaderboard { width: fit-content; max-width: 100%; max-height: 520px; overflow: auto; scrollbar-gutter: stable; overflow-anchor: none; contain: layout style; }
+/* A set width makes the fixed layout apply: columns keep the widths below whatever rows are shown. */
+.leaderboard table, #vs-result table, #recommendations-result table { width: 0; table-layout: fixed; }
+.leaderboard table { border-collapse: separate; border-spacing: 0; }
 .leaderboard tbody tr { border-top: 0; }
 .leaderboard tbody td { border-bottom: 1px solid var(--line); }
 .leaderboard tbody tr:last-child td { border-bottom: 0; }
 .leaderboard th { height: 30px; padding: 4px 5px; line-height: 18px; }
 .leaderboard td { height: 26px; padding: 3px 5px; line-height: 18px; }
 .leaderboard thead th { z-index: 1; }
-.leaderboard th:first-child { width: 28px; }
-.leaderboard th.main-col, .leaderboard td.main-cell { width: 22px; text-align: center; padding-left: 1px; padding-right: 1px; }
+.leaderboard th:first-child { width: 30px; }
+.leaderboard th.main-col, .leaderboard td.main-cell { width: 20px; text-align: center; padding-left: 1px; padding-right: 1px; }
 .leaderboard th.main-col { text-transform: none; cursor: default; }
-.leaderboard th.model-col { width: 175px; text-align: left; }
+.leaderboard th.model-col { width: 184px; text-align: left; }
 .leaderboard td.model { text-align: left; }
 .leaderboard th[data-k="cost"] { width: 62px; }
-.leaderboard th[data-k="time"] { width: 62px; }
-.leaderboard th[data-k="score"] { width: 66px; }
-.leaderboard th[data-k="tb"] { width: 60px; }
-.leaderboard th[data-k="agentic"] { width: 64px; }
-.leaderboard th[data-k="threed"] { width: 58px; }
-.leaderboard th[data-k="no_halluc"] { width: 62px; }
-.leaderboard th.fav-col, .leaderboard th.vs-col { width: 30px; }
+.leaderboard th[data-k="time"] { width: 64px; }
+.leaderboard th[data-k="score"] { width: 70px; }
+.leaderboard th[data-k="tb"] { width: 64px; }
+.leaderboard th[data-k="agentic"] { width: 72px; }
+.leaderboard th[data-k="threed"] { width: 54px; }
+.leaderboard th[data-k="no_halluc"] { width: 66px; }
+.leaderboard th.fav-col, .leaderboard th.vs-col { width: 29px; }
 .leaderboard th.hide-col { width: 34px; text-transform: none; cursor: default; }
 .leaderboard th.fav-col, .leaderboard td.fav-cell,
 .leaderboard th.vs-col, .leaderboard td.vs-cell-col,
 .leaderboard th.hide-col, .leaderboard td.hide-cell { text-align: center; padding-left: 2px; padding-right: 2px; }
 .leaderboard th.model-col, .leaderboard td.model { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; }
-.leaderboard th.effort-col, .leaderboard td.effort-col { width: 68px; text-align: left; padding-left: 4px; padding-right: 2px; overflow: hidden; text-overflow: ellipsis; }
+.leaderboard th.effort-col, .leaderboard td.effort-col { width: 88px; text-align: left; padding-left: 4px; padding-right: 2px; }
 .leaderboard th.effort-col { letter-spacing: .02em; }
 .leaderboard td.effort-col .effort { margin-left: 0; }
 .th-inner { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; }
@@ -339,9 +340,11 @@ input { flex: 1; min-width: 160px; }
 .col-filter-check input { flex: none; min-width: 0; width: 14px; height: 14px; margin: 0; }
 .col-filter-check .effort { margin-left: 0; }
 .col-filter-check.select-all { padding-bottom: 5px; margin-bottom: 3px; border-bottom: 1px solid var(--line); font-weight: 600; }
-.sort-indicator { display: inline-block; margin-left: 3px; font-size: 10px; }
-.sort-indicator:empty { display: none; }
-.sort-button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+/* The sort arrow sits in the cell's right padding, so it never pushes the label or funnel. */
+.leaderboard th[data-k]:not(.effort-col), .leaderboard td:not([class~="rank"], .main-cell, .model, .effort-col, .fav-cell, .vs-cell-col, .hide-cell) { padding-right: 14px; }
+.sort-indicator { position: absolute; left: calc(100% + 1px); top: 0; font-size: 10px; letter-spacing: -.08em; }
+.effort-col .sort-indicator { left: calc(100% + 21px); }
+.sort-button { position: relative; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 #q[aria-invalid="true"] { border-color: #e57373; }
 .rank-middle-good { color: #0369a1; --vs-bar: #0284c7; }
 .rank-middle-poor { color: #b45309; --vs-bar: #d97706; }
@@ -362,13 +365,12 @@ input { flex: 1; min-width: 160px; }
 #vs-result { width: fit-content; max-width: 100%; overflow: auto; overflow-anchor: none; min-height: 0; contain: layout style; }
 #vs-result.is-empty { width: 100%; min-height: 56px; border-style: dashed; background: transparent; box-shadow: none; display: flex; align-items: center; justify-content: center; }
 #vs-result.is-empty .empty { padding: 10px 14px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
-#vs-result table { width: auto; table-layout: fixed; }
 #vs-result th { height: 28px; padding: 3px 9px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
 #vs-result td { height: 28px; padding: 3px 9px; line-height: 15px; font-size: 12px; }
 #vs-result th:first-child, #vs-result td:first-child { width: 96px; }
 #vs-result td:first-child { color: var(--muted); font-size: 11px; font-weight: 500; }
 .vs-dir { margin-left: 3px; font-size: 10px; opacity: .65; }
-#vs-result th:not(:first-child), #vs-result td:not(:first-child) { width: 152px; text-align: right; }
+#vs-result th:not(:first-child), #vs-result td:not(:first-child) { width: 180px; text-align: right; }
 .vs-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .vs-val { line-height: 1.15; }
 .vs-track { width: 100%; height: 3px; border-radius: 999px; background: rgba(148, 163, 184, .16); overflow: hidden; }
@@ -409,10 +411,9 @@ input { flex: 1; min-width: 160px; }
 #recommendations-result { width: fit-content; max-width: 100%; overflow: auto; min-height: 158px; contain: layout style; }
 #recommendations-result.is-empty { width: 100%; }
 #recommendations-result .empty { min-height: 156px; display: flex; align-items: center; justify-content: center; }
-#recommendations-result table { width: auto; table-layout: fixed; }
 #recommendations-result th:first-child, #recommendations-result td:first-child { width: 34px; }
-#recommendations-result th:nth-child(2), #recommendations-result td:nth-child(2) { width: 180px; text-align: left; }
-#recommendations-result th:nth-child(3), #recommendations-result td:nth-child(3) { width: 78px; text-align: left; }
+#recommendations-result th:nth-child(2), #recommendations-result td:nth-child(2) { width: 196px; text-align: left; }
+#recommendations-result th:nth-child(3), #recommendations-result td:nth-child(3) { width: 90px; text-align: left; }
 #recommendations-result td:nth-child(3) .effort { margin-left: 0; }
 #recommendations-result th:nth-child(n+4), #recommendations-result td:nth-child(n+4) { width: 78px; }
 #recommendations-result td, #recommendations-result th { height: 26px; padding: 3px 10px; }
@@ -1058,7 +1059,6 @@ function render() {
       `<td class="vs-cell-col"><input class="compare-check" type="checkbox" data-compare="${index}" aria-label="Compare ${escapeHTML(m.name)}" ${checked ? "checked" : ""} ${!checked && state.compare.length >= 4 ? "disabled" : ""}></td>` +
       `<td class="hide-cell"><button type="button" class="hide-btn" data-hide="${index}" aria-label="Hide ${escapeHTML(m.name)}" title="Hide ${escapeHTML(m.name)}">×</button></td></tr>`;
   }).join("") : `<tr><td colspan="${7 + visMetrics.length}" class="empty">No matching models. Lower the minimums or reset filters.</td></tr>`;
-  leaderboard.classList.toggle("is-empty", !list.length);
   syncColVisibility();
   renderHidden();
   renderDetail(activeModel);
