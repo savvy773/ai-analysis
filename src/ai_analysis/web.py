@@ -111,12 +111,13 @@ main { max-width: 1120px; margin: 0 auto; padding: 14px 20px 20px; }
 .header-actions { display: flex; align-items: center; gap: 5px; margin-left: auto; font-size: 12px; flex-shrink: 0; }
 .header-actions #q { flex: 0 1 126px; width: 126px; max-width: 126px; min-width: 96px; }
 .header-actions #q, .header-actions .quiet-button { height: 26px; padding: 1px 8px; border-radius: 7px; }
-.presets-menu, .hidden-menu, .cols-menu { position: relative; }
-.presets-trigger, .hidden-trigger, .cols-trigger { height: 26px; padding: 0 6px; font-size: 11.5px; border-radius: 7px; display: inline-flex; align-items: center; gap: 3px; }
-.hidden-trigger.has-hidden, .cols-trigger.has-hidden { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.presets-popover, .hidden-popover, .cols-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 35; width: 270px; padding: 8px;
+.presets-menu, .cols-menu { position: relative; }
+.presets-trigger, .cols-trigger { height: 26px; padding: 0 6px; font-size: 11.5px; border-radius: 7px; display: inline-flex; align-items: center; gap: 3px; }
+.cols-trigger.has-hidden { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.presets-popover, .cols-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 35; width: 270px; padding: 8px;
   background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow); }
-.cols-popover { width: 232px; }
+.cols-popover { left: 0; right: auto; width: 232px; }
+.cols-trigger { height: 23px; }
 .col-order-item { display: flex; align-items: center; gap: 5px; padding: 3px 4px; border-radius: 6px; border: 1px solid transparent; }
 .col-order-item:hover { background: var(--row-hover); }
 .col-order-item.dragging { opacity: .45; }
@@ -130,14 +131,18 @@ main { max-width: 1120px; margin: 0 auto; padding: 14px 20px 20px; }
 .col-move-btn { width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; font-size: 11px; line-height: 1; }
 .col-move-btn:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
 .col-move-btn:disabled { opacity: .25; cursor: default; }
-.presets-popover[hidden], .hidden-popover[hidden], .cols-popover[hidden] { display: none; }
+.presets-popover[hidden], .cols-popover[hidden] { display: none; }
 .hidden-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .hidden-head strong { font-size: 12px; font-weight: 600; }
 .hidden-head .quiet-button { height: 22px; padding: 0 7px; font-size: 11px; border-radius: 6px; }
-.hidden-item { display: flex; align-items: center; gap: 6px; padding: 4px 5px; border-radius: 7px; }
-.hidden-item:hover { background: var(--row-hover); }
-.hidden-name { flex: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hidden-name small { display: block; font-size: 10px; color: var(--muted); }
+.hidden-panel { display: flex; align-items: flex-start; gap: 10px; margin-top: 6px; padding: 6px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.hidden-panel[hidden] { display: none; }
+.hidden-panel h2 { flex: none; margin: 0; font-size: 12px; font-weight: 600; line-height: 24px; }
+.hidden-list { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; max-height: 111px; overflow: auto; }
+.hidden-chip, .hidden-panel .quiet-button { height: 24px; padding: 0 8px; font: inherit; font-size: 11.5px; border-radius: 7px; white-space: nowrap; }
+.hidden-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); cursor: pointer; }
+.hidden-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+.hidden-chip:hover .undo { color: var(--accent); }
 .hide-btn { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--muted); opacity: .45; cursor: pointer; font-size: 13px; line-height: 1; vertical-align: middle; }
 tr:hover .hide-btn, .hide-btn:focus-visible { opacity: 1; }
 .hide-btn:hover { background: rgba(244, 63, 94, .14); color: #fb7185; opacity: 1; }
@@ -208,12 +213,8 @@ input:focus, select:focus { border-color: var(--accent); outline: none; box-shad
 input { flex: 1; min-width: 160px; }
 #q { flex: 0 1 180px; width: 180px; min-width: 140px; }
 .filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-width: 0; }
-.filter-sep { width: 1px; height: 14px; background: var(--line-strong); margin: 0 2px; flex: none; }
 .score-filter { display: inline-flex; align-items: center; gap: 1px; height: 23px; padding: 0 1px 0 6px;
   background: var(--chip); border: 1px solid transparent; border-radius: 6px; transition: border-color .12s ease, background .12s ease; }
-.score-filter.is-active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
-.score-filter.is-active > label { color: var(--accent); }
-.score-filter[hidden] { display: none; }
 .score-filter:hover { border-color: var(--line-strong); }
 .score-filter:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .score-filter > label { color: var(--muted); font-size: 10.5px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
@@ -327,6 +328,9 @@ input { flex: 1; min-width: 160px; }
 .col-filter-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 11px; font-weight: 600; color: var(--muted); }
 .col-filter-clear { border: 0; background: none; padding: 0; font: inherit; font-size: 11px; color: var(--accent); cursor: pointer; }
 .col-filter-clear:hover { text-decoration: underline; }
+.col-filter-hide { width: 100%; margin-top: 6px; padding: 4px 6px; border: 0; border-radius: 6px; background: none; font: inherit; text-align: left; color: var(--muted); cursor: pointer; }
+.col-filter-hide:hover:not(:disabled) { background: var(--row-hover); color: var(--text); }
+.col-filter-hide:disabled { opacity: .4; cursor: default; }
 .col-filter-popover input[type="search"], .col-filter-popover select { width: 100%; min-width: 0; height: 28px; padding: 2px 8px; font-size: 12px; border-radius: 7px; }
 .col-filter-checks { display: flex; flex-direction: column; gap: 3px; max-height: 220px; overflow: auto; }
 .col-filter-check { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 5px; cursor: pointer; font-size: 12px; }
@@ -490,14 +494,6 @@ a { color: var(--accent); }
     </div>
     <div class="header-actions">
     <input id="q" type="search" aria-label="Search models" placeholder="Search" title="Search model or maker; regex allowed.">
-    <div class="cols-menu" id="cols-menu">
-      <button class="quiet-button cols-trigger" id="cols-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Show or hide metric columns.">Cols ▾</button>
-      <div class="cols-popover" id="cols-popover" role="dialog" aria-label="Visible columns" hidden></div>
-    </div>
-    <div class="hidden-menu" id="hidden-menu">
-      <button class="quiet-button hidden-trigger" id="hidden-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Manage hidden models.">Hide ▾</button>
-      <div class="hidden-popover" id="hidden-popover" role="dialog" aria-label="Hidden models" hidden></div>
-    </div>
     <div class="presets-menu" id="presets-menu">
       <button class="quiet-button presets-trigger" id="presets-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Save, load, or manage named filter presets.">Presets ▾</button>
       <div class="presets-popover" id="presets-popover" role="dialog" aria-label="Filter presets" hidden></div>
@@ -521,28 +517,11 @@ a { color: var(--accent); }
         <option value="12">12 mo</option><option value="all">All</option>
       </select>
     </div>
-    <span class="filter-sep" aria-hidden="true"></span>
-    <div class="score-filter" data-col="score">
-      <label for="min-score" title="Minimum Intelligence; Any = no limit.">Intelli</label>
-      <select id="min-score" title="Minimum Intelligence; Any = no limit."></select>
-    </div>
-    <div class="score-filter" data-col="tb">
-      <label for="min-terminal" title="Minimum Terminal; Any = no limit.">Term</label>
-      <select id="min-terminal" title="Minimum Terminal; Any = no limit."></select>
-    </div>
-    <div class="score-filter" data-col="agentic">
-      <label for="min-agentic" title="Minimum Agentic; Any = no limit.">Agent</label>
-      <select id="min-agentic" title="Minimum Agentic; Any = no limit."></select>
-    </div>
-    <div class="score-filter" data-col="no_halluc">
-      <label for="min-no-halluc" title="Minimum Non-Hallucination; Any = no limit.">Hallu</label>
-      <select id="min-no-halluc" title="Minimum Non-Hallucination; Any = no limit."></select>
-    </div>
-    <div class="score-filter" data-col="threed">
-      <label for="min-3d" title="Minimum DesignArena 3D Elo; Any = no limit.">3D</label>
-      <select id="min-3d" title="Minimum DesignArena 3D Elo; Any = no limit."></select>
-    </div>
     <button class="quiet-button" id="reset-scores" type="button" aria-label="Reset minimum scores to Any" title="Set all minimum scores to Any.">↺</button>
+    <div class="cols-menu" id="cols-menu">
+      <button class="quiet-button cols-trigger" id="cols-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Show, hide, or reorder table columns.">Columns ▾</button>
+      <div class="cols-popover" id="cols-popover" role="dialog" aria-label="Table columns" hidden></div>
+    </div>
     </div>
     <div class="toolbar-right">
     <div class="sort-settings">
@@ -559,6 +538,11 @@ a { color: var(--accent); }
   <div class="legend">
     <span><b class="best">Best</b> · <b class="good">●</b> Top 30% · <b class="poor">●</b> Bottom 30%</span><span>Green: Int 50+ · Term 60+ · Agent 80+ · Hallu 70+ · 3D 1400+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span>
   </div>
+  <section class="hidden-panel" id="hidden-panel" aria-labelledby="hidden-title" hidden>
+    <h2 id="hidden-title"></h2>
+    <div class="hidden-list" id="hidden-list"></div>
+    <button class="quiet-button" id="restore-hidden" type="button" title="Show every hidden model again.">Restore all</button>
+  </section>
   <div class="detail" id="detail"></div>
   <section class="comparison" aria-labelledby="vs-title" tabindex="-1">
     <div class="compare-heading">
@@ -753,22 +737,19 @@ function hideModel(index) {
   state.compare = state.compare.filter((i) => i !== index);
   if (state.sel === index) state.sel = null;
   render();
-  renderHiddenPopover();
-  settingsFeedback("hidden-trigger", `Hidden: ${model.name}`);
+  settingsFeedback(null, `Hidden: ${model.name} · listed under the table`);
 }
 function unhideModel(id) {
   if (!hiddenModels.delete(id)) return;
   saveHidden();
   render();
-  renderHiddenPopover();
 }
 function clearHiddenModels() {
   if (!hiddenModels.size) return;
   hiddenModels.clear();
   saveHidden();
   render();
-  renderHiddenPopover();
-  settingsFeedback("hidden-trigger", "All hidden models restored");
+  settingsFeedback(null, "All hidden models restored");
 }
 function saveFavorites() {
   try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites])); }
@@ -790,12 +771,13 @@ function toggleFavorite(index, checked) {
   saveFavorites();
 }
 const MINIMUMS = [
-  { id: "min-score", key: "min", value: (m) => m.score, options: [0, 40, 45, 50, 55, 60] },
-  { id: "min-terminal", key: "terminalMin", value: (m) => m.tb == null ? null : m.tb * 100, options: [0, 40, 45, 50, 55, 60] },
-  { id: "min-agentic", key: "agenticMin", value: (m) => m.agentic, options: [0, 70, 75, 80] },
-  { id: "min-3d", key: "threedMin", value: (m) => m.threed, options: [0, 1200, 1300, 1400, 1500] },
-  { id: "min-no-halluc", key: "noHallucMin", value: (m) => m.no_halluc == null ? null : m.no_halluc * 100, options: [0, 40, 50, 60, 70, 80] },
+  { col: "score", key: "min", value: (m) => m.score, options: [0, 40, 45, 50, 55, 60] },
+  { col: "tb", key: "terminalMin", value: (m) => m.tb == null ? null : m.tb * 100, options: [0, 40, 45, 50, 55, 60] },
+  { col: "agentic", key: "agenticMin", value: (m) => m.agentic, options: [0, 70, 75, 80] },
+  { col: "threed", key: "threedMin", value: (m) => m.threed, options: [0, 1200, 1300, 1400, 1500] },
+  { col: "no_halluc", key: "noHallucMin", value: (m) => m.no_halluc == null ? null : m.no_halluc * 100, options: [0, 40, 50, 60, 70, 80] },
 ].map((f) => ({ ...f, available: D.models.some((m) => f.value(m) != null) }));
+const minimumFor = (col) => MINIMUMS.find((f) => f.col === col);
 function restoreSettings(source, useExplicit = true) {
   try {
     const saved = JSON.parse(source === undefined ? localStorage.getItem(STORAGE_KEY) || localStorage.getItem(DEFAULT_KEY) : source);
@@ -1027,11 +1009,7 @@ function render() {
     : col === "effort" ? state.efforts.length > 0
     : col === "cost" ? state.costMax > 0
     : col === "time" ? state.timeMax > 0
-    : col === "score" ? state.min > 0
-    : col === "tb" ? state.terminalMin > 0
-    : col === "agentic" ? state.agenticMin > 0
-    : col === "threed" ? state.threedMin > 0
-    : col === "no_halluc" ? state.noHallucMin > 0 : false;
+    : state[minimumFor(col)?.key] > 0;
   const funnelBtn = (col, label) => {
     const active = isFiltered(col), expanded = activeFilterCol === col;
     return `<button type="button" class="filter-btn${active ? " active" : ""}" data-filter-col="${col}" aria-haspopup="dialog" aria-expanded="${expanded}" aria-label="Filter ${escapeHTML(label)}" title="Filter ${escapeHTML(label)}">${FUNNEL_ICON}</button>`;
@@ -1078,7 +1056,7 @@ function render() {
   }).join("") : `<tr><td colspan="${7 + visMetrics.length}" class="empty">No matching models. Lower the minimums or reset filters.</td></tr>`;
   leaderboard.classList.toggle("is-empty", !list.length);
   syncColVisibility();
-  updateHiddenButton();
+  renderHidden();
   renderDetail(activeModel);
   renderComparison();
   renderRecommendations(candidates);
@@ -1383,7 +1361,7 @@ function positionColFilter(anchor) {
 function openColFilter(col, anchor) {
   if (activeFilterCol === col && !filterPopover.hidden) { closeColFilter(true); return; }
   setPresetsOpen(false);
-  setHiddenOpen(false);
+ 
   setColsOpen(false);
   activeFilterCol = col;
   filterPopover.replaceChildren();
@@ -1470,19 +1448,30 @@ function openColFilter(col, anchor) {
     positionColFilter(anchor);
     select.focus();
   } else {
-    const minCfg = MINIMUMS.find((f) => (col === "score" && f.key === "min") || (col === "tb" && f.key === "terminalMin") || (col === "agentic" && f.key === "agenticMin") || (col === "threed" && f.key === "threedMin") || (col === "no_halluc" && f.key === "noHallucMin"));
+    const minCfg = minimumFor(col);
     if (!minCfg) return;
     const select = document.createElement("select");
     select.disabled = !minCfg.available;
     select.setAttribute("aria-label", titles[col]);
     for (const v of minCfg.options) select.add(new Option(v === 0 ? "Any" : `≥ ${v}`, String(v)));
     select.value = String(state[minCfg.key]);
-    const applyMin = (val) => { state[minCfg.key] = val; $(minCfg.id).value = String(val); state.sel = null; render(); };
+    const applyMin = (val) => { state[minCfg.key] = val; state.sel = null; render(); };
     select.addEventListener("change", () => applyMin(Number(select.value)));
     clear.addEventListener("click", () => { select.value = "0"; applyMin(0); });
     filterPopover.append(select);
     positionColFilter(anchor);
     select.focus();
+  }
+  if (ALL_METRIC_KEYS.includes(col)) {
+    const hide = document.createElement("button"); hide.type = "button"; hide.className = "col-filter-hide";
+    hide.textContent = "Hide column"; hide.disabled = visibleMetrics().length <= 1;
+    hide.addEventListener("click", () => {
+      state.hiddenCols = [...state.hiddenCols, col];
+      closeColFilter(); render();
+      settingsFeedback("cols-trigger", `Hidden column: ${metric(col).head} · bring it back in Columns`);
+    });
+    filterPopover.append(hide);
+    positionColFilter(anchor);
   }
   for (const btn of document.querySelectorAll("#head [data-filter-col]")) {
     btn.setAttribute("aria-expanded", String(btn.dataset.filterCol === activeFilterCol));
@@ -1533,17 +1522,8 @@ $("body").addEventListener("keydown", (e) => {
 $("released").addEventListener("change", (e) => { state.released = e.target.value; state.sel = null; render(); });
 $("top").addEventListener("change", (e) => { state.top = +e.target.value; render(); });
 $("q").addEventListener("input", (e) => { state.q = e.target.value; scheduleRender(); });
-for (const { id, key, options, available } of MINIMUMS) {
-  const select = $(id);
-  select.disabled = !available;
-  for (const value of options) select.add(new Option(value === 0 ? "Any" : String(value), String(value)));
-  select.value = String(state[key]);
-  select.addEventListener("change", () => {
-    state[key] = Number(select.value); state.sel = null; render();
-  });
-}
 $("reset-scores").addEventListener("click", () => {
-  for (const { id, key } of MINIMUMS) { state[key] = 0; $(id).value = "0"; }
+  for (const { key } of MINIMUMS) state[key] = 0;
   state.sel = null;
   render();
   settingsFeedback("reset-scores", "Minimum scores set to Any");
@@ -1592,21 +1572,16 @@ function applySnapshot(snapshotJson, favList = null) {
     saveFavorites();
   }
   state.compare = []; state.sel = null;
-  for (const [id, value] of [...MINIMUMS.map((f) => [f.id, state[f.key]]), ["top", state.top]]) {
-    const select = $(id);
-    if (![...select.options].some((o) => o.value === String(value))) {
-      const label = id === "top" ? (value === 0 ? "All" : String(value)) : (value === 0 ? "Any" : value.toFixed(1));
-      select.add(new Option(label, String(value)));
-    }
-    select.value = String(value);
-  }
+  const top = $("top");
+  if (![...top.options].some((o) => +o.value === state.top)) top.add(new Option(state.top === 0 ? "All" : String(state.top), state.top));
+  top.value = String(state.top);
   $("q").value = state.q;
   renderTabs(); render();
 }
 const presetsMenu = $("presets-menu"), presetsTrigger = $("presets-trigger"), presetsPopover = $("presets-popover");
 let activePresetName = null;
 function setPresetsOpen(open, restoreFocus = false) {
-  if (open) { closeColFilter(); setHiddenOpen(false); setColsOpen(false); }
+  if (open) { closeColFilter(); setColsOpen(false); }
   presetsPopover.hidden = !open;
   presetsTrigger.setAttribute("aria-expanded", String(open));
   if (open) {
@@ -1734,19 +1709,13 @@ function renderPresetsPopover() {
 }
 const colsTrigger = $("cols-trigger"), colsPopover = $("cols-popover");
 function syncColVisibility() {
-  const hidden = new Set(state.hiddenCols);
-  for (const el of document.querySelectorAll(".score-filter[data-col]")) {
-    el.hidden = hidden.has(el.dataset.col);
-  }
-  for (const { id, key } of MINIMUMS) {
-    $(id).closest(".score-filter")?.classList.toggle("is-active", state[key] > 0);
-  }
+  $("reset-scores").disabled = !MINIMUMS.some((f) => state[f.key] > 0);
   const vis = ALL_METRIC_KEYS.length - state.hiddenCols.length;
-  colsTrigger.textContent = state.hiddenCols.length ? `Cols ${vis}/${ALL_METRIC_KEYS.length} ▾` : "Cols ▾";
+  colsTrigger.textContent = state.hiddenCols.length ? `Columns ${vis}/${ALL_METRIC_KEYS.length} ▾` : "Columns ▾";
   colsTrigger.classList.toggle("has-hidden", state.hiddenCols.length > 0 || state.colOrder.length > 0);
 }
 function setColsOpen(open, returnFocus = false) {
-  if (open) { closeColFilter(); setPresetsOpen(false); setHiddenOpen(false); }
+  if (open) { closeColFilter(); setPresetsOpen(false); }
   colsPopover.hidden = !open;
   colsTrigger.setAttribute("aria-expanded", String(open));
   if (open) renderColsPopover();
@@ -1861,53 +1830,21 @@ colsTrigger.addEventListener("click", (e) => { e.stopPropagation(); setColsOpen(
 document.addEventListener("click", (e) => { if (!colsPopover.hidden && !e.target.closest("#cols-menu")) setColsOpen(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !colsPopover.hidden) setColsOpen(false, true); });
 
-const hiddenTrigger = $("hidden-trigger"), hiddenPopover = $("hidden-popover");
-function updateHiddenButton() {
-  const n = hiddenModels.size;
-  hiddenTrigger.textContent = n ? `Hide ${n} ▾` : "Hide ▾";
-  hiddenTrigger.classList.toggle("has-hidden", n > 0);
+function renderHidden() {
+  $("hidden-panel").hidden = hiddenModels.size === 0;
+  $("hidden-title").textContent = `Hidden ${hiddenModels.size}`;
+  $("hidden-list").replaceChildren(...[...hiddenModels].map((id) => {
+    let name = id;
+    try { name = JSON.parse(id)[1] ?? id; } catch { /* Show the raw id. */ }
+    const model = D.models[modelIdToIndex.get(id)];
+    const chip = document.createElement("button"); chip.type = "button"; chip.className = "hidden-chip";
+    chip.title = `Show ${name} again`; chip.setAttribute("aria-label", chip.title);
+    chip.innerHTML = `<span style="color:${modelTone(model).color}">${modelNameHTML(name)}</span><span class="undo" aria-hidden="true">↩</span>`;
+    chip.addEventListener("click", () => unhideModel(id));
+    return chip;
+  }));
 }
-function setHiddenOpen(open, returnFocus = false) {
-  if (open) { closeColFilter(); setPresetsOpen(false); setColsOpen(false); }
-  hiddenPopover.hidden = !open;
-  hiddenTrigger.setAttribute("aria-expanded", String(open));
-  if (open) renderHiddenPopover();
-  else if (returnFocus) hiddenTrigger.focus();
-}
-function renderHiddenPopover() {
-  updateHiddenButton();
-  hiddenPopover.replaceChildren();
-  const head = document.createElement("div"); head.className = "hidden-head";
-  const title = document.createElement("strong"); title.textContent = `Hidden (${hiddenModels.size})`;
-  const restoreAll = document.createElement("button"); restoreAll.type = "button"; restoreAll.className = "quiet-button";
-  restoreAll.textContent = "Restore all"; restoreAll.disabled = hiddenModels.size === 0;
-  restoreAll.addEventListener("click", () => { clearHiddenModels(); setHiddenOpen(false); });
-  head.append(title, restoreAll);
-  hiddenPopover.append(head);
-  const listEl = document.createElement("div"); listEl.className = "preset-list";
-  if (!hiddenModels.size) {
-    const empty = document.createElement("div"); empty.className = "preset-empty";
-    empty.textContent = "No hidden models. Click × on a row to hide it.";
-    listEl.append(empty);
-  } else {
-    for (const id of hiddenModels) {
-      let creator = "", name = id;
-      try { const parsed = JSON.parse(id); if (Array.isArray(parsed)) [creator, name] = parsed; } catch { /* fallback */ }
-      const item = document.createElement("div"); item.className = "hidden-item";
-      const label = document.createElement("div"); label.className = "hidden-name"; label.title = name;
-      label.innerHTML = `${modelNameHTML(name)}${creator ? `<small>${escapeHTML(creator)}</small>` : ""}`;
-      const btn = document.createElement("button"); btn.type = "button"; btn.className = "preset-icon-btn";
-      btn.textContent = "↩"; btn.title = `Restore ${name}`; btn.setAttribute("aria-label", `Restore ${name}`);
-      btn.addEventListener("click", (e) => { e.stopPropagation(); unhideModel(id); });
-      item.append(label, btn);
-      listEl.append(item);
-    }
-  }
-  hiddenPopover.append(listEl);
-}
-hiddenTrigger.addEventListener("click", (e) => { e.stopPropagation(); setHiddenOpen(hiddenPopover.hidden); });
-document.addEventListener("click", (e) => { if (!hiddenPopover.hidden && !e.target.closest("#hidden-menu")) setHiddenOpen(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !hiddenPopover.hidden) setHiddenOpen(false, true); });
+$("restore-hidden").addEventListener("click", clearHiddenModels);
 
 presetsTrigger.addEventListener("click", (e) => { e.stopPropagation(); setPresetsOpen(presetsPopover.hidden); });
 document.addEventListener("click", (e) => { if (!presetsPopover.hidden && !e.target.closest("#presets-menu")) setPresetsOpen(false); });
