@@ -53,6 +53,7 @@ class WebBuildTest(unittest.TestCase):
         self.assertIn("EFFORT_ORDER", html)
         self.assertIn("col-filter-popover", html)
         self.assertIn("data-filter-col", html)
+        self.assertIn('e.target.closest(".sort-button")', html)  # only the column name sorts
         self.assertIn("PRESETS_KEY", html)
         self.assertIn("BUILTIN_PRESETS", html)
         self.assertNotIn("Coding Focus", html)

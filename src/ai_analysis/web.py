@@ -65,7 +65,7 @@ TEMPLATE = r"""<!doctype html>
   --fam-astra: #0a7d6c; --fam-sol: #5a7600; --fam-terra: #1f7a3a; --fam-luna: #5a7567;
   --fam-neon: #0274ab; --fam-carbon: #2f55d4; --fam-hydrogen: #666bb0; --fam-helium: #087f8c;
   --eff-none: #85858f; --eff-low: #6a6a75; --eff-medium: #0f766e; --eff-high: #0369a1; --eff-xhigh: #8b3fc7; --eff-max: #a15c07;
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5' stroke='%236a6a75' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --time: #0f766e;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5' stroke='%236a6a75' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --time: #0f766e; --sort: #a15c07;
   --hi-1-fg: #3b8257; --hi-2-fg: #2b754a; --hi-3-fg: #1d683e; --hi-4-fg: #135832;
 }
 @media (prefers-color-scheme: dark) {
@@ -81,7 +81,7 @@ TEMPLATE = r"""<!doctype html>
     --fam-astra: #5fdcc0; --fam-sol: #bfdb5e; --fam-terra: #5cbf70; --fam-luna: #b9d3c4;
     --fam-neon: #5cc8ff; --fam-carbon: #7a9dff; --fam-hydrogen: #b3bcf0; --fam-helium: #48d3d9;
     --eff-none: #777783; --eff-low: #a5a5b0; --eff-medium: #5ecfc0; --eff-high: #6cbcf5; --eff-xhigh: #c79bff; --eff-max: #f3c25b;
-    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5' stroke='%239a9aa6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --time: #5ecfc0;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5' stroke='%239a9aa6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --time: #5ecfc0; --sort: #f3c25b;
     --hi-1-fg: #7cc79a; --hi-2-fg: #6fd69b; --hi-3-fg: #5fe39c; --hi-4-fg: #4ff09e;
   }
 }
@@ -198,7 +198,10 @@ tr:hover .main-pin, .main-pin:focus-visible { opacity: .65; }
 .maker-toggle input:checked { border-color: var(--accent); }
 .maker-toggle input:checked::before { transform: translateX(10px); }
 .maker-toggle input:checked + span { color: var(--accent); font-weight: 600; }
-.toolbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; }
+.toolbar-right { display: flex; flex: 1 1 0; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+.toolbar-right .quiet-button { flex: none; white-space: nowrap; }
+#multi-sort:checked { background: var(--sort); border-color: var(--sort); }
+#multi-sort:checked + span { color: var(--sort); }
 .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .tabs { display: flex; gap: 2px; background: var(--chip); padding: 3px; border-radius: 9px; border: 1px solid var(--line); flex-wrap: wrap; }
 .tabs button { border: 0; background: transparent; color: var(--muted); padding: 5px 9px;
@@ -245,7 +248,7 @@ input { flex: 1; min-width: 160px; }
   background: var(--muted); transition: transform .15s; }
 .toggle input:checked { background: var(--accent); }
 .toggle input:checked::before { transform: translateX(10px); background: var(--panel); }
-#sort-order { color: var(--accent); flex: 0 1 auto; max-width: 220px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sort-order { color: var(--sort); font-weight: 600; flex: 0 1 auto; max-width: 220px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .compare-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #result-count { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 #jump-compare { font-variant-numeric: tabular-nums; }
@@ -310,15 +313,17 @@ input { flex: 1; min-width: 160px; }
 .leaderboard th.effort-col, .leaderboard td.effort-col { width: 86px; text-align: left; padding-left: 4px; padding-right: 2px; }
 .leaderboard th.effort-col { letter-spacing: .02em; }
 .leaderboard td.effort-col .effort { margin-left: 0; }
-.th-inner { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; }
-.leaderboard th[data-k]:not(.effort-col) .th-inner { justify-content: flex-end; }
-.leaderboard th.effort-col .th-inner { justify-content: flex-start; }
-.filter-btn { display: inline-flex; align-items: center; justify-content: center; flex: none;
-  width: 18px; height: 20px; margin: -2px 0; padding: 0; border: 0; border-radius: 4px;
-  background: transparent; color: var(--muted); opacity: .68; cursor: pointer; }
-.filter-btn:hover { opacity: 1; background: var(--accent-soft); color: var(--accent); }
-.filter-btn.active { opacity: 1; color: var(--accent); background: var(--accent-soft); }
-.filter-btn svg { width: 11px; height: 11px; display: block; }
+/* A header cell is split into two full-height zones: the name sorts, all the rest of the cell filters. */
+.leaderboard th:is([data-k], .model-col) { padding: 0; }
+.th-inner { display: flex; height: 29px; }
+.th-inner > * { display: flex; align-items: center; flex: none; border-radius: 5px; }
+.model-col .th-inner > span { padding: 0 2px 0 5px; }
+.filter-btn { flex: 1 0 auto; justify-content: flex-end; padding: 0 1px 0 2px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+:is(.effort-col, .model-col) .filter-btn { justify-content: flex-start; padding: 0; }
+.filter-btn svg { box-sizing: content-box; width: 11px; height: 11px; padding: 4px; border-radius: 4px; opacity: .68; }
+.filter-btn:hover, .filter-btn[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); }
+.th-inner > button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: none; }
+.filter-btn.active svg { opacity: 1; color: var(--accent); background: var(--accent-soft); }
 .col-filter-popover { position: fixed; z-index: 40; min-width: 170px; max-width: 240px; padding: 8px;
   background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow);
   font-size: 12px; color: var(--text); }
@@ -337,10 +342,12 @@ input { flex: 1; min-width: 160px; }
 .col-filter-check .effort { margin-left: 0; }
 .col-filter-check.select-all { padding-bottom: 5px; margin-bottom: 3px; border-bottom: 1px solid var(--line); font-weight: 600; }
 /* The sort arrow sits in the cell's right padding, so it never pushes the label or funnel. */
-.leaderboard th[data-k]:not(.effort-col), .leaderboard td:not([class~="rank"], .main-cell, .model, .effort-col, .fav-cell, .vs-cell-col, .hide-cell) { padding-right: 14px; }
-.sort-indicator { position: absolute; left: calc(100% + 1px); top: 0; font-size: 10px; letter-spacing: -.08em; }
-.effort-col .sort-indicator { left: calc(100% + 21px); }
-.sort-button { position: relative; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.leaderboard td:not([class~="rank"], .main-cell, .model, .effort-col, .fav-cell, .vs-cell-col, .hide-cell) { padding-right: 14px; }
+.sort-indicator { position: absolute; left: calc(100% - 13px); font-size: 10px; letter-spacing: -.08em; pointer-events: none; }
+.effort-col .sort-indicator { left: calc(100% + 20px); }
+.sort-button { position: relative; border: 0; padding: 0 14px 0 2px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.effort-col .sort-button { padding: 0 1px 0 4px; }
+.sort-button:hover { color: var(--sort); background: color-mix(in srgb, var(--sort) 14%, transparent); }
 #q[aria-invalid="true"] { border-color: #e57373; }
 .rank-middle-good { color: #0369a1; --vs-bar: #0284c7; }
 .rank-middle-poor { color: #b45309; --vs-bar: #d97706; }
@@ -377,7 +384,7 @@ input { flex: 1; min-width: 160px; }
   .tabs button { flex: 1; padding: 6px 8px; }
   .header-actions { width: 100%; }
   .header-actions #q { flex: 1; width: auto; }
-  .toolbar-right { flex-wrap: wrap; justify-content: flex-end; }
+  .toolbar-right { flex-basis: 100%; flex-wrap: wrap; }
   th, td { padding: 6px 8px; }
 }
 .comparison { margin-top: 8px; }
@@ -422,10 +429,9 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 th, td { padding: 6px 10px; text-align: right; white-space: nowrap; }
 #vs-result th + th, #vs-result td + td { border-left: 1px solid var(--line); }
 thead th { position: sticky; top: 0; background: var(--panel-2); border-bottom: 1px solid var(--line-strong);
-  font-size: 11px; font-weight: 600; letter-spacing: .01em; color: var(--muted); cursor: pointer;
+  font-size: 11px; font-weight: 600; letter-spacing: .01em; color: var(--muted); cursor: default;
   user-select: none; }
-thead th:hover { color: var(--text); }
-thead th.sorted { color: var(--accent); }
+thead th.sorted { color: var(--sort); }
 tbody tr { border-top: 1px solid var(--line); cursor: pointer; transition: background .1s ease; }
 tbody tr:hover { background: var(--row-hover); }
 .leaderboard tr.favorite td:first-child { box-shadow: inset 2px 0 var(--row-maker, var(--favorite-accent)); }
@@ -987,7 +993,7 @@ function render() {
   const scroll = { x: window.scrollX, y: window.scrollY, tableX: leaderboard.scrollLeft, tableY: leaderboard.scrollTop,
     compareX: comparison.scrollLeft, compareY: comparison.scrollTop };
   const focused = document.activeElement;
-  const focusHeader = focused?.closest("#head th[data-k]")?.dataset.k;
+  const focusHeader = focused?.closest("#head th[data-k]")?.dataset.k, focusKind = focused?.matches(".sort-button") ? ".sort-button" : ".filter-btn";
   for (const col of state.hiddenCols) state[filterKey(col)] = 0;  // a filter never outlives its visible column
   const hidden = { older: [], unscored: [] }, candidates = matchingModels(hidden);
   lastCandidates = candidates;
@@ -997,7 +1003,7 @@ function render() {
   state.sel = activeModel ? modelIndexes.get(activeModel) : null;
   const sorts = activeSorts();
   $("sort-order").textContent = sorts.map(({ key, desc }) => `${sortMeta(key).head} ${sortMeta(key).high !== desc ? "↓" : "↑"}`).join(" › ");
-  $("sort-order").title = $("sort-order").textContent;
+  $("sort-order").title = `Sorted by ${$("sort-order").textContent}`;
   $("multi-sort").checked = state.multi; $("released").value = state.released;
   const reasons = Object.entries(hidden).filter(([, v]) => v.length);
   $("result-count").textContent = $("q").getAttribute("aria-invalid") === "true" ? "Invalid search" : `${list.length}/${D.models.length}` + (reasons.length ? ` (-${reasons.reduce((sum, [, v]) => sum + v.length, 0)})` : "");
@@ -1055,7 +1061,7 @@ function render() {
   saveSettings();
   leaderboard.scrollLeft = scroll.tableX; leaderboard.scrollTop = scroll.tableY;
   comparison.scrollLeft = scroll.compareX; comparison.scrollTop = scroll.compareY;
-  if (focusHeader) document.querySelector(`#head th[data-k="${focusHeader}"] button`)?.focus({ preventScroll: true });
+  if (focusHeader) document.querySelector(`#head th[data-k="${focusHeader}"] ${focusKind}`)?.focus({ preventScroll: true });
   window.scrollTo({ left: scroll.x, top: scroll.y, behavior: "instant" });
 }
 
@@ -1471,10 +1477,11 @@ function openColFilter(col, anchor) {
   }
 }
 $("head").addEventListener("click", (e) => {
-  const fb = e.target.closest("[data-filter-col]");
-  if (fb) { e.stopPropagation(); openColFilter(fb.dataset.filterCol, fb); return; }
-  const th = e.target.closest("th[data-k]"); if (!th) return;
-  const k = th.dataset.k;
+  const funnel = e.target.closest(".model-col")?.querySelector("[data-filter-col]") ?? e.target.closest("[data-filter-col]");
+  if (funnel) { e.stopPropagation(); openColFilter(funnel.dataset.filterCol, funnel); return; }
+  const name = e.target.closest(".sort-button");
+  if (!name || !filterPopover.hidden) return;  // with a filter menu open, a click elsewhere only closes it
+  const k = name.closest("th").dataset.k;
   if (state.multi) {
     const existing = state.sortKeys.find((s) => s.key === k);
     if (existing) existing.desc = !existing.desc;
