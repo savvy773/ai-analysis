@@ -813,6 +813,7 @@ function restoreSettings(source, useExplicit = true) {
         state.sortKeys = saved.sortKeys.filter((s, i, all) => s && sortMeta(s.key) && all.findIndex((x) => x?.key === s.key) === i)
           .map((s) => ({ key: s.key, desc: s.desc === true }));
       }
+      state.sel = modelIdToIndex.get(saved.sel) ?? null;  // render() falls back to the first row when it is not in the list
       if (Array.isArray(saved.compare)) {
         state.compare = [...new Set(saved.compare.filter((id) => !hiddenModels.has(id)).map((id) => modelIdToIndex.get(id)))]
           .filter((i) => i != null).slice(0, 4);
@@ -840,7 +841,7 @@ function settingsSnapshot() {
 let lastSettingsJSON;
 function saveSettings() {
   try {
-    const serialized = JSON.stringify(settingsSnapshot());
+    const serialized = JSON.stringify({ ...settingsSnapshot(), sel: state.sel == null ? null : modelId(D.models[state.sel]) });
     if (serialized === lastSettingsJSON) return;
     localStorage.setItem(STORAGE_KEY, serialized);
     lastSettingsJSON = serialized;
@@ -1094,6 +1095,7 @@ function selectModel(index) {
     row.classList.toggle("sel", +row.dataset.i === index);
   }
   renderDetail(model);
+  saveSettings();
 }
 function updateComparisonRows() {
   for (const input of document.querySelectorAll("#body [data-compare]")) {
@@ -1919,6 +1921,11 @@ $("q").value = state.q;
 if (![...$("top").options].some((o) => +o.value === state.top)) $("top").add(new Option(state.top === 0 ? "All" : String(state.top), state.top));
 $("top").value = String(state.top);
 renderTabs(); render();
+// After a reload, bring the remembered row into the table's own scroll area (runs before the first paint).
+{
+  const row = document.querySelector("#body tr.sel"), box = document.querySelector(".leaderboard");
+  if (row && row.offsetTop + row.offsetHeight > box.clientHeight) box.scrollTop = row.offsetTop - box.clientHeight / 2;
+}
 </script>
 </body>
 </html>
