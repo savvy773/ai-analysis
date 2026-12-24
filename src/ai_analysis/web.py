@@ -65,6 +65,7 @@ TEMPLATE = r"""<!doctype html>
   --fam-astra: #0a7d6c; --fam-sol: #5a7600; --fam-terra: #1f7a3a; --fam-luna: #5a7567;
   --fam-neon: #0274ab; --fam-carbon: #2f55d4; --fam-hydrogen: #666bb0; --fam-helium: #087f8c;
   --eff-none: #85858f; --eff-low: #6a6a75; --eff-medium: #0f766e; --eff-high: #0369a1; --eff-xhigh: #8b3fc7; --eff-max: #a15c07;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5' stroke='%236a6a75' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --time: #0f766e;
   --hi-1-fg: #3b8257; --hi-2-fg: #2b754a; --hi-3-fg: #1d683e; --hi-4-fg: #135832;
 }
 @media (prefers-color-scheme: dark) {
@@ -80,6 +81,7 @@ TEMPLATE = r"""<!doctype html>
     --fam-astra: #5fdcc0; --fam-sol: #bfdb5e; --fam-terra: #5cbf70; --fam-luna: #b9d3c4;
     --fam-neon: #5cc8ff; --fam-carbon: #7a9dff; --fam-hydrogen: #b3bcf0; --fam-helium: #48d3d9;
     --eff-none: #777783; --eff-low: #a5a5b0; --eff-medium: #5ecfc0; --eff-high: #6cbcf5; --eff-xhigh: #c79bff; --eff-max: #f3c25b;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5' stroke='%239a9aa6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --time: #5ecfc0;
     --hi-1-fg: #7cc79a; --hi-2-fg: #6fd69b; --hi-3-fg: #5fe39c; --hi-4-fg: #4ff09e;
   }
 }
@@ -109,15 +111,15 @@ main { max-width: 1120px; margin: 0 auto; padding: 14px 20px 20px; }
 .brand-sub { font-weight: 500; color: var(--muted); margin-left: -3px; }
 .report-header { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 28px; margin-bottom: 6px; }
 .header-actions { display: flex; align-items: center; gap: 5px; margin-left: auto; font-size: 12px; flex-shrink: 0; }
-.header-actions #q { flex: 0 1 126px; width: 126px; max-width: 126px; min-width: 96px; }
-.header-actions #q, .header-actions .quiet-button { height: 26px; padding: 1px 8px; border-radius: 7px; }
+.header-actions #q { flex: 0 1 190px; width: 190px; min-width: 96px; }
+.header-actions #q, .header-actions .quiet-button, .toolbar-top .quiet-button { height: 26px; padding: 0 9px; border-radius: 7px; font-size: 11.5px; }
+.has-menu { display: inline-flex; align-items: center; gap: 5px; }
+.has-menu::after { content: ""; width: 9px; height: 9px; background: var(--chevron) center / contain no-repeat; }
 .presets-menu, .cols-menu { position: relative; }
-.presets-trigger, .cols-trigger { height: 26px; padding: 0 6px; font-size: 11.5px; border-radius: 7px; display: inline-flex; align-items: center; gap: 3px; }
 .cols-trigger.has-hidden { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .presets-popover, .cols-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 35; width: 270px; padding: 8px;
   background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow); }
-.cols-popover { left: 0; right: auto; width: 232px; }
-.cols-trigger { height: 23px; }
+.cols-popover { width: 232px; }
 .col-order-item { display: flex; align-items: center; gap: 5px; padding: 3px 4px; border-radius: 6px; border: 1px solid transparent; }
 .col-order-item:hover { background: var(--row-hover); }
 .col-order-item.dragging { opacity: .45; }
@@ -179,8 +181,7 @@ tr:hover .main-pin, .main-pin:focus-visible { opacity: .65; }
 .report-footer { margin-top: 10px; padding-top: 8px; min-height: 26px; border-top: 1px solid var(--line); }
 .report-footer .sub { margin: 0; text-align: center; font-size: 11px; line-height: 1.3; }
 .sub { color: var(--muted); font-size: 11.5px; margin: 0 0 6px; }
-.toolbar-top { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; min-height: 32px; margin-bottom: 6px; font-size: 11.5px;
-  padding: 4px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.toolbar-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 26px; margin-bottom: 6px; font-size: 11.5px; }
 @media (min-width: 721px) {
   .report-header { flex-wrap: nowrap; }
 }
@@ -197,8 +198,7 @@ tr:hover .main-pin, .main-pin:focus-visible { opacity: .65; }
 .maker-toggle input:checked { border-color: var(--accent); }
 .maker-toggle input:checked::before { transform: translateX(10px); }
 .maker-toggle input:checked + span { color: var(--accent); font-weight: 600; }
-.toolbar-right { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0; min-width: 0; }
-.toolbar-top .sort-settings { padding-left: 6px; border-left: 1px solid var(--line); min-width: 0; flex-wrap: nowrap; height: 23px; }
+.toolbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; }
 .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .tabs { display: flex; gap: 2px; background: var(--chip); padding: 3px; border-radius: 9px; border: 1px solid var(--line); flex-wrap: wrap; }
 .tabs button { border: 0; background: transparent; color: var(--muted); padding: 5px 9px;
@@ -213,17 +213,18 @@ input:hover, select:hover { border-color: var(--line-strong); }
 input:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 input { flex: 1; min-width: 160px; }
 #q { flex: 0 1 180px; width: 180px; min-width: 140px; }
-.filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-width: 0; }
-.score-filter { display: inline-flex; align-items: center; gap: 1px; height: 23px; padding: 0 1px 0 6px;
-  background: var(--chip); border: 1px solid transparent; border-radius: 6px; transition: border-color .12s ease, background .12s ease; }
+.score-filter { position: relative; display: inline-flex; align-items: center; height: 26px; padding-left: 9px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 7px; transition: border-color .12s ease; }
 .score-filter:hover { border-color: var(--line-strong); }
 .score-filter:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-.score-filter > label { color: var(--muted); font-size: 10.5px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
-.toolbar-top .score-filter select { width: auto; min-width: 0; height: 21px; padding: 0 1px; border: 0;
-  background: transparent; font-size: 10.5px; font-weight: 600; border-radius: 4px; cursor: pointer; }
-.toolbar-top .score-filter select:focus { box-shadow: none; }
-.toolbar-top .score-filter select option { background: var(--panel); color: var(--text); }
-.toolbar-top #reset-scores { width: 23px; height: 23px; padding: 0; border-radius: 6px; font-size: 13px; line-height: 1; }
+.score-filter > label { color: var(--muted); cursor: pointer; }
+.score-filter select { appearance: none; height: 24px; padding: 0 21px 0 6px; border: 0; font-weight: 600; cursor: pointer;
+  background: var(--chevron) right 8px center / 9px no-repeat; }
+.score-filter select:focus { box-shadow: none; }
+.score-filter select option { background: var(--panel); color: var(--text); }
+#clear-filters { min-width: 78px; font-variant-numeric: tabular-nums; }
+#clear-filters:not(:disabled), #jump-compare { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+#clear-filters:disabled { opacity: .55; }
 .quiet-button { border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px;
   font: inherit; font-weight: 500; color: var(--text); background: var(--panel); cursor: pointer; }
 .quiet-button:hover:not(:disabled) { background: var(--row-hover); border-color: var(--accent); color: var(--accent); }
@@ -237,7 +238,6 @@ input { flex: 1; min-width: 160px; }
 .quiet-button.feedback-error, .settings-toast.feedback-error { border-color: #e57373; color: #c44343; }
 @keyframes settings-feedback { from { transform: scale(.94); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .quiet-button.feedback-success { animation: none; } * { transition: none !important; } }
-.sort-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .toggle { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; }
 .toggle input { appearance: none; flex: none; min-width: 0; width: 28px; height: 17px; margin: 0;
   padding: 2px; border-radius: 12px; background: var(--line); cursor: pointer; }
@@ -245,14 +245,10 @@ input { flex: 1; min-width: 160px; }
   background: var(--muted); transition: transform .15s; }
 .toggle input:checked { background: var(--accent); }
 .toggle input:checked::before { transform: translateX(10px); background: var(--panel); }
-#sort-order { color: var(--accent); flex: 0 1 auto; max-width: 240px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sort-order { color: var(--accent); flex: 0 1 auto; max-width: 220px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .compare-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.result-summary { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; flex: 1 1 auto; height: 23px; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; }
-#result-count { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
-.compare-shortcuts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; height: 23px; padding-left: 6px; border-left: 1px solid var(--line); }
-.clear-separator { color: var(--muted); }
-.compare-shortcuts .quiet-button { padding: 2px 6px; font-size: 11px; }
-#jump-compare { width: auto; min-width: 74px; color: var(--accent); font-variant-numeric: tabular-nums; }
+#result-count { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#jump-compare { font-variant-numeric: tabular-nums; }
 .comparison .sub { margin: 4px 0 8px; }
 .compare-check {
   -webkit-appearance: none; appearance: none; min-width: 0; width: 15px; height: 15px; margin: 0; padding: 0;
@@ -381,8 +377,7 @@ input { flex: 1; min-width: 160px; }
   .tabs button { flex: 1; padding: 6px 8px; }
   .header-actions { width: 100%; }
   .header-actions #q { flex: 1; width: auto; }
-  .toolbar-top .sort-settings { margin-left: 0; padding-left: 0; border-left: 0; }
-  .toolbar-right { flex-shrink: 1; flex-wrap: wrap; }
+  .toolbar-right { flex-wrap: wrap; justify-content: flex-end; }
   th, td { padding: 6px 8px; }
 }
 .comparison { margin-top: 8px; }
@@ -393,21 +388,19 @@ input { flex: 1; min-width: 160px; }
 .recommendation-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .recommendation-meta { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .recommendation-meta .sub { margin: 0; }
-.weight-control { display: inline-flex; align-items: center; gap: 10px; }
-.weight-control input[type="range"] { -webkit-appearance: none; appearance: none; flex: none; width: 124px; min-width: 0;
-  height: 4px; padding: 0; border: 0; border-radius: 999px; cursor: pointer; outline: none;
-  background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--pct, 60%), var(--line-strong) var(--pct, 60%), var(--line-strong) 100%); }
-.weight-control input[type="range"]:focus { box-shadow: none; }
-.weight-control input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--accent-soft); }
-.weight-control input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none;
-  width: 13px; height: 13px; border-radius: 50%; background: var(--panel); border: 2px solid var(--accent);
-  box-shadow: 0 1px 4px rgba(0,0,0,.32); transition: transform .12s ease, box-shadow .12s ease, background .12s ease; }
-.weight-control input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.14); background: var(--accent); }
-.weight-control input[type="range"]::-moz-range-track { height: 4px; border: 0; border-radius: 999px; background: var(--line-strong); }
-.weight-control input[type="range"]::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--accent); }
-.weight-control input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%;
-  background: var(--panel); border: 2px solid var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.32); }
-#weight-label { min-width: 140px; text-align: right; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.weight-control { display: inline-flex; align-items: center; gap: 12px; font-size: 11.5px; color: var(--muted); }
+.weight-control span { min-width: 62px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.weight-control span:first-child { text-align: right; }
+#cost-share { color: var(--accent); } #time-share { color: var(--time); }
+/* One bar split in two: the left part is the cost share, the right part the time share. */
+.weight-control input { appearance: none; flex: none; width: 170px; min-width: 0; height: 6px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(to right, var(--accent) var(--pct, 60%), var(--time) var(--pct, 60%)); }
+.weight-control input:focus { box-shadow: none; }
+.weight-control input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border: 0; border-radius: 50%;
+  background: var(--text); box-shadow: 0 0 0 3px var(--bg); transition: transform .12s ease; }
+.weight-control input:is(:hover, :focus-visible)::-webkit-slider-thumb { transform: scale(1.15); }
+.weight-control input::-moz-range-track { background: transparent; }
+.weight-control input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 3px var(--bg); }
 #recommendations-result { width: fit-content; max-width: 100%; overflow: auto; min-height: 158px; contain: layout style; }
 #recommendations-result.is-empty { width: 100%; }
 #recommendations-result .empty { min-height: 156px; display: flex; align-items: center; justify-content: center; }
@@ -498,14 +491,13 @@ a { color: var(--accent); }
     <div class="header-actions">
     <input id="q" type="search" aria-label="Search models" placeholder="Search" title="Search model or maker; regex allowed.">
     <div class="presets-menu" id="presets-menu">
-      <button class="quiet-button presets-trigger" id="presets-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Save, load, or manage named filter presets.">Presets ▾</button>
+      <button class="quiet-button has-menu" id="presets-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Save, load, or manage named filter presets.">Presets</button>
       <div class="presets-popover" id="presets-popover" role="dialog" aria-label="Filter presets" hidden></div>
     </div>
     <button class="quiet-button" id="reset-filters" type="button" aria-label="Restore defaults" title="Restore saved defaults; clear VS.">Reset</button>
     </div>
   </header>
   <div class="toolbar-top">
-    <div class="filter-controls">
     <div class="score-filter">
       <label for="top" title="Top models by Intelligence.">Top</label>
       <select id="top" aria-label="Top models by Intelligence" title="Top models by Intelligence.">
@@ -514,27 +506,23 @@ a { color: var(--accent); }
       </select>
     </div>
     <div class="score-filter">
-      <label for="released" title="Latest = each brand's two newest versions; + Prev = also the generation right before, to compare; months = released within that time.">Rel</label>
+      <label for="released" title="Latest = each brand's two newest versions; + Prev = also the generation right before, to compare; months = released within that time.">Release</label>
       <select id="released" title="Latest = each brand's two newest versions; + Prev = also the generation right before, to compare; months = released within that time.">
         <option value="latest">Latest</option><option value="prev">+ Prev</option><option value="6">6 mo</option>
         <option value="12">12 mo</option><option value="all">All</option>
       </select>
     </div>
-    <button class="quiet-button" id="reset-scores" type="button" aria-label="Reset minimum scores to Any" title="Set all minimum scores to Any.">↺</button>
-    <div class="cols-menu" id="cols-menu">
-      <button class="quiet-button cols-trigger" id="cols-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Show, hide, or reorder table columns.">Columns ▾</button>
-      <div class="cols-popover" id="cols-popover" role="dialog" aria-label="Table columns" hidden></div>
-    </div>
-    </div>
+    <button class="quiet-button" id="clear-filters" type="button"></button>
+    <span id="result-count" role="status"></span>
     <div class="toolbar-right">
-    <div class="sort-settings">
-      <label class="toggle maker-toggle" title="Sort by multiple columns; ties use displayed values."><input id="multi-sort" type="checkbox" role="switch"><span>Multi</span></label>
-    </div>
-    <div class="result-summary"><span id="result-count" role="status"></span><span id="sort-order"></span></div>
-    <div class="compare-shortcuts"><button class="quiet-button" id="jump-compare" type="button" title="Jump to comparison.">VS 0/4 ↓</button>
-      <button class="quiet-button" id="clear-favorites" type="button" title="Clear favorites.">Clear fav</button>
-      <span class="clear-separator" aria-hidden="true">|</span>
-      <button class="quiet-button" id="clear-compare-top" type="button" title="Clear VS selections.">Clear</button></div>
+      <button class="quiet-button" id="clear-favorites" type="button" title="Clear every favorite." hidden></button>
+      <button class="quiet-button" id="jump-compare" type="button" title="Jump to comparison." hidden></button>
+      <span id="sort-order"></span>
+      <label class="toggle maker-toggle" title="Sort by multiple columns; ties use displayed values."><input id="multi-sort" type="checkbox" role="switch"><span>Multi-sort</span></label>
+      <div class="cols-menu" id="cols-menu">
+        <button class="quiet-button has-menu cols-trigger" id="cols-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Show, hide, or reorder table columns.">Columns</button>
+        <div class="cols-popover" id="cols-popover" role="dialog" aria-label="Table columns" hidden></div>
+      </div>
     </div>
   </div>
   <div class="card leaderboard" tabindex="0" role="region" aria-label="Model leaderboard"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
@@ -566,9 +554,9 @@ a { color: var(--accent); }
         <h2 id="recommendations-title">Recommended</h2>
         <p class="sub" id="recommendation-summary"></p>
       </div>
-      <label class="weight-control" for="cost-weight"><span id="weight-label"></span>
-        <input id="cost-weight" type="range" min="0" max="100" step="10" value="60" aria-label="Cost weight as a percentage">
-      </label>
+      <div class="weight-control"><span>Cost <b id="cost-share"></b></span>
+        <input id="cost-weight" type="range" min="0" max="100" step="10" value="60" aria-label="Cost weight as a percentage; the rest is time">
+        <span>Time <b id="time-share"></b></span></div>
     </div>
     <div class="card" id="recommendations-result" aria-live="polite"></div>
   </section>
@@ -764,7 +752,7 @@ function updateFavoriteRows() {
     input.checked = favorites.has(modelId(model));
     input.closest("tr").classList.toggle("favorite", input.checked);
   }
-  $("clear-favorites").disabled = favorites.size === 0;
+  renderClearFavorites();
 }
 function toggleFavorite(index, checked) {
   const model = D.models[index];
@@ -772,6 +760,10 @@ function toggleFavorite(index, checked) {
   const id = modelId(model);
   if (checked) favorites.add(id); else favorites.delete(id);
   saveFavorites();
+}
+function renderClearFavorites() {
+  $("clear-favorites").hidden = favorites.size === 0;
+  $("clear-favorites").textContent = `Fav ${favorites.size} ×`;
 }
 const MINIMUMS = [
   { col: "score", key: "min", value: (m) => m.score, options: [0, 40, 45, 50, 55, 60] },
@@ -782,6 +774,7 @@ const MINIMUMS = [
 ].map((f) => ({ ...f, available: D.models.some((m) => f.value(m) != null) }));
 const minimumFor = (col) => MINIMUMS.find((f) => f.col === col);
 const filterKey = (col) => ({ cost: "costMax", time: "timeMax" })[col] ?? minimumFor(col).key;
+const isFiltered = (col) => col === "model" ? Boolean(state.q) : col === "effort" ? state.efforts.length > 0 : state[filterKey(col)] > 0;
 function restoreSettings(source, useExplicit = true) {
   try {
     const saved = JSON.parse(source === undefined ? localStorage.getItem(STORAGE_KEY) || localStorage.getItem(DEFAULT_KEY) : source);
@@ -1010,11 +1003,6 @@ function render() {
   $("result-count").textContent = $("q").getAttribute("aria-invalid") === "true" ? "Invalid search" : `${list.length}/${D.models.length}` + (reasons.length ? ` (-${reasons.reduce((sum, [, v]) => sum + v.length, 0)})` : "");
   $("result-count").title = `${list.length} / ${D.models.length} models` + (reasons.length ? "\n\n" + reasons.map(([k, v]) => `${k}:\n${v.map((m) => m.name).join("\n")}`).join("\n\n") : "");
   const FUNNEL_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10L7.2 6v4l-2.4-1.2V6L1 1.5z" fill="currentColor"/></svg>`;
-  const isFiltered = (col) => col === "model" ? Boolean(state.q)
-    : col === "effort" ? state.efforts.length > 0
-    : col === "cost" ? state.costMax > 0
-    : col === "time" ? state.timeMax > 0
-    : state[minimumFor(col)?.key] > 0;
   const funnelBtn = (col, label) => {
     const active = isFiltered(col), expanded = activeFilterCol === col;
     return `<button type="button" class="filter-btn${active ? " active" : ""}" data-filter-col="${col}" aria-haspopup="dialog" aria-expanded="${expanded}" aria-label="Filter ${escapeHTML(label)}" title="Filter ${escapeHTML(label)}">${FUNNEL_ICON}</button>`;
@@ -1151,9 +1139,9 @@ function renderComparison() {
   compareMainsBtn.textContent = mains.length ? `VS Mains (${mains.length})` : "VS Mains";
   $("compare-count").textContent = `${models.length} / 4`;
   $("jump-compare").textContent = `VS ${models.length}/4 ↓`;
+  $("jump-compare").hidden = models.length === 0;
   $("jump-compare").disabled = models.length < 2;
-  $("clear-favorites").disabled = favorites.size === 0;
-  $("clear-compare-top").disabled = state.compare.length === 0;
+  renderClearFavorites();
   $("clear-compare").disabled = state.compare.length === 0;
   container.classList.toggle("is-empty", models.length < 2);
   if (models.length < 2) {
@@ -1245,7 +1233,8 @@ function renderRecommendations(models = matchingModels()) {
   const slider = $("cost-weight");
   slider.value = String(state.costWeight);
   slider.style.setProperty("--pct", `${state.costWeight}%`);
-  $("weight-label").textContent = `Cost ${state.costWeight}% · Time ${100 - state.costWeight}%`;
+  $("cost-share").textContent = `${state.costWeight}%`;
+  $("time-share").textContent = `${100 - state.costWeight}%`;
   $("recommendation-summary").textContent = `Top 5 of ${ranked.length} matching models · No time limit · ${models.length - ranked.length} missing valid cost/time`;
   const container = $("recommendations-result");
   container.replaceChildren();
@@ -1297,7 +1286,6 @@ $("compare-mains").addEventListener("click", () => {
   updateComparisonRows();
 });
 $("clear-compare").addEventListener("click", () => { state.compare = []; updateComparisonRows(); });
-$("clear-compare-top").addEventListener("click", () => { state.compare = []; updateComparisonRows(); });
 $("clear-favorites").addEventListener("click", () => {
   favorites.clear(); saveFavorites(); updateFavoriteRows();
 });
@@ -1527,11 +1515,12 @@ $("body").addEventListener("keydown", (e) => {
 $("released").addEventListener("change", (e) => { state.released = e.target.value; state.sel = null; render(); });
 $("top").addEventListener("change", (e) => { state.top = +e.target.value; render(); });
 $("q").addEventListener("input", (e) => { state.q = e.target.value; scheduleRender(); });
-$("reset-scores").addEventListener("click", () => {
-  for (const { key } of MINIMUMS) state[key] = 0;
+$("clear-filters").addEventListener("click", () => {
+  state.efforts = [];
+  for (const col of ALL_METRIC_KEYS) state[filterKey(col)] = 0;
   state.sel = null;
   render();
-  settingsFeedback("reset-scores", "Minimum scores set to Any");
+  settingsFeedback("clear-filters", "Column filters cleared");
 });
 const PRESETS_KEY = "ai-analysis.presets.v1";
 const BUILTIN_PRESETS = [];
@@ -1714,9 +1703,12 @@ function renderPresetsPopover() {
 }
 const colsTrigger = $("cols-trigger"), colsPopover = $("cols-popover");
 function syncColVisibility() {
-  $("reset-scores").disabled = !MINIMUMS.some((f) => state[f.key] > 0);
+  const filtered = ["effort", ...ALL_METRIC_KEYS].filter(isFiltered), clearFilters = $("clear-filters");
+  clearFilters.disabled = !filtered.length;
+  clearFilters.textContent = filtered.length ? `Filters ${filtered.length} ×` : "Filters 0";
+  clearFilters.title = filtered.length ? `Clear column filters: ${filtered.map((col) => sortMeta(col).head).join(", ")}` : "No column filters. Set them with the funnels in the table header.";
   const vis = ALL_METRIC_KEYS.length - state.hiddenCols.length;
-  colsTrigger.textContent = state.hiddenCols.length ? `Columns ${vis}/${ALL_METRIC_KEYS.length} ▾` : "Columns ▾";
+  colsTrigger.textContent = state.hiddenCols.length ? `Columns ${vis}/${ALL_METRIC_KEYS.length}` : "Columns";
   colsTrigger.classList.toggle("has-hidden", state.hiddenCols.length > 0 || state.colOrder.length > 0);
 }
 function setColsOpen(open, returnFocus = false) {
