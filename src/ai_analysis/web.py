@@ -135,14 +135,15 @@ main { max-width: 1120px; margin: 0 auto; padding: 14px 20px 20px; }
 .hidden-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .hidden-head strong { font-size: 12px; font-weight: 600; }
 .hidden-head .quiet-button { height: 22px; padding: 0 7px; font-size: 11px; border-radius: 6px; }
-.hidden-panel { display: flex; align-items: flex-start; gap: 10px; margin-top: 6px; padding: 6px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.hidden-panel { display: flex; align-items: flex-start; gap: 10px; margin-top: 6px; padding: 4px 10px; font-size: 10.5px; line-height: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .hidden-panel[hidden] { display: none; }
-.hidden-panel h2 { flex: none; margin: 0; font-size: 12px; font-weight: 600; line-height: 24px; }
-.hidden-list { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; max-height: 111px; overflow: auto; }
-.hidden-chip, .hidden-panel .quiet-button { height: 24px; padding: 0 8px; font: inherit; font-size: 11.5px; border-radius: 7px; white-space: nowrap; }
-.hidden-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); cursor: pointer; }
-.hidden-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
-.hidden-chip:hover .undo { color: var(--accent); }
+.hidden-panel h2 { flex: none; margin: 0; font-size: inherit; font-weight: 600; color: var(--muted); }
+.hidden-list { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; max-height: 58px; overflow: auto; }
+.hidden-group { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.hidden-panel button { height: 18px; padding: 0 3px; border: 0; border-radius: 4px; background: none; font: inherit; color: var(--muted); cursor: pointer; }
+.hidden-panel button:hover { background: var(--accent-soft); color: var(--accent); }
+.hidden-panel .effort { margin: 0; font-size: 10px; line-height: 14px; }
+.hidden-panel button:hover .effort { border-color: currentColor; }
 .hide-btn { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--muted); opacity: .45; cursor: pointer; font-size: 13px; line-height: 1; vertical-align: middle; }
 tr:hover .hide-btn, .hide-btn:focus-visible { opacity: 1; }
 .hide-btn:hover { background: rgba(244, 63, 94, .14); color: #fb7185; opacity: 1; }
@@ -542,7 +543,7 @@ a { color: var(--accent); }
   <section class="hidden-panel" id="hidden-panel" aria-labelledby="hidden-title" hidden>
     <h2 id="hidden-title"></h2>
     <div class="hidden-list" id="hidden-list"></div>
-    <button class="quiet-button" id="restore-hidden" type="button" title="Show every hidden model again.">Restore all</button>
+    <button id="restore-hidden" type="button" title="Show every hidden model again.">Restore all</button>
   </section>
   <div class="detail" id="detail"></div>
   <section class="comparison" aria-labelledby="vs-title" tabindex="-1">
@@ -740,8 +741,8 @@ function hideModel(index) {
   render();
   settingsFeedback(null, `Hidden: ${model.name} · listed under the table`);
 }
-function unhideModel(id) {
-  if (!hiddenModels.delete(id)) return;
+function unhideModels(ids) {
+  for (const id of ids) hiddenModels.delete(id);
   saveHidden();
   render();
 }
@@ -1837,15 +1838,39 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !colsPop
 function renderHidden() {
   $("hidden-panel").hidden = hiddenModels.size === 0;
   $("hidden-title").textContent = `Hidden ${hiddenModels.size}`;
-  $("hidden-list").replaceChildren(...[...hiddenModels].map((id) => {
+  // One entry per model: its name restores every effort, an effort badge restores just that one.
+  const groups = new Map();
+  for (const id of hiddenModels) {
     let name = id;
     try { name = JSON.parse(id)[1] ?? id; } catch { /* Show the raw id. */ }
-    const model = D.models[modelIdToIndex.get(id)];
-    const chip = document.createElement("button"); chip.type = "button"; chip.className = "hidden-chip";
-    chip.title = `Show ${name} again`; chip.setAttribute("aria-label", chip.title);
-    chip.innerHTML = `<span style="color:${modelTone(model).color}">${modelNameHTML(name)}</span><span class="undo" aria-hidden="true">↩</span>`;
-    chip.addEventListener("click", () => unhideModel(id));
-    return chip;
+    const { base, effort } = splitModelName(name);
+    if (!groups.has(base)) groups.set(base, []);
+    groups.get(base).push({ id, name, effort });
+  }
+  const restoreButton = (label, html, ids) => {
+    const button = document.createElement("button"); button.type = "button";
+    button.title = `Show ${label} again`; button.setAttribute("aria-label", button.title);
+    button.innerHTML = html;
+    button.addEventListener("click", () => unhideModels(ids));
+    return button;
+  };
+  // Named makers in tab order, then the rest; models by name within a maker.
+  const makers = Object.values(D.makers).map(([, creator]) => creator).filter(Boolean);
+  const place = ([, items]) => {
+    const creator = D.models[modelIdToIndex.get(items[0].id)]?.creator ?? "";
+    return [makers.includes(creator) ? makers.indexOf(creator) : makers.length, creator];
+  };
+  const sorted = [...groups].sort((a, b) => {
+    const [x, y] = [place(a), place(b)];
+    return x[0] - y[0] || x[1].localeCompare(y[1]) || a[0].localeCompare(b[0]);
+  });
+  $("hidden-list").replaceChildren(...sorted.map(([base, items]) => {
+    const group = document.createElement("span"); group.className = "hidden-group";
+    const color = modelTone(D.models[modelIdToIndex.get(items[0].id)]).color;
+    items.sort((a, b) => EFFORT_ORDER[a.effort] - EFFORT_ORDER[b.effort]);
+    group.append(restoreButton(base, `<span style="color:${color}">${escapeHTML(base)}</span>`, items.map((item) => item.id)),
+      ...items.filter((item) => item.effort).map((item) => restoreButton(item.name, effortBadgeHTML(item.effort), [item.id])));
+    return group;
   }));
 }
 $("restore-hidden").addEventListener("click", clearHiddenModels);
