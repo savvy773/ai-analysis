@@ -419,7 +419,7 @@ input { flex: 1; min-width: 160px; }
 .value-cell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .value-cell .vs-track { margin: 0; width: 48px; height: 4px; }
 td:not(.winner) > .value-cell { --vs-bar: color-mix(in srgb, var(--best) 50%, transparent); }
-.value-cell b { width: 36px; font-weight: inherit; }
+.value-cell b { width: 40px; font-weight: inherit; }
 #recommendations-result td, #recommendations-result th { height: 26px; padding: 3px 10px; }
 #recommendations-result td.model { overflow: hidden; text-overflow: ellipsis; }
 #recommendations-result th, #recommendations-result tr { cursor: default; }
@@ -541,12 +541,12 @@ a { color: var(--accent); }
   <div class="legend">
     <span><b class="best">Best</b> · <b class="good">●</b> Top 30% · <b class="poor">●</b> Bottom 30%</span><span>Green: Int 50+ · Term 60+ · Agent 80+ · No-Hal 70+ · 3D 1400+ <span class="hi-swatch" style="background:var(--hi-1-fg)"></span><span class="hi-swatch" style="background:var(--hi-2-fg)"></span><span class="hi-swatch" style="background:var(--hi-3-fg)"></span><span class="hi-swatch" style="background:var(--hi-4-fg)"></span></span>
   </div>
+  <div class="detail" id="detail"></div>
   <section class="hidden-panel" id="hidden-panel" aria-labelledby="hidden-title" hidden>
     <h2 id="hidden-title"></h2>
     <div class="hidden-list" id="hidden-list"></div>
     <button id="restore-hidden" type="button" title="Show every hidden model again.">Restore all</button>
   </section>
-  <div class="detail" id="detail"></div>
   <section class="comparison" aria-labelledby="vs-title" tabindex="-1">
     <div class="compare-heading">
       <div class="comparison-meta">
@@ -740,7 +740,7 @@ function hideModel(index) {
   state.compare = state.compare.filter((i) => i !== index);
   if (state.sel === index) state.sel = null;
   render();
-  settingsFeedback(null, `Hidden: ${model.name} · listed under the table`);
+  settingsFeedback(null, `Hidden: ${model.name} · listed above Compare`);
 }
 function unhideModels(ids) {
   for (const id of ids) hiddenModels.delete(id);
@@ -1030,7 +1030,7 @@ function render() {
     const priority = sorts.findIndex((s) => s.key === key), active = priority >= 0, descending = active && high !== sorts[priority].desc;
     const label = shortHead[key] || head;
     return `<th data-k="${key}" class="${active ? "sorted" : ""}" aria-sort="${active ? (descending ? "descending" : "ascending") : "none"}"><span class="th-inner">${funnelBtn(key, head)}<button class="sort-button" title="${escapeHTML(head + " — " + metric(key).help)}">${label}<span class="sort-indicator">${active ? (descending ? "↓" : "↑") + (state.multi ? ` ${priority + 1}` : "") : ""}</span></button></span></th>`;
-  }).join("") + `<th class="favorite-heading fav-col" title="Mark favorites.">Fav</th><th class="vs-col" title="Pick 2 to 4 models to compare below. Key: Space on the selected row.">VS</th><th class="hide-col" title="Hide a model. Bring it back in Hidden, below the table.">Hide</th>`;
+  }).join("") + `<th class="favorite-heading fav-col" title="Mark favorites.">Fav</th><th class="vs-col" title="Pick 2 to 4 models to compare below. Key: Space on the selected row.">VS</th><th class="hide-col" title="Hide a model. Bring it back in Hidden, above Compare.">Hide</th>`;
   $("body").innerHTML = list.length ? list.map((m, i) => {
     const tone = modelTone(m);
     const { base, effort } = splitModelName(m.name);
