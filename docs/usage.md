@@ -10,7 +10,7 @@
 | Terminal | Terminal-Bench — 터미널 에이전트 코딩. 가장 많은 모델이 가진 버전 하나를 자동 선택 (2026-12 기준 4.1) | Artificial Analysis |
 | Agentic | Agentic Coding (JS/TS/Python 저장소 작업) 평균 | LiveBench |
 
-색: 굵은 초록은 열 최고 값 · 연두 상위 30% · 회색 하위 30%. 모델명은 Claude 주황 · OpenAI 민트 · Google 파랑. 숫자는 별표 없이 오른쪽으로 정렬한다.
+색: 선택한 행만 보라색 배경·테두리로 채운다. 굵은 초록은 열 최고 값 · 연두 상위 30% · 회색 하위 30%. 모델명은 계열마다 다른 색: Claude는 따뜻한 색(Opus 주황 · Sonnet 노랑 · Fable 분홍 · Haiku 베이지), OpenAI는 초록 계통, Google은 파랑 계통. 이전 세대는 같은 색을 흐리게 표시한다. 숫자는 별표 없이 오른쪽으로 정렬한다.
 수치는 소수 첫째 자리로 표시한다. 필터·단일 정렬·우위 판정은 원본 값, Multi-sort의 동률 판정은 표시값을 사용한다.
 기본 최소 Intel는 40이며, `Min → Int` 또는 `--min`으로 바꿀 수 있다. `Min → Terminal %`과 `--min-terminal`은 최소 Terminal 백분율이며 기본값은 제한 없음이다. Agentic과 `--min-agentic`도 기본값은 제한 없음이다. 세 조건은 AND로 적용한다.
 LiveBench에 모델명과 추론 강도가 일치하는 값이 없으면 Agentic 칸이 `–`로 나온다. 출시 6개월(180일) 이내 모델은 점수가 아직 없어도 최소 조건에 걸리지 않고 `–`로 표시되며, 점수가 올라오면 기준을 적용한다.
@@ -44,7 +44,7 @@ ai-analysis --markdown --sort agentic     # 마크다운 표 출력
 | 검색창 | 모델명 검색(정규식, 예: `opus\|sol`) |
 | Intelligence / Terminal / Agentic | Intelligence·Terminal은 Any · 40 · 45 · 50 · 55 · 60, Agentic은 Any · 50 · 60 · 70 · 75 · 80. Any는 해당 제한만 해제 |
 | ↺ (점수 초기화) | Intelligence·Terminal·Agentic을 모두 Any로 변경. 제조사·검색·Top·정렬·즐겨찾기·VS 선택은 유지 |
-| Fav 체크 칸 | 즐겨찾기 지정·해제. 체크한 행은 금색 배경·왼쪽 표시선·굵은 모델명으로 강조. 브라우저에 자동 저장되며 새로고침·다음 실행·VS Clear 후에도 유지. Reset은 마지막 Save의 즐겨찾기로 복원 |
+| Fav 체크 칸 | 즐겨찾기 지정·해제. 체크한 행은 금색 별·왼쪽 모델 색 표시선·굵은 모델명으로 강조. 브라우저에 자동 저장되며 새로고침·다음 실행·VS Clear 후에도 유지. Reset은 마지막 Save의 즐겨찾기로 복원 |
 | VS 체크 칸 | 최대 4개 선택. 두 개 이상이면 비교표가 나타나며 지표별 순위에 따라 색으로 강조 |
 | Clear | 비교 선택만 초기화 |
 | Clear fav | 즐겨찾기만 초기화. 저장된 Save 기본값은 유지 |

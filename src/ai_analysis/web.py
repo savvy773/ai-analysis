@@ -54,43 +54,33 @@ TEMPLATE = r"""<!doctype html>
 <style>
 :root {
   color-scheme: light dark;
-  --bg: #f4f6fb; --panel: #ffffff; --panel-2: #f8fafd; --text: #111827; --muted: #64748b;
-  --line: rgba(15, 23, 42, .09); --line-strong: rgba(15, 23, 42, .16);
-  --accent: #4f6bed; --accent-soft: rgba(79, 107, 237, .12);
-  --best: #1f7a46; --best-bg: #e2f5e8; --good: #3a7d5c; --poor: #94a3b8;
-  --row-hover: #f1f5ff; --chip: #eef2fa; --brand-bg: #eef2fa;
-  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .04);
-  --favorite-bg: linear-gradient(90deg, rgba(245, 158, 11, .11) 0%, rgba(245, 158, 11, .03) 45%, transparent 100%);
-  --favorite-hover: rgba(79, 107, 237, .07); --favorite-accent: #d97706;
-  --sel-bg: rgba(79, 107, 237, .10);
-  --maker-Anthropic: #9e563b; --maker-OpenAI: #2f755c; --maker-Google: #3d5fa3; --maker-fade: #8c96a8;
-  --eff-none-fg: #9aa3b0; --eff-none-bg: transparent; --eff-none-bd: rgba(154, 163, 176, .24);
-  --eff-low-fg: #6b7280; --eff-low-bg: rgba(107, 114, 128, .08); --eff-low-bd: rgba(107, 114, 128, .24);
-  --eff-med-fg: #3f7878; --eff-med-bg: rgba(63, 120, 120, .09); --eff-med-bd: rgba(63, 120, 120, .25);
-  --eff-high-fg: #a85b5f; --eff-high-bg: rgba(168, 91, 95, .10); --eff-high-bd: rgba(168, 91, 95, .28);
-  --eff-xhigh-fg: #963c46; --eff-xhigh-bg: rgba(150, 60, 70, .16); --eff-xhigh-bd: rgba(150, 60, 70, .38);
-  --eff-max-fg: #8a691e; --eff-max-bg: rgba(181, 142, 46, .16); --eff-max-bd: rgba(163, 125, 36, .42);
+  --bg: #f6f6f8; --panel: #ffffff; --panel-2: #fafafb; --text: #18181b; --muted: #6a6a75;
+  --line: rgba(24, 24, 27, .08); --line-strong: rgba(24, 24, 27, .16);
+  --accent: #5b5bd6; --accent-soft: rgba(91, 91, 214, .10); --sel-bg: rgba(91, 91, 214, .15);
+  --best: #15803d; --best-bg: #e3f6ea; --good: #2f7d52; --poor: #85858f;
+  --row-hover: #f1f1f4; --chip: #f0f0f3; --brand-bg: #f0f0f3;
+  --shadow: 0 1px 2px rgba(24, 24, 27, .05); --favorite-accent: #d97706;
+  --maker-Anthropic: #b0532f; --maker-OpenAI: #0f7a5a; --maker-Google: #2563c9; --maker-fade: #85858f;
+  --fam-fable: #be3a72; --fam-opus: #b8501f; --fam-sonnet: #8a6700; --fam-haiku: #80604a;
+  --fam-astra: #0a7d6c; --fam-sol: #5a7600; --fam-terra: #1f7a3a; --fam-luna: #5a7567;
+  --fam-neon: #0274ab; --fam-carbon: #2f55d4; --fam-hydrogen: #666bb0; --fam-helium: #087f8c;
+  --eff-none: #85858f; --eff-low: #6a6a75; --eff-medium: #0f766e; --eff-high: #0369a1; --eff-xhigh: #8b3fc7; --eff-max: #a15c07;
   --hi-1-fg: #3b8257; --hi-2-fg: #2b754a; --hi-3-fg: #1d683e; --hi-4-fg: #135832;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1117; --panel: #161923; --panel-2: #1c2030; --text: #e2e8f0; --muted: #8b95b0;
-    --line: rgba(148, 163, 184, .13); --line-strong: rgba(148, 163, 184, .24);
-    --accent: #7aa2f7; --accent-soft: rgba(122, 162, 247, .16);
-    --best: #8ec07c; --best-bg: rgba(142, 192, 124, .15); --good: #9ec49c; --poor: #64748b;
-    --row-hover: #1e2436; --chip: #1e2233; --brand-bg: #1b2030;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .22);
-    --favorite-bg: linear-gradient(90deg, rgba(251, 191, 36, .11) 0%, rgba(251, 191, 36, .03) 38%, transparent 100%);
-    --favorite-hover: rgba(122, 162, 247, .09); --favorite-accent: #fbbf24;
-    --sel-bg: rgba(122, 162, 247, .14);
-    --maker-Anthropic: #d29a80; --maker-OpenAI: #78b99e; --maker-Google: #8caad9; --maker-fade: #68738a;
-    --eff-none-fg: #667085; --eff-none-bg: transparent; --eff-none-bd: rgba(102, 112, 133, .26);
-    --eff-low-fg: #949ead; --eff-low-bg: rgba(148, 158, 173, .10); --eff-low-bd: rgba(148, 158, 173, .24);
-    --eff-med-fg: #7db5b2; --eff-med-bg: rgba(125, 181, 178, .12); --eff-med-bd: rgba(125, 181, 178, .28);
-    --eff-high-fg: #cf8d90; --eff-high-bg: rgba(207, 141, 144, .12); --eff-high-bd: rgba(207, 141, 144, .30);
-    --eff-xhigh-fg: #dc7f88; --eff-xhigh-bg: rgba(220, 127, 136, .19); --eff-xhigh-bd: rgba(220, 127, 136, .44);
-    --eff-max-fg: #dbbf78; --eff-max-bg: rgba(219, 191, 120, .18); --eff-max-bd: rgba(219, 191, 120, .44);
-    --hi-1-fg: #88c499; --hi-2-fg: #98d3a7; --hi-3-fg: #a8e2b6; --hi-4-fg: #b8f0c5;
+    --bg: #0b0b0e; --panel: #131317; --panel-2: #19191f; --text: #ededf0; --muted: #9a9aa6;
+    --line: rgba(255, 255, 255, .07); --line-strong: rgba(255, 255, 255, .15);
+    --accent: #8f93ff; --accent-soft: rgba(143, 147, 255, .15); --sel-bg: rgba(143, 147, 255, .24);
+    --best: #4ade80; --best-bg: rgba(74, 222, 128, .13); --good: #7fcf9f; --poor: #777783;
+    --row-hover: #1f1f26; --chip: #1e1e25; --brand-bg: #19191f;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4); --favorite-accent: #fbbf24;
+    --maker-Anthropic: #e89b78; --maker-OpenAI: #5fcba5; --maker-Google: #7fb0ff; --maker-fade: #777783;
+    --fam-fable: #f48fb5; --fam-opus: #f59a68; --fam-sonnet: #e8c75f; --fam-haiku: #c9a68e;
+    --fam-astra: #5fdcc0; --fam-sol: #bfdb5e; --fam-terra: #5cbf70; --fam-luna: #b9d3c4;
+    --fam-neon: #5cc8ff; --fam-carbon: #7a9dff; --fam-hydrogen: #b3bcf0; --fam-helium: #48d3d9;
+    --eff-none: #777783; --eff-low: #a5a5b0; --eff-medium: #5ecfc0; --eff-high: #6cbcf5; --eff-xhigh: #c79bff; --eff-max: #f3c25b;
+    --hi-1-fg: #7cc79a; --hi-2-fg: #6fd69b; --hi-3-fg: #5fe39c; --hi-4-fg: #4ff09e;
   }
 }
 * { box-sizing: border-box; }
@@ -236,8 +226,6 @@ input { flex: 1; min-width: 160px; }
   font: inherit; font-weight: 500; color: var(--text); background: var(--panel); cursor: pointer; }
 .quiet-button:hover:not(:disabled) { background: var(--row-hover); border-color: var(--accent); color: var(--accent); }
 .quiet-button:disabled { opacity: .4; cursor: default; }
-.reset-button { color: #986000; background: #fff3dc; border-color: #d8ae68; }
-.reset-button:hover:not(:disabled) { background: #ffe9bf; border-color: #b17a26; color: #7c4d00; }
 .settings-toast { position: fixed; bottom: 18px; right: 18px; z-index: 5; padding: 10px 14px;
   border: 1px solid var(--line-strong); border-radius: 10px; color: var(--text); background: var(--panel); box-shadow: var(--shadow); }
 .settings-toast:empty { display: none; }
@@ -247,10 +235,6 @@ input { flex: 1; min-width: 160px; }
 .quiet-button.feedback-error, .settings-toast.feedback-error { border-color: #e57373; color: #c44343; }
 @keyframes settings-feedback { from { transform: scale(.94); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .quiet-button.feedback-success { animation: none; } * { transition: none !important; } }
-@media (prefers-color-scheme: dark) {
-  .reset-button { color: #efc17b; background: rgba(239, 193, 123, .12); border-color: rgba(239, 193, 123, .28); }
-  .reset-button:hover:not(:disabled) { background: rgba(239, 193, 123, .2); border-color: rgba(239, 193, 123, .5); color: #f6d59d; }
-}
 .sort-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .toggle { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; }
 .toggle input { appearance: none; flex: none; min-width: 0; width: 28px; height: 17px; margin: 0;
@@ -443,27 +427,26 @@ thead th { position: sticky; top: 0; background: var(--panel-2); border-bottom: 
 thead th:hover { color: var(--text); }
 thead th.sorted { color: var(--accent); }
 tbody tr { border-top: 1px solid var(--line); cursor: pointer; transition: background .1s ease; }
-tbody tr:hover { background: color-mix(in srgb, var(--row-maker, var(--accent)) 9%, transparent); }
-tbody tr.sel { background: color-mix(in srgb, var(--row-maker, var(--accent)) 18%, transparent); }
-.leaderboard tbody tr.sel td:first-child { box-shadow: inset 3.5px 0 var(--row-maker, var(--accent)); }
-.leaderboard tr.favorite { background: linear-gradient(90deg, color-mix(in srgb, var(--row-maker, var(--favorite-accent)) 15%, transparent) 0%, color-mix(in srgb, var(--row-maker, var(--favorite-accent)) 4%, transparent) 45%, transparent 100%); }
-.leaderboard tr.favorite:hover { background: color-mix(in srgb, var(--row-maker, var(--favorite-accent)) 14%, transparent); }
-.leaderboard tr.favorite td:first-child { box-shadow: inset 3px 0 var(--row-maker, var(--favorite-accent)); }
-.leaderboard tr.favorite.sel { background: color-mix(in srgb, var(--row-maker, var(--accent)) 21%, transparent); }
-.leaderboard tr.favorite.sel td:first-child { box-shadow: inset 3.5px 0 var(--row-maker, var(--accent)); }
+tbody tr:hover { background: var(--row-hover); }
+.leaderboard tr.favorite td:first-child { box-shadow: inset 2px 0 var(--row-maker, var(--favorite-accent)); }
+tbody tr.sel { background: var(--sel-bg); }
+.leaderboard tbody tr.sel td { box-shadow: inset 0 1px var(--accent), inset 0 -1px var(--accent); }
+.leaderboard tbody tr.sel td:first-child { box-shadow: inset 4px 0 var(--accent), inset 0 1px var(--accent), inset 0 -1px var(--accent); color: var(--accent); font-weight: 700; }
+.leaderboard tbody tr.sel td:last-child { box-shadow: inset -1px 0 var(--accent), inset 0 1px var(--accent), inset 0 -1px var(--accent); }
 .leaderboard tr.favorite td.model { font-weight: 650; }
 td.rank { color: var(--muted); width: 36px; font-size: 12px; }
 td.model { font-weight: 500; }
 td.model.tier-top { font-weight: 550; }
 td.model.tier-low { font-weight: 400; }
 .effort { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 999px; font-size: 10.5px;
-  font-weight: 500; line-height: 16px; vertical-align: 1px; border: 1px solid transparent; }
-.effort-non-reasoning, .effort-minimal { color: var(--eff-none-fg); background: var(--eff-none-bg); border-color: var(--eff-none-bd); font-weight: 400; }
-.effort-low { color: var(--eff-low-fg); background: var(--eff-low-bg); border-color: var(--eff-low-bd); font-weight: 400; }
-.effort-medium { color: var(--eff-med-fg); background: var(--eff-med-bg); border-color: var(--eff-med-bd); font-weight: 500; }
-.effort-high { color: var(--eff-high-fg); background: var(--eff-high-bg); border-color: var(--eff-high-bd); font-weight: 500; }
-.effort-xhigh { color: var(--eff-xhigh-fg); background: var(--eff-xhigh-bg); border-color: var(--eff-xhigh-bd); font-weight: 550; }
-.effort-max { color: var(--eff-max-fg); background: var(--eff-max-bg); border-color: var(--eff-max-bd); font-weight: 600; }
+  font-weight: 500; line-height: 16px; vertical-align: 1px; color: var(--eff);
+  background: color-mix(in srgb, var(--eff) 13%, transparent); border: 1px solid color-mix(in srgb, var(--eff) 30%, transparent); }
+.effort-non-reasoning, .effort-minimal { --eff: var(--eff-none); background: transparent; font-weight: 400; }
+.effort-low { --eff: var(--eff-low); font-weight: 400; }
+.effort-medium { --eff: var(--eff-medium); }
+.effort-high { --eff: var(--eff-high); }
+.effort-xhigh { --eff: var(--eff-xhigh); font-weight: 550; }
+.effort-max { --eff: var(--eff-max); font-weight: 600; }
 .legend .effort { margin-left: 2px; font-size: 10px; line-height: 15px; }
 td.cost { font-weight: 600; }
 td.best { color: var(--best); font-weight: 700; }
@@ -519,7 +502,7 @@ a { color: var(--accent); }
       <button class="quiet-button presets-trigger" id="presets-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Save, load, or manage named filter presets.">Presets ▾</button>
       <div class="presets-popover" id="presets-popover" role="dialog" aria-label="Filter presets" hidden></div>
     </div>
-    <button class="quiet-button reset-button" id="reset-filters" type="button" aria-label="Restore defaults" title="Restore saved defaults; clear VS.">Reset</button>
+    <button class="quiet-button" id="reset-filters" type="button" aria-label="Restore defaults" title="Restore saved defaults; clear VS.">Reset</button>
     </div>
   </header>
   <div class="toolbar-top">
@@ -559,7 +542,7 @@ a { color: var(--accent); }
       <label for="min-3d" title="Minimum DesignArena 3D Elo; Any = no limit.">3D</label>
       <select id="min-3d" title="Minimum DesignArena 3D Elo; Any = no limit."></select>
     </div>
-    <button class="quiet-button reset-button" id="reset-scores" type="button" aria-label="Reset minimum scores to Any" title="Set all minimum scores to Any.">↺</button>
+    <button class="quiet-button" id="reset-scores" type="button" aria-label="Reset minimum scores to Any" title="Set all minimum scores to Any.">↺</button>
     </div>
     <div class="toolbar-right">
     <div class="sort-settings">
@@ -666,13 +649,12 @@ const makerTierMap = (() => {
     const activeCount = ranked.filter(([, v]) => v.hasLatest).length || ranked.length;
     ranked.forEach(([fam, info], i) => {
       if (!info.hasLatest && activeCount > 0) {
-        map.set(`${creator}|${fam}`, { pct: 44, cls: "tier-low" });
+        map.set(`${creator}|${fam}`, { pct: 55, cls: "tier-low" });
         return;
       }
       const ratio = activeCount <= 1 ? 1 : 1 - i / (activeCount - 1);
-      const pct = Math.round(52 + ratio * 34);
       const cls = ratio >= 0.85 ? "tier-top" : ratio <= 0.35 ? "tier-low" : "";
-      map.set(`${creator}|${fam}`, { pct, cls });
+      map.set(`${creator}|${fam}`, { pct: 100, cls });
     });
   }
   return map;
@@ -680,10 +662,17 @@ const makerTierMap = (() => {
 function makerVar(creator) {
   return D.colors[creator] ? `var(--maker-${creator}, ${D.colors[creator]})` : "";
 }
-function modelTone(m) {
+// One colour per model family; a family not listed here takes its maker's colour.
+const FAMILIES = ["fable", "opus", "sonnet", "haiku", "astra", "sol", "terra", "luna", "neon", "carbon", "hydrogen", "helium"];
+function modelVar(m) {
   const base = makerVar(m?.creator);
+  const family = base && m.name.toLowerCase().split(/[\s(]+/).find((word) => FAMILIES.includes(word));
+  return family ? `var(--fam-${family})` : base;
+}
+function modelTone(m) {
+  const base = modelVar(m);
   if (!base) return { color: "inherit", cls: "" };
-  const tier = makerTierMap.get(`${m.creator}|${familyId(m)}`) || { pct: 86, cls: "" };
+  const tier = makerTierMap.get(`${m.creator}|${familyId(m)}`) || { pct: 100, cls: "" };
   const color = tier.pct >= 100 ? base : `color-mix(in srgb, ${base} ${tier.pct}%, var(--maker-fade))`;
   return { color, cls: tier.cls };
 }
@@ -1077,7 +1066,7 @@ function render() {
     }).join("");
     const index = modelIndexes.get(m), isMain = isMainModel(m);
     const checked = state.compare.includes(index), favorited = favorites.has(modelId(m));
-    const rowMaker = makerVar(m.creator) || "var(--accent)";
+    const rowMaker = modelVar(m) || "var(--accent)";
     return `<tr data-i="${index}" tabindex="0" style="--row-maker:${rowMaker}" class="${state.sel === index ? "sel" : ""} ${favorited ? "favorite" : ""}">` +
       `<td class="rank">${i + 1}</td>` +
       `<td class="main-cell"><button type="button" class="main-pin${isMain ? " active" : ""}" data-main="${index}" aria-label="${isMain ? `Unset ${escapeHTML(m.creator)} Main` : `Set ${escapeHTML(m.name)} as ${escapeHTML(m.creator)} Main`}" title="${isMain ? `${escapeHTML(m.creator)} Main model (click to unset)` : `Set as ${escapeHTML(m.creator)} Main model`}">${isMain ? "M" : "·"}</button></td>` +
@@ -1195,7 +1184,7 @@ function renderComparison() {
   const label = document.createElement("th"); label.textContent = "Metric"; header.append(label);
   for (const model of models) {
     const th = document.createElement("th");
-    const rowMaker = makerVar(model.creator) || "var(--accent)";
+    const rowMaker = modelVar(model) || "var(--accent)";
     th.style.setProperty("--row-maker", rowMaker);
     appendModelName(th, model.name);
     if (isMainModel(model)) {
