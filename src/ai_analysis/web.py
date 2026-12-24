@@ -1565,9 +1565,13 @@ function loadPresets() {
     const raw = JSON.parse(localStorage.getItem(PRESETS_KEY));
     if (!Array.isArray(raw)) return [];
     return raw.filter((p) => p && typeof p.name === "string" && p.name.trim() && p.settings && typeof p.settings === "object")
-      .map((p) => ({ name: p.name.trim(), settings: p.settings, favorites: Array.isArray(p.favorites) ? p.favorites.filter((id) => typeof id === "string") : [] }));
+      .map((p) => ({ name: p.name.trim(), settings: p.settings, favorites: Array.isArray(p.favorites) ? p.favorites.filter((id) => typeof id === "string") : [],
+        // Presets saved before these existed lack them; loading one then leaves the current lists alone.
+        ...(Array.isArray(p.hidden) && { hidden: p.hidden.filter((id) => typeof id === "string") }),
+        ...(p.mains && typeof p.mains === "object" && !Array.isArray(p.mains) && { mains: Object.fromEntries(Object.entries(p.mains).filter(([, id]) => typeof id === "string")) }) }));
   } catch { return []; }
 }
+const presetEntry = (name) => ({ name, settings: { ...settingsSnapshot(), compare: [] }, favorites: [...favorites], hidden: [...hiddenModels], mains: Object.fromEntries(mainModels) });
 function savePresets(list) {
   localStorage.setItem(PRESETS_KEY, JSON.stringify(list));
 }
@@ -1589,6 +1593,7 @@ function presetSummary(p) {
   if (s.released && s.released !== "latest") parts.push({ all: "Rel:All", prev: "+Prev" }[s.released] ?? `${s.released}m`);
   if (s.sort) parts.push(`Sort:${sortMeta(s.sort)?.head || s.sort}`);
   if (p.favorites?.length) parts.push(`Fav:${p.favorites.length}`);
+  if (p.hidden?.length) parts.push(`Hidden:${p.hidden.length}`);
   return parts.length ? parts.join(" · ") : "Default view";
 }
 function applySnapshot(snapshotJson, favList = null) {
@@ -1622,6 +1627,8 @@ function setPresetsOpen(open, restoreFocus = false) {
   }
 }
 function applyPreset(preset) {
+  if (preset.hidden) { hiddenModels.clear(); for (const id of preset.hidden) hiddenModels.add(id); saveHidden(); }
+  if (preset.mains) { mainModels.clear(); for (const [creator, id] of Object.entries(preset.mains)) mainModels.set(creator, id); saveMain(); }
   activePresetName = preset.name;
   applySnapshot(JSON.stringify(preset.settings), preset.favorites);
   setPresetsOpen(false);
@@ -1650,7 +1657,7 @@ function renderPresetsPopover() {
     const name = input.value.trim();
     if (!name) { input.focus(); return; }
     const next = loadPresets();
-    const entry = { name, settings: { ...settingsSnapshot(), compare: [] }, favorites: [...favorites] };
+    const entry = presetEntry(name);
     const idx = next.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
     if (idx >= 0) next[idx] = entry;
     else next.unshift(entry);
@@ -1693,7 +1700,7 @@ function renderPresetsPopover() {
         updateBtn.textContent = "↻"; updateBtn.title = `Overwrite "${preset.name}" with current view`;
         updateBtn.setAttribute("aria-label", `Update preset ${preset.name}`);
         updateBtn.addEventListener("click", () => {
-          const next = loadPresets().map((p) => p.name === preset.name ? { name: preset.name, settings: { ...settingsSnapshot(), compare: [] }, favorites: [...favorites] } : p);
+          const next = loadPresets().map((p) => p.name === preset.name ? presetEntry(p.name) : p);
           try {
             savePresets(next);
             activePresetName = preset.name;

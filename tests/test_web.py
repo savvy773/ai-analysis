@@ -57,6 +57,7 @@ class WebBuildTest(unittest.TestCase):
         self.assertIn("modelIdToIndex.get(saved.sel)", html)  # the selected row survives a reload
         self.assertIn('e.target.closest(".sort-button")', html)  # only the column name sorts
         self.assertIn("PRESETS_KEY", html)
+        self.assertIn("hidden: [...hiddenModels], mains:", html)  # presets carry hidden and main models
         self.assertIn("BUILTIN_PRESETS", html)
         self.assertNotIn("Coding Focus", html)
         self.assertIn("presets-trigger", html)
