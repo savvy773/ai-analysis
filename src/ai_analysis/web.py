@@ -376,7 +376,7 @@ input { flex: 1; min-width: 160px; }
 #vs-result th:not(:first-child), #vs-result td:not(:first-child) { width: 180px; text-align: right; }
 .vs-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .vs-val { line-height: 1.15; }
-.vs-track { width: 100%; height: 3px; border-radius: 999px; background: rgba(148, 163, 184, .16); overflow: hidden; }
+.vs-track { width: 100%; max-width: 110px; margin-left: auto; height: 3px; border-radius: 999px; background: rgba(148, 163, 184, .16); overflow: hidden; }
 .vs-fill { display: block; height: 100%; border-radius: 999px; background: var(--vs-bar, var(--accent)); }
 @media (max-width: 600px) {
   main { padding: 12px 10px 20px; }
@@ -395,14 +395,13 @@ input { flex: 1; min-width: 160px; }
 .recommendation-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .recommendation-meta { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .recommendation-meta .sub { margin: 0; }
-.weight-control { display: flex; flex: 0 0 calc(100% - 461px); box-sizing: border-box; padding: 0 11px 0 28px; align-items: center; gap: 12px; font-size: 11.5px; color: var(--muted); }
+.weight-control { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); }
 .weight-control span:last-child { text-align: right; }
 .weight-control span { min-width: 62px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #cost-share { color: var(--accent); } #time-share { color: var(--time); }
 /* One bar split in two: the left part is the cost share, the right part the time share. */
-.weight-control input { appearance: none; flex: 1; width: 0; min-width: 0; height: 6px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+.weight-control input { appearance: none; flex: none; width: 140px; min-width: 0; height: 6px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
   background: linear-gradient(to right, var(--accent) var(--pct, 60%), var(--time) var(--pct, 60%)); }
-@media (max-width: 600px) { .weight-control { flex-basis: 100%; padding: 4px 2px; } }
 .weight-control input:focus { box-shadow: none; }
 .weight-control input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border: 0; border-radius: 50%;
   background: var(--text); box-shadow: 0 0 0 3px var(--bg); transition: transform .12s ease; }
@@ -415,12 +414,10 @@ input { flex: 1; min-width: 160px; }
 #recommendations-result th:nth-child(2), #recommendations-result td:nth-child(2) { width: 196px; text-align: left; }
 #recommendations-result th:nth-child(3), #recommendations-result td:nth-child(3) { width: 90px; text-align: left; }
 #recommendations-result td:nth-child(3) .effort { margin-left: 0; }
-#recommendations-result :is(th, td):nth-child(n+4) { width: 70px; }
-/* Value takes the rest of the row as a bar; the slider in the heading sits right above it (460px = the other columns). */
-#recommendations-result table { min-width: 560px; }
-#recommendations-result :is(th, td):nth-child(6) { width: auto; padding-left: 28px; }
-.value-cell { display: flex; align-items: center; gap: 12px; }
-.value-cell .vs-track { flex: 1; height: 6px; }
+#recommendations-result :is(th, td):nth-child(n+4) { width: 62px; }
+#recommendations-result :is(th, td):last-child { width: 116px; }
+.value-cell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.value-cell .vs-track { margin: 0; width: 48px; height: 4px; }
 td:not(.winner) > .value-cell { --vs-bar: color-mix(in srgb, var(--best) 50%, transparent); }
 .value-cell b { width: 36px; font-weight: inherit; }
 #recommendations-result td, #recommendations-result th { height: 26px; padding: 3px 10px; }
@@ -1023,7 +1020,6 @@ function render() {
     const active = isFiltered(col), expanded = activeFilterCol === col;
     return `<button type="button" class="filter-btn${active ? " active" : ""}" data-filter-col="${col}" aria-haspopup="dialog" aria-expanded="${expanded}" aria-label="Filter ${escapeHTML(label)}" title="Filter ${escapeHTML(label)}">${FUNNEL_ICON}</button>`;
   };
-  const shortHead = { score: "Intelli", tb: "Term", agentic: "Agent", no_halluc: "No-Hal" };
   const visMetrics = visibleMetrics();
   const modelCol = `<th class="model-col"><span class="th-inner"><span>Model</span>${funnelBtn("model", "Model")}</span></th>`;
   const effortCol = (() => {
@@ -1240,12 +1236,16 @@ function recommended(models) {
     .sort((a, b) => b.value - a.value || a.model.cost - b.model.cost || a.model.time - b.model.time);
 }
 
+const shortHead = { score: "Intelli", tb: "Term", agentic: "Agent", no_halluc: "No-Hal" };
 let recommendationCache;
 function renderRecommendations(models = matchingModels()) {
-  if (recommendationCache && recommendationCache.weight === state.costWeight &&
+  // Cost and time decide the ranking, so they always show; the other columns follow the table above.
+  const metrics = [metric("cost"), metric("time"), ...visibleMetrics().filter(({ key }) => key !== "cost" && key !== "time")];
+  const columns = metrics.map(({ key }) => key).join();
+  if (recommendationCache && recommendationCache.weight === state.costWeight && recommendationCache.columns === columns &&
       models.length === recommendationCache.models.length &&
       models.every((model, i) => model === recommendationCache.models[i])) return;
-  recommendationCache = { weight: state.costWeight, models: [...models] };
+  recommendationCache = { weight: state.costWeight, columns, models: [...models] };
   const ranked = recommended(models);
   const slider = $("cost-weight");
   slider.value = String(state.costWeight);
@@ -1263,8 +1263,9 @@ function renderRecommendations(models = matchingModels()) {
     container.append(empty); return;
   }
   const table = document.createElement("table"), header = table.createTHead().insertRow();
-  for (const name of ["#", "Model", "Effort", "Cost", "Time", "Value"]) {
-    const th = document.createElement("th"); th.textContent = name;
+  for (const name of ["#", "Model", "Effort", ...metrics, "Value"]) {
+    const th = document.createElement("th"); th.textContent = shortHead[name.key] ?? name.head ?? name;
+    if (name.help) th.title = name.help;
     if (name === "Value") th.title = "Cost/time efficiency; higher is better. Slow responses are penalized.";
     header.append(th);
   }
@@ -1272,7 +1273,7 @@ function renderRecommendations(models = matchingModels()) {
   ranked.slice(0, 5).forEach(({ model, value }, index) => {
     const row = body.insertRow();
     const { base, effort } = splitModelName(model.name);
-    for (const [column, text] of [String(index + 1), base, effort || "", fmt.cost(model.cost), fmt.time(model.time), value.toFixed(1)].entries()) {
+    for (const [column, text] of [String(index + 1), base, effort || "", ...metrics.map(({ key }) => model[key] == null ? "–" : fmt[key](model[key])), value.toFixed(1)].entries()) {
       const cell = row.insertCell();
       if (column === 1) {
         const tone = modelTone(model);
@@ -1284,9 +1285,10 @@ function renderRecommendations(models = matchingModels()) {
         cell.className = "effort-col";
         cell.innerHTML = effortBadgeHTML(effort);
       } else {
-        if (column === 5) cell.innerHTML = `<div class="value-cell"><span class="vs-track"><span class="vs-fill" style="width:${value / ranked[0].value * 100}%"></span></span><b>${text}</b></div>`;
+        const isValue = column === metrics.length + 3;
+        if (isValue) cell.innerHTML = `<div class="value-cell"><span class="vs-track"><span class="vs-fill" style="width:${value / ranked[0].value * 100}%"></span></span><b>${text}</b></div>`;
         else cell.textContent = text;
-        if (column === 5 && value === ranked[0].value) cell.className = "winner";
+        if (isValue && value === ranked[0].value) cell.className = "winner";
       }
     }
   });
