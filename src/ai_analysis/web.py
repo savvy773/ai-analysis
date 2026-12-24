@@ -492,7 +492,7 @@ a { color: var(--accent); }
     <h1 class="brand" title="AI Model Comparison"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5.5" fill="var(--brand-bg)" stroke="var(--line-strong)" stroke-width="1.2"/><rect x="5" y="12.5" width="3.5" height="6.5" rx="1" fill="var(--maker-Google)"/><rect x="10.25" y="9" width="3.5" height="10" rx="1" fill="var(--maker-OpenAI)"/><rect x="15.5" y="10.8" width="3.5" height="8.2" rx="1" fill="var(--maker-Anthropic)"/><path d="M6.75 9.8 12 6.2 17.25 8.1" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AI</span><span class="brand-sub">Comp</span></h1>
     <div class="maker-controls">
       <div class="tabs" id="tabs"></div>
-      <label class="toggle maker-toggle" title="Toggle multi-provider mode: click providers to exclude or include them."><input id="maker-multi" type="checkbox" role="switch"><span>Multi</span></label>
+      <label class="toggle maker-toggle" title="Multi maker: show several makers at once. Click a maker to add or remove it."><input id="maker-multi" type="checkbox" role="switch" aria-label="Multi maker"><span>Multi</span></label>
     </div>
     <div class="header-actions">
     <input id="q" type="search" aria-label="Search models" placeholder="Search" title="Search model or maker; regex allowed.">
@@ -524,7 +524,7 @@ a { color: var(--accent); }
       <button class="quiet-button" id="clear-favorites" type="button" title="Clear every favorite." hidden></button>
       <button class="quiet-button" id="jump-compare" type="button" title="Jump to comparison." hidden></button>
       <span id="sort-order"></span>
-      <label class="toggle maker-toggle" title="Sort by multiple columns; ties use displayed values."><input id="multi-sort" type="checkbox" role="switch"><span>Multi-sort</span></label>
+      <label class="toggle maker-toggle" title="Multi sort: click column names in order. The next column breaks ties in the one before."><input id="multi-sort" type="checkbox" role="switch" aria-label="Multi sort"><span>Multi</span></label>
       <div class="cols-menu" id="cols-menu">
         <button class="quiet-button has-menu cols-trigger" id="cols-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Show, hide, or reorder table columns.">Columns</button>
         <div class="cols-popover" id="cols-popover" role="dialog" aria-label="Table columns" hidden></div>
