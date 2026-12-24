@@ -120,6 +120,40 @@ class SourceNumbersTest(unittest.TestCase):
             self.assertEqual(d.update_history([new], [new]), gone)  # 다음 실행에도 남는다
             self.assertEqual(d.update_history([old, new], [new]), [])  # 다시 올라오면 현재 값을 쓴다
 
+    def test_one_broken_history_line_does_not_lose_the_others(self):
+        old = [{"id": i, "slug": i, "intelligenceIndex": 40} for i in ("a", "b")]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(d, "HISTORY_FILE", d.Path(tmp) / "history.jsonl"):
+            d.HISTORY_FILE.write_text("\n".join(map(d.json.dumps, old)) + '\n{"id": "c", "sl', encoding="utf-8")
+            d.update_history([], [{"id": "d", "slug": "d", "intelligenceIndex": 40}])
+            self.assertEqual([m["id"] for m in d.load_history()], ["a", "b", "d"])
+
+    def test_unreachable_sources_fall_back_to_the_last_collected_values(self):
+        model = {"id": "x", "slug": "x-1", "shortName": "X 1", "intelligenceIndex": 45, "intelligenceIndexCostPerTask": 0.2}
+        cache = {"fetched_at": "2026-12-01T00:00:00+00:00", "models": [model | {"releaseDate": "2026-11-01"}],
+                 "livebench": {"x-1|None": {"agentic": 70}}, "livebench_date": "2026-11-30", "designarena_3d": {"x-1|None": 1400}}
+
+        def fetch(url=d.URL):
+            if url == d.URL and not all_down:
+                return "page"
+            raise OSError("down")
+
+        self.addCleanup(d.source_warnings.clear)
+        with (tempfile.TemporaryDirectory() as tmp, patch.object(d, "CACHE_DIR", d.Path(tmp)),
+              patch.object(d, "CACHE_FILE", d.Path(tmp) / "models.json"), patch.object(d, "HISTORY_FILE", d.Path(tmp) / "history.jsonl"),
+              patch.object(d, "fetch", fetch), patch.object(d, "parse", lambda _: [dict(model)])):
+            for all_down, warned in ((False, 2), (True, 1)):
+                with self.subTest(all_down=all_down):
+                    d.CACHE_FILE.write_text(d.json.dumps(cache), encoding="utf-8")
+                    models, fetched_at, lb_date = d.load(refresh=True)
+                    self.assertEqual([(m.agentic, m.threed, m.released) for m in models], [(70, 1400, "2026-11-01")])
+                    self.assertEqual(lb_date, "2026-11-30")
+                    self.assertEqual(fetched_at.isoformat() == cache["fetched_at"], all_down)
+                    self.assertEqual(len(d.source_warnings), warned)
+                    self.assertEqual(d.json.loads(d.CACHE_FILE.read_text(encoding="utf-8"))["livebench"], cache["livebench"])
+            d.CACHE_FILE.unlink()
+            with self.assertRaises(OSError):  # 저장된 값도 없으면 실패를 알린다
+                d.load(refresh=True)
+
     def test_release_dates_are_joined_and_filtered_by_age(self):
         recent, past = ((datetime.now(UTC).date() - timedelta(days=n)).isoformat() for n in (179, 181))
         html = "".join(f'{{"slug":"{s}","name":"{s}","deprecated":false,"releaseDate":"{day}"}}' for s, day in (("a", recent), ("b", past)))

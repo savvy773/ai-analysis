@@ -33,7 +33,7 @@ def build(models: list[d.Model], fetched_at: datetime, lb_date: str | None, view
             "swe": "https://www.swebench.com/",
         },
     }
-    data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    data = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
     return TEMPLATE.replace("/*DATA*/null", data)
 
 
@@ -379,6 +379,7 @@ input { flex: 1; min-width: 160px; }
   .header-actions { width: 100%; }
   .header-actions #q { flex: 1; width: auto; }
   .toolbar-top .sort-settings { margin-left: 0; padding-left: 0; border-left: 0; }
+  .toolbar-right { flex-shrink: 1; flex-wrap: wrap; }
   th, td { padding: 6px 8px; }
 }
 .comparison { margin-top: 8px; }
@@ -778,6 +779,7 @@ const MINIMUMS = [
   { col: "no_halluc", key: "noHallucMin", value: (m) => m.no_halluc == null ? null : m.no_halluc * 100, options: [0, 40, 50, 60, 70, 80] },
 ].map((f) => ({ ...f, available: D.models.some((m) => f.value(m) != null) }));
 const minimumFor = (col) => MINIMUMS.find((f) => f.col === col);
+const filterKey = (col) => ({ cost: "costMax", time: "timeMax" })[col] ?? minimumFor(col).key;
 function restoreSettings(source, useExplicit = true) {
   try {
     const saved = JSON.parse(source === undefined ? localStorage.getItem(STORAGE_KEY) || localStorage.getItem(DEFAULT_KEY) : source);
@@ -991,6 +993,7 @@ function render() {
     compareX: comparison.scrollLeft, compareY: comparison.scrollTop };
   const focused = document.activeElement;
   const focusHeader = focused?.closest("#head th[data-k]")?.dataset.k;
+  for (const col of state.hiddenCols) state[filterKey(col)] = 0;  // a filter never outlives its visible column
   const hidden = { older: [], unscored: [] }, candidates = matchingModels(hidden);
   lastCandidates = candidates;
   const list = rows([...candidates]), t = tiers(list);
@@ -1466,9 +1469,10 @@ function openColFilter(col, anchor) {
     const hide = document.createElement("button"); hide.type = "button"; hide.className = "col-filter-hide";
     hide.textContent = "Hide column"; hide.disabled = visibleMetrics().length <= 1;
     hide.addEventListener("click", () => {
+      const filtered = state[filterKey(col)] > 0;
       state.hiddenCols = [...state.hiddenCols, col];
       closeColFilter(); render();
-      settingsFeedback("cols-trigger", `Hidden column: ${metric(col).head} · bring it back in Columns`);
+      settingsFeedback("cols-trigger", `Hidden column: ${metric(col).head}${filtered ? " and its filter" : ""} · bring it back in Columns`);
     });
     filterPopover.append(hide);
     positionColFilter(anchor);

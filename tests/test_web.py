@@ -32,6 +32,7 @@ class WebBuildTest(unittest.TestCase):
         ]
         html = web.build(models, datetime(2026, 12, 19, tzinfo=UTC), "2026-12-16", {"maker": "all"})
         self.assertNotIn("Evil </script>", html)
+        self.assertNotIn("<!--<script", web.build([_sample_model("x <!--<script> y")], datetime(2026, 12, 19, tzinfo=UTC), None))
         match = re.search(r"const D = (\{.*?\});", html)
         self.assertIsNotNone(match)
         payload = json.loads(match.group(1))

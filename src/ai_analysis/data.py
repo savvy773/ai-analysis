@@ -227,11 +227,28 @@ def release_slug(m: dict) -> str | None:
     return (m.get("release") or m).get("slug")
 
 
+def write_atomic(path: Path, text: str) -> None:
+    """옆에 다 쓴 뒤 바꿔치기해, 도중에 끊겨도 원래 파일이 반쯤 잘리지 않게 한다."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
 def load_history() -> list[dict]:
+    """읽을 수 없는 줄만 건너뛴다. 파일 자체를 못 읽으면 오류를 내, 빈 기록으로 덮어쓰지 않게 한다."""
     try:
-        return [json.loads(line) for line in HISTORY_FILE.read_text(encoding="utf-8").splitlines() if line]
-    except (OSError, ValueError):
+        lines = HISTORY_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
+    except FileNotFoundError:
         return []
+    history = []
+    for line in lines:
+        try:
+            m = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(m, dict) and m.get("id"):
+            history.append(m)
+    return history
 
 
 def update_history(current: list[dict], cached: list[dict]) -> list[dict]:
@@ -243,7 +260,7 @@ def update_history(current: list[dict], cached: list[dict]) -> list[dict]:
         today = datetime.now(UTC).date().isoformat()
         history |= {m["id"]: m | {"archived": today} for m in gone}
         lines = (json.dumps(m, ensure_ascii=False, separators=(",", ":")) for m in history.values())
-        HISTORY_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        write_atomic(HISTORY_FILE, "\n".join(lines) + "\n")
     return [m for m in history.values() if release_slug(m) not in live]
 
 
@@ -407,7 +424,7 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None,
 
 def coverage_warnings(models: list[Model]) -> list[str]:
     """원본 형식이 바뀌면 값이 조용히 비므로, 거의 모든 모델에 있어야 할 지표가 10% 넘게 비면 알린다."""
-    warnings = []
+    warnings = [*source_warnings]
     models = [m for m in models if not m.archived]
     for label, key in (("Time", "time"), ("Terminal", "tb"), ("Release date", "released")):
         missing = sum(m.get(key) is None for m in models)
@@ -416,20 +433,47 @@ def coverage_warnings(models: list[Model]) -> list[str]:
     return warnings
 
 
+# 이번 수집에서 받지 못해 저장된 값을 쓴 출처 (load가 채우고 coverage_warnings가 알린다)
+source_warnings: list[str] = []
+
+
+def read_cache() -> dict:
+    try:
+        data = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}  # 없거나 손상된 캐시는 새로 수집해 복구한다
+    return data if isinstance(data, dict) else {}
+
+
+def load_cached(data: dict, max_age_hours: float = math.inf) -> tuple[list[Model], datetime, str | None] | None:
+    """캐시 내용을 load와 같은 모양으로 돌려준다. 기한이 지났거나 쓸 수 없으면 None."""
+    try:
+        fetched_at = datetime.fromisoformat(data["fetched_at"])
+        if not 0 <= (datetime.now(UTC) - fetched_at).total_seconds() < max_age_hours * 3600:
+            return None
+        models = to_models(data["models"] + update_history(data["models"], []), data.get("livebench"), data.get("designarena_3d"))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return (models, fetched_at, data.get("livebench_date")) if models else None
+
+
 def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Model], datetime, str | None]:
-    """(모델 목록, 수집 시각 UTC, LiveBench 표 날짜). 캐시가 TTL 안이면 쓰고, 아니거나 refresh면 새로 받는다."""
-    if not html_path and not refresh and CACHE_FILE.exists():
-        try:
-            data = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
-            fetched_at = datetime.fromisoformat(data["fetched_at"])
-            age = (datetime.now(UTC) - fetched_at).total_seconds()
-            if 0 <= age < CACHE_TTL_HOURS * 3600:
-                models = to_models(data["models"] + update_history(data["models"], []), data.get("livebench"), data.get("designarena_3d"))
-                if models:
-                    return models, fetched_at, data.get("livebench_date")
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            pass  # 읽을 수 없거나 손상된 캐시는 새로 수집해 복구한다.
-    raw = parse(Path(html_path).read_text(encoding="utf-8") if html_path else fetch())
+    """(모델 목록, 수집 시각 UTC, LiveBench 표 날짜). 캐시가 TTL 안이면 쓰고, 아니거나 refresh면 새로 받는다.
+
+    받지 못한 출처는 캐시의 직전 값으로 채우고 source_warnings에 남긴다.
+    """
+    source_warnings.clear()
+    cache = {} if html_path else read_cache()
+    if not refresh and (hit := load_cached(cache, CACHE_TTL_HOURS)):
+        return hit
+    try:
+        page = Path(html_path).read_text(encoding="utf-8") if html_path else fetch()
+    except OSError:
+        if not (hit := load_cached(cache)):
+            raise
+        source_warnings.append("Artificial Analysis unreachable; showing the last collected data")
+        return hit
+    raw = parse(page)
     if not raw:
         raise ValueError("모델 데이터를 찾지 못했습니다. 페이지 구조가 바뀌었을 수 있습니다.")
     models = to_models(raw)
@@ -448,13 +492,17 @@ def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Mode
         try:
             return fetch_livebench()
         except (OSError, ValueError, KeyError, TypeError, AttributeError, csv.Error):
-            return {}, None  # LiveBench가 없어도 나머지 열은 보여 준다
+            if cache.get("livebench"):
+                source_warnings.append("LiveBench unreachable; showing its last collected scores")
+            return cache.get("livebench") or {}, cache.get("livebench_date")  # 없어도 나머지 열은 보여 준다
 
     def load_design() -> dict[str, float]:
         try:
             return fetch_designarena()
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            return {}  # DesignArena가 없어도 나머지 열은 보여 준다
+            if cache.get("designarena_3d"):
+                source_warnings.append("DesignArena unreachable; showing its last collected scores")
+            return cache.get("designarena_3d") or {}  # 없어도 나머지 열은 보여 준다
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         dates_fut = pool.submit(load_dates) if need_dates else None
@@ -464,6 +512,7 @@ def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Mode
         livebench, lb_date = lb_fut.result()
         designarena = da_fut.result()
     if need_dates:
+        dates = {release_slug(m): m.get("releaseDate") for m in cache.get("models") or []} | dates
         for m in raw:
             if not m.get("releaseDate"):
                 date = dates.get(release_slug(m))
@@ -471,19 +520,15 @@ def load(html_path: str | None = None, refresh: bool = False) -> tuple[list[Mode
                     m["releaseDate"] = date
     history = []
     if not html_path:
-        try:
-            cached = json.loads(CACHE_FILE.read_text(encoding="utf-8"))["models"]
-        except (OSError, ValueError, KeyError, TypeError):
-            cached = []
-        history = update_history(raw, cached)
+        history = update_history(raw, cache.get("models") or [])
     if livebench or designarena or need_dates or history:
         models = to_models(raw + history, livebench, designarena)
     fetched_at = datetime.now(UTC)
     if not html_path:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        CACHE_FILE.write_text(json.dumps({"fetched_at": fetched_at.isoformat(), "models": raw,
+        write_atomic(CACHE_FILE, json.dumps({"fetched_at": fetched_at.isoformat(), "models": raw,
                                           "livebench": livebench, "livebench_date": lb_date,
-                                          "designarena_3d": designarena}), encoding="utf-8")
+                                          "designarena_3d": designarena}))
     return models, fetched_at, lb_date
 
 
