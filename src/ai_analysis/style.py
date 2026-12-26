@@ -2,7 +2,7 @@
 from . import data as d
 
 # (헤더, 값 키) — 왼쪽일수록 중요
-METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("Agentic", "agentic"), ("No-Halluc", "no_halluc"), ("3D", "threed")]
+METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("FrontierCode", "fcode"), ("Agentic", "agentic"), ("No-Halluc", "no_halluc"), ("3D", "threed")]
 # 헤더 설명: 어느 쪽이 좋은지 → 무엇을 재는지 → 출처
 METRIC_HELP = {
     "cost": (
@@ -25,10 +25,15 @@ METRIC_HELP = {
         "Share of real command-line tasks it completed (%).\n"
         "Source: Terminal-Bench · green from 60"
     ),
+    "fcode": (
+        "Higher is better.\n"
+        "Editing several files in real repositories: would the maintainer accept the change? (%).\n"
+        "Source: FrontierCode, run by Artificial Analysis · green from 45"
+    ),
     "agentic": (
         "Higher is better.\n"
         "How well it handles multi-step coding work.\n"
-        "Source: LiveBench · green from 80 · may be one score for all efforts"
+        "Source: LiveBench · green from 80 · one score per model; the small tag is the effort it was measured at"
     ),
     "threed": (
         "Higher is better.\n"

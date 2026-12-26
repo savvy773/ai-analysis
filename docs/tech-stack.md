@@ -41,7 +41,7 @@ ai-analysis는 공개 AI 모델 리더보드의 비용·응답 시간·성능 �
 
 1. 기본 실행은 매번 외부 데이터를 새로 수집한다. `--cached`를 지정하면 유효한 캐시를 먼저 사용한다. 캐시 기본 유효 기간은 6시간이다.
 2. Artificial Analysis 리더보드 HTML에 포함된 Next.js 데이터에서 JSON 객체를 정규식으로 추출한다. Next.js는 수집 대상 사이트의 기술이며 이 프로젝트의 실행 의존성은 아니다.
-3. LiveBench 홈페이지의 JavaScript 번들에서 날짜 후보를 찾고, 최신 날짜부터 CSV 표와 분류 JSON을 요청한다. 모델명과 추론 강도를 정규화해 Agentic Coding 및 Coding 점수를 결합한다.
+3. LiveBench 홈페이지의 JavaScript 번들에서 날짜 후보를 찾고, 최신 날짜부터 CSV 표와 분류 JSON을 요청한다. 모델명과 추론 강도를 정규화해 Agentic 점수를 결합하고, 번들의 모델 정보에서 실제로 잰 effort를 읽어 `lb_effort`에 담는다. 그 effort가 아닌 행은 `lb_shared`로 표시한다.
 4. 유한한 점수와 양수 작업당 비용이 있는 모델을 `Model`로 변환한다. Next.js의 `$undefined` 등 숫자가 아닌 값과 비유한 수는 누락 값으로 처리하며 선택 지표가 누락되어도 나머지 열을 표시한다. 제조사·최소 Intelligence·최소 Terminal·최소 Agentic·검색 조건을 AND로 적용한 다음 점수 상위 N개를 고르고, 요청한 지표로 정렬한다. 정렬 지표가 없는 모델은 마지막에 배치한다.
 5. 기본으로 루트의 `report.html`을 만들어 브라우저로 열고, `--print`에서는 터미널 표, `--markdown`에서는 Markdown 표를 출력한다.
 

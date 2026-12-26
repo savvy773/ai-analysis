@@ -41,6 +41,7 @@ SORTS = {
     "time": ("time", False),
     "score": ("score", True),
     "tb": ("tb", True),
+    "fcode": ("fcode", True),
     "agentic": ("agentic", True),
     "threed": ("threed", True),
     "no_halluc": ("no_halluc", True),
@@ -73,6 +74,8 @@ class Model:
     context: int | None
     agentic: float | None = None  # LiveBench Agentic Coding
     lb_shared: bool = False  # LiveBench 2.0 대표 점수가 effort별로 공유됨
+    lb_effort: str | None = None  # LiveBench가 실제로 잰 effort
+    fcode: float | None = None  # FrontierCode: 실제 저장소의 여러 파일 수정 (0..1)
     threed: float | None = None  # DesignArena 3D Elo
     threed_shared: bool = False  # DesignArena 3D 대표 점수가 effort별로 공유됨
     no_halluc: float | None = None  # AA Omniscience Non-Hallucination (0..1)
@@ -140,6 +143,8 @@ def fetch_livebench() -> tuple[dict[str, dict], str]:
             raise ValueError("LiveBench CSV에 model 열이 없습니다.")
         # 2.0은 "Agentic Coding" 대신 "Long Agentic"
         agentic = next((c for c in ("Agentic Coding", "Long Agentic") if c in categories), None)
+        # 표에는 effort가 없고, 모델당 어느 effort로 쟀는지는 번들의 모델 정보에만 있다
+        measured = dict(re.findall(r'"([^"]+)":\{displayName:"[^"]*"[^{}]*?\beffort:"([a-z]+)"', bundle))
         scores = {}
         for row in reader:
             if not row.get("model"):
@@ -149,6 +154,8 @@ def fetch_livebench() -> tuple[dict[str, dict], str]:
                 return sum(vals) / len(vals) if vals else None
             base, effort = model_key(row["model"])
             scores[f"{base}|{effort}"] = {"agentic": avg(agentic)}
+            if row["model"] in measured:
+                scores[f"{base}|{effort}"]["effort"] = measured[row["model"]]
         return scores, date
     raise ValueError("LiveBench 표를 찾지 못했습니다.")
 
@@ -280,13 +287,13 @@ def first_numeric(m: dict, *keys: str) -> float | None:
     return next((v for k in keys if (v := numeric(m.get(k))) is not None), None)
 
 
-def terminal_key(raw: list[dict]) -> str | None:
-    """가장 많은 모델이 가진 Terminal-Bench 버전의 scores 키 (같으면 최신).
+def bench_key(raw: list[dict], bench: str) -> str | None:
+    """가장 많은 모델이 가진 벤치마크 버전의 scores 키 (같으면 최신).
 
     새 모델은 최신 버전 점수만 받으므로 버전을 고정하면 빠진다. 버전끼리는 비교할 수 없어 하나만 쓴다.
     """
     counts = Counter(k for m in raw for k, v in (m.get("scores") or {}).items()
-                     if re.fullmatch(r"terminalbench-\d+-\d+", k) and numeric(v) is not None)
+                     if re.fullmatch(rf"{bench}-\d+-\d+", k) and numeric(v) is not None)
     return max(counts, key=lambda k: (counts[k], [int(n) for n in k.split("-")[1:]]), default=None)
 
 
@@ -376,7 +383,7 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None,
     designarena = designarena or {}
     canonical_lb = _canonical_map(livebench)
     canonical_da = _canonical_map(designarena)
-    tb_key = terminal_key(raw)
+    tb_key, fcode_key = bench_key(raw, "terminalbench"), bench_key(raw, "frontiercode")
     out = []
     for m in raw:
         cost = numeric(m.get("intelligenceIndexCostPerTask"))
@@ -389,7 +396,8 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None,
         # LiveBench 2.0은 effort 없이 모델당 한 줄이라 기본 이름으로도 찾되, effort별 공유 여부를 기록한다
         lb_raw, lb_fallback = _lookup_shared(livebench, canonical_lb, base, effort, creator)
         lb = lb_raw if isinstance(lb_raw, dict) else {}
-        lb_shared = lb_fallback and numeric(lb.get("agentic")) is not None
+        lb_effort = lb.get("effort")
+        lb_shared = lb_fallback and numeric(lb.get("agentic")) is not None and effort != lb_effort
         da_raw, da_fallback = _lookup_shared(designarena, canonical_da, base, effort, creator)
         threed = numeric(da_raw)
         threed_shared = da_fallback and threed is not None
@@ -411,6 +419,8 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None,
             context=int(context) if context is not None else None,
             agentic=numeric(lb.get("agentic")),
             lb_shared=lb_shared,
+            lb_effort=lb_effort,
+            fcode=numeric((m.get("scores") or {}).get(fcode_key)),
             threed=threed,
             threed_shared=threed_shared,
             no_halluc=numeric((m.get("scores") or {}).get("omniscience-non-hallucination")),
@@ -564,13 +574,14 @@ def matches_release(m: Model, released: str) -> bool:
 def select(models: list[Model], maker: str = "all", top: int = 20, min_score: float = 0,
            pattern: str | None = None, sort: str = "cost", reverse: bool = False,
            min_terminal: float = 0, min_agentic: float = 0, min_3d: float = 0,
-           min_no_halluc: float = 0, released: str = "all") -> list[Model]:
+           min_no_halluc: float = 0, min_fcode: float = 0, released: str = "all") -> list[Model]:
     """제조사·검색어로 거른 뒤 점수 상위 top개를 골라 sort 기준으로 나열한다."""
     rx = re.compile(pattern, re.IGNORECASE) if pattern else None
     rows = [
         m for m in models
         if m.score >= min_score and matches_maker(m, maker) and matches_release(m, released)
         and meets(m, None if m.tb is None else m.tb * 100, min_terminal)
+        and meets(m, None if m.fcode is None else m.fcode * 100, min_fcode)
         and meets(m, m.agentic, min_agentic)
         and meets(m, m.threed, min_3d)
         and meets(m, None if m.no_halluc is None else m.no_halluc * 100, min_no_halluc)
@@ -596,7 +607,8 @@ def cells(m: Model) -> dict[str, str]:
         "time": fmt(m.time, ".0f", "s"),
         "score": fmt(m.score, ".1f"),
         "tb": fmt(None if m.tb is None else m.tb * 100, ".1f"),
-        "agentic": fmt(m.agentic, ".1f"),
+        "fcode": fmt(None if m.fcode is None else m.fcode * 100, ".1f"),
+        "agentic": fmt(m.agentic, ".1f", prefix=f"{m.lb_effort} " if m.lb_shared and m.lb_effort else ""),
         "threed": fmt(m.threed, ".0f"),
         "no_halluc": fmt(None if m.no_halluc is None else m.no_halluc * 100, ".0f"),
     }

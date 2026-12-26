@@ -8,13 +8,14 @@
 | Time | 총 응답 시간 (요청 1회 중앙값) | Artificial Analysis |
 | Intelligence | Intelligence Index | Artificial Analysis |
 | Terminal | Terminal-Bench — 터미널 에이전트 코딩. 가장 많은 모델이 가진 버전 하나를 자동 선택 (2026-12 기준 4.1) | Artificial Analysis |
-| Agentic | Agentic Coding (JS/TS/Python 저장소 작업) 평균 | LiveBench |
+| FrontierCode (표에서는 FrCode) | 실제 저장소에서 여러 파일을 고친 결과를 관리자가 받아들일 만한 비율(%). effort마다 따로 잰 값이라 medium과 high를 비교할 때 쓴다. 버전은 Terminal과 같은 방식으로 하나만 고른다 (2026-12 기준 2.0) | Artificial Analysis |
+| Agentic | 여러 단계 코딩 작업(Long Agentic) 평균. 모델마다 effort 하나로만 재므로, 다른 effort 행에는 잰 effort를 작게 붙인다(예: `max 80`). 그 행의 실력이 아니라 참고값이다 | LiveBench |
 | No-Halluc (표에서는 No-Hal) | 답을 모를 때 지어내지 않고 모른다고 한 비율. 높을수록 좋다 | Artificial Analysis |
 | 3D | 두 모델의 3D 장면을 보고 고르는 블라인드 투표 점수 | DesignArena |
 
 색: 선택한 행만 보라색 배경·테두리로 채운다. 굵은 초록은 열 최고 값 · 연두 상위 30% · 회색 하위 30%. 모델명은 계열마다 다른 색: Claude는 따뜻한 색(Opus 주황 · Sonnet 노랑 · Fable 분홍 · Haiku 베이지), OpenAI는 초록 계통, Google은 파랑 계통. 이전 세대는 같은 색을 흐리게 표시한다. 숫자는 별표 없이 오른쪽으로 정렬한다.
 수치는 소수 첫째 자리로 표시한다. 필터·단일 정렬·우위 판정은 원본 값, 정렬 Multi의 동률 판정은 표시값을 사용한다.
-기본 최소 Intel는 40이며, Intelli 열 제목의 깔때기 버튼이나 `--min`으로 바꿀 수 있다. 다른 점수의 최소 조건도 각 열 제목의 깔때기 버튼에서 고른다. Term 열과 `--min-terminal`은 최소 Terminal 백분율이며 기본값은 제한 없음이다. Agentic과 `--min-agentic`도 기본값은 제한 없음이다. 세 조건은 AND로 적용한다.
+기본 최소 Intel는 40이며, Intelli 열 제목의 깔때기 버튼이나 `--min`으로 바꿀 수 있다. 다른 점수의 최소 조건도 각 열 제목의 깔때기 버튼에서 고른다. Term 열과 `--min-terminal`은 최소 Terminal 백분율이며 기본값은 제한 없음이다. FrontierCode(`--min-fcode`)와 Agentic(`--min-agentic`)도 기본값은 제한 없음이다. 모든 조건은 AND로 적용한다.
 LiveBench에 모델명과 추론 강도가 일치하는 값이 없으면 Agentic 칸이 `–`로 나온다. 출시 6개월(180일) 이내 모델은 점수가 아직 없어도 최소 조건에 걸리지 않고 `–`로 표시되며, 점수가 올라오면 기준을 적용한다.
 
 ## 실행
@@ -44,7 +45,7 @@ ai-analysis --markdown --sort agentic     # 마크다운 표 출력
 | 기본 표 높이 | 20개 행을 내부 세로 스크롤 없이 표시. Top 30 / 40 / 50에서는 표 내부 스크롤 사용 |
 | Released | 출시 시기. Latest(기본)는 브랜드별 최신 두 버전만 표시(예: GPT 6.3·6.2는 남고 6.1·6은 숨김), Claude Opus는 따로 세어 다른 Claude 새 버전에 밀려 숨지 않는다. + Prev는 여기에 바로 앞 세대(예: Opus 5.6의 5.5)를 더해 비교할 때 쓴다. 리더보드에서 내려간 모델은 마지막으로 기록한 값이며 상세에 기록일이 나온다. 6·12 mo는 최근 N개월(30일 단위) 출시, All은 전부. 숨긴 수는 오른쪽에 표시. CLI는 `--released` |
 | 검색창 | 모델명 검색(정규식, 예: `opus\|sol`) |
-| 열 제목의 깔때기 버튼 | 그 열의 조건 선택. 깔때기뿐 아니라 이름을 뺀 나머지 칸 전체가 눌린다(보라색). Intelligence·Terminal은 Any · 40 · 45 · 50 · 55 · 60, Agentic은 Any · 50 · 60 · 70 · 75 · 80. Any는 해당 제한만 해제 |
+| 열 제목의 깔때기 버튼 | 그 열의 조건 선택. 깔때기뿐 아니라 이름을 뺀 나머지 칸 전체가 눌린다(보라색). Intelligence·Terminal은 Any · 40 · 45 · 50 · 55 · 60, FrontierCode는 Any · 30 · 35 · 40 · 45 · 50, Agentic은 Any · 70 · 75 · 80. Any는 해당 제한만 해제 |
 | Filters n × | 열 제목에서 건 조건의 수. 누르면 모든 열의 조건(Effort·Cost·Time·점수)을 해제. 걸린 조건이 없으면 비활성화. 제조사·검색·Top·정렬·즐겨찾기·VS 선택은 유지 |
 | Fav 체크 칸 | 즐겨찾기 지정·해제. 체크한 행은 금색 별·왼쪽 모델 색 표시선·굵은 모델명으로 강조. 브라우저에 자동 저장되며 새로고침·다음 실행·VS Clear 후에도 유지. Reset은 마지막 Save의 즐겨찾기로 복원 |
 | Columns | 표 바로 위 버튼. 지표 열 표시·숨김과 순서 변경. 열 제목의 깔때기 메뉴에 있는 Hide column으로도 숨긴다 |

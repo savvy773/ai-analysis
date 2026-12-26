@@ -38,10 +38,12 @@ class WebBuildTest(unittest.TestCase):
         payload = json.loads(match.group(1))
         self.assertEqual(len(payload["models"]), 2)
         self.assertEqual(list(payload["makers"].keys()), ["all", "google", "claude", "openai", "other"])
-        self.assertEqual([m["key"] for m in payload["metrics"]], ["cost", "time", "score", "tb", "agentic", "no_halluc", "threed"])
+        self.assertEqual([m["key"] for m in payload["metrics"]], ["cost", "time", "score", "tb", "fcode", "agentic", "no_halluc", "threed"])
         self.assertTrue(payload["has3d"])
         self.assertIn('col: "threed", key: "threedMin"', html)
         self.assertIn('col: "no_halluc", key: "noHallucMin"', html)
+        self.assertIn('col: "fcode", key: "fcodeMin"', html)
+        self.assertIn("measuredTag", html)  # an Agentic score says which effort it was measured at
         self.assertIn("cols-trigger", html)
         self.assertIn("cols-popover", html)
         self.assertIn("hiddenCols", html)

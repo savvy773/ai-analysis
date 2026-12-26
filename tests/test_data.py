@@ -202,6 +202,18 @@ class SourceNumbersTest(unittest.TestCase):
         models = d.to_models(raw, lb)
         self.assertEqual([(m.agentic, m.lb_shared) for m in models], [(80.0, True), (85.0, False), (60.0, False)])
 
+    def test_shared_agentic_score_names_the_effort_it_was_measured_at(self):
+        raw = [{"slug": e, "shortName": f"Model A ({e})", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2} for e in ("high", "max")]
+        models = d.to_models(raw, {"model-a|None": {"agentic": 80.0, "effort": "max"}})
+        self.assertEqual([(m.agentic, m.lb_shared, m.lb_effort) for m in models], [(80.0, True, "max"), (80.0, False, "max")])
+
+    def test_frontiercode_uses_one_version_and_filters(self):
+        raw = [{"slug": s, "shortName": s, "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2, "scores": scores}
+               for s, scores in (("a", {"frontiercode-2-0": 0.53}), ("b", {"frontiercode-2-0": 0.31}), ("c", {"frontiercode": 0.6}))]
+        models = d.to_models(raw)
+        self.assertEqual([m.fcode for m in models], [0.53, 0.31, None])
+        self.assertEqual([m.name for m in d.select(models, min_fcode=40)], ["a"])
+
     def test_release_date_keeps_newer_lower_numbered_line_in_latest(self):
         raw = [
             {"slug": "a", "shortName": "Claude Sonnet 5.5", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2, "releaseDate": "2026-09-22"},
@@ -238,7 +250,7 @@ class SourceNumbersTest(unittest.TestCase):
 
     def test_fetch_livebench_skips_non_numeric_task_cells(self):
         index = '<script src="/static/js/main.abcdef01.js"></script>'
-        bundle = 'const releases = ["20261216"];'
+        bundle = 'const releases = ["20261216"];const info={"Model X":{displayName:"Model X",organization:"X",effort:"max",reasoner:!0},"Model Y":{displayName:"Model Y"}}'
         table = "model,task_a,task_b,code_a\nModel X,80.0,N/A,70.5\nModel Y,N/A,N/A,60.0\n"
         categories = '{"Long Agentic": ["task_a", "task_b"], "Coding": ["code_a"]}'
 
@@ -256,7 +268,7 @@ class SourceNumbersTest(unittest.TestCase):
         with patch.object(d, "fetch", side_effect=fake_fetch):
             scores, date = d.fetch_livebench()
         self.assertEqual(date, "2026-12-16")
-        self.assertEqual(scores["model-x|None"], {"agentic": 80.0})
+        self.assertEqual(scores["model-x|None"], {"agentic": 80.0, "effort": "max"})
         self.assertEqual(scores["model-y|None"], {"agentic": None})
 
     def test_parse_designarena_and_3d_filter_and_shared_matching(self):
