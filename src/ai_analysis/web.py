@@ -1159,7 +1159,10 @@ function renderDetail(m) {
 
 function renderComparison() {
   const mains = mainModelIndices();
-  const models = state.compare.map((i) => D.models[i]).filter(Boolean);
+  // Models keep the order they were picked in; efforts of one model stand together, low to max.
+  const picked = state.compare.map((i) => D.models[i]).filter(Boolean);
+  const line = (m) => picked.findIndex((p) => p.creator === m.creator && splitModelName(p.name).base === splitModelName(m.name).base);
+  const models = [...picked].sort((a, b) => line(a) - line(b) || (effortValue(a) ?? -1) - (effortValue(b) ?? -1));
   const container = $("vs-result");
   container.replaceChildren();
   const compareMainsBtn = $("compare-mains");
