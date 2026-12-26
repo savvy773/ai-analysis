@@ -20,7 +20,7 @@ def build(models: list[d.Model], fetched_at: datetime, lb_date: str | None, view
         "named": sorted(d.NAMED_CREATORS),
         "newDays": d.NEW_MODEL_DAYS,
         "colors": st.MAKER_COLOR,
-        "metrics": [{"head": h, "key": k, "high": d.SORTS[k][1], "help": st.METRIC_HELP[k]} for h, k in st.METRICS],
+        "metrics": [{"head": h, "key": k, "high": d.SORTS[k][1], "help": st.METRIC_HELP[k], "optional": k in st.OPTIONAL} for h, k in st.METRICS],
         "fetched": fetched_at.astimezone().strftime("%y%m%d %H:%M"),
         "lbDate": lb_date,
         "has3d": any(m.threed is not None for m in models),
@@ -303,7 +303,8 @@ input { flex: 1; min-width: 160px; }
 .leaderboard th[data-k="score"] { width: 70px; }
 .leaderboard th[data-k="tb"] { width: 64px; }
 .leaderboard th[data-k="fcode"] { width: 72px; }
-.leaderboard th[data-k="agentic"] { width: 78px; }
+.leaderboard th[data-k="agentic"] { width: 72px; }
+.leaderboard th[data-k="autobench"] { width: 68px; }
 .leaderboard th[data-k="threed"] { width: 54px; }
 .leaderboard th[data-k="no_halluc"] { width: 76px; }
 .leaderboard th.fav-col, .leaderboard th.vs-col { width: 29px; }
@@ -467,6 +468,7 @@ td.best { color: var(--best); font-weight: 700; }
 td.best span { padding: 0; }
 td.good { color: var(--good); }
 td.poor, td.none { color: var(--poor); }
+.shared-mark { color: var(--muted); font-size: 10px; font-weight: 400; margin-right: 4px; }
 td.hi-1 { color: var(--hi-1-fg); font-weight: 500; }
 td.hi-2 { color: var(--hi-2-fg); font-weight: 550; }
 td.hi-3 { color: var(--hi-3-fg); font-weight: 600; }
@@ -476,7 +478,6 @@ td.best-muted { color: var(--text); font-weight: 600; }
 .hi-swatch { display: inline-block; width: 8px; height: 8px; border-radius: 2px; vertical-align: -1px; margin-left: 2px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 10px; color: var(--muted); font-size: 11px; margin-top: 6px; padding: 0 2px; }
 .legend b.best { color: var(--best); } .legend b.good { color: var(--good); } .legend b.poor { color: var(--poor); }
-.shared-mark { color: var(--muted); font-size: 10px; font-weight: 400; margin-right: 4px; }
 .detail { margin-top: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
   padding: 6px 10px; min-height: 62px; contain: layout style; display: flex; flex-direction: column; gap: 5px; }
 .detail .name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 20px; font-size: 13px; font-weight: 600; }
@@ -580,8 +581,11 @@ a { color: var(--accent); }
 <div id="col-filter-popover" class="col-filter-popover" role="dialog" aria-label="Column filter" hidden></div>
 <script>
 const D = /*DATA*/null;
-const state = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, fcodeMin: 0, agenticMin: 0, threedMin: 0, noHallucMin: 0, hiddenCols: [], colOrder: [], efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, ...D.view, compare: [], multi: false, sortKeys: [], costWeight: 60 };
+const state = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, fcodeMin: 0, agenticMin: 0, autobenchMin: 0, threedMin: 0, noHallucMin: 0, hiddenCols: [], colOrder: [], efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, ...D.view, compare: [], multi: false, sortKeys: [], costWeight: 60 };
 const ALL_METRIC_KEYS = D.metrics.map((m) => m.key);
+const DEFAULT_HIDDEN = D.metrics.filter((m) => m.optional).map((m) => m.key);
+state.hiddenCols = [...DEFAULT_HIDDEN];
+const customHidden = (cols) => cols.length !== DEFAULT_HIDDEN.length || cols.some((k) => !DEFAULT_HIDDEN.includes(k));
 function normalizeColOrder(order) {
   if (!Array.isArray(order) || !order.length) return [];
   const valid = [...new Set(order.filter((k) => ALL_METRIC_KEYS.includes(k)))];
@@ -607,7 +611,7 @@ const EFFORT_FILTER_KEYS = ["minimal", "low", "medium", "high", "xhigh", "max"];
 const COST_MAX_OPTIONS = [0, 0.5, 1, 2, 5, 10];
 const TIME_MAX_OPTIONS = [0, 60, 180, 300, 600, 1200];
 const EFFORT_META = { key: "effort", head: "Effort", high: true, help: "How long the model thinks, low to max.\nMore effort usually scores higher but costs more and takes longer." };
-const measuredTag = (key, m) => key === "agentic" && m.agentic != null && m.lb_shared && m.lb_effort ? m.lb_effort : "";
+const measuredAt = (key, m) => key === "agentic" && m.agentic != null && m.lb_shared && m.lb_effort ? m.lb_effort : "";
 const sortMeta = (k) => k === "effort" ? EFFORT_META : metric(k);
 function splitModelName(name) {
   const match = String(name ?? "").match(EFFORT_RX);
@@ -785,6 +789,7 @@ const MINIMUMS = [
   { col: "tb", key: "terminalMin", value: (m) => m.tb == null ? null : m.tb * 100, options: [0, 40, 45, 50, 55, 60] },
   { col: "fcode", key: "fcodeMin", value: (m) => m.fcode == null ? null : m.fcode * 100, options: [0, 30, 35, 40, 45, 50] },
   { col: "agentic", key: "agenticMin", value: (m) => m.agentic, options: [0, 70, 75, 80] },
+  { col: "autobench", key: "autobenchMin", value: (m) => m.autobench == null ? null : m.autobench * 100, options: [0, 50, 60, 70, 80, 90] },
   { col: "threed", key: "threedMin", value: (m) => m.threed, options: [0, 1200, 1300, 1400, 1500] },
   { col: "no_halluc", key: "noHallucMin", value: (m) => m.no_halluc == null ? null : m.no_halluc * 100, options: [0, 40, 50, 60, 70, 80] },
 ].map((f) => ({ ...f, available: D.models.some((m) => f.value(m) != null) }));
@@ -810,8 +815,10 @@ function restoreSettings(source, useExplicit = true) {
       if (Number.isFinite(saved.costWeight) && saved.costWeight >= 0 && saved.costWeight <= 100) state.costWeight = saved.costWeight;
       for (const { key } of MINIMUMS) if (Number.isFinite(saved[key])) state[key] = saved[key];
       if (Array.isArray(saved.hiddenCols)) {
-        const clean = [...new Set(saved.hiddenCols.filter((k) => ALL_METRIC_KEYS.includes(k)))];
-        state.hiddenCols = clean.length < ALL_METRIC_KEYS.length ? clean : [];
+        const known = Array.isArray(saved.knownCols) ? saved.knownCols : [];
+        const unseen = DEFAULT_HIDDEN.filter((k) => !known.includes(k));  // an optional column newer than the saved view stays hidden
+        const clean = [...new Set([...saved.hiddenCols, ...unseen].filter((k) => ALL_METRIC_KEYS.includes(k)))];
+        state.hiddenCols = clean.length < ALL_METRIC_KEYS.length ? clean : [...DEFAULT_HIDDEN];
       }
       if (Array.isArray(saved.colOrder)) state.colOrder = normalizeColOrder(saved.colOrder);
       if (Array.isArray(saved.efforts)) state.efforts = [...new Set(saved.efforts.filter((k) => EFFORT_FILTER_KEYS.includes(k)))];
@@ -842,8 +849,8 @@ function restoreSettings(source, useExplicit = true) {
 }
 function settingsSnapshot() {
   return { maker: state.maker, makers: state.makers, makerMulti: state.makerMulti, top: state.top, q: state.q,
-      min: state.min, terminalMin: state.terminalMin, fcodeMin: state.fcodeMin, agenticMin: state.agenticMin, threedMin: state.threedMin, noHallucMin: state.noHallucMin,
-      hiddenCols: state.hiddenCols, colOrder: state.colOrder, efforts: state.efforts, costMax: state.costMax, timeMax: state.timeMax,
+      min: state.min, terminalMin: state.terminalMin, fcodeMin: state.fcodeMin, agenticMin: state.agenticMin, autobenchMin: state.autobenchMin, threedMin: state.threedMin, noHallucMin: state.noHallucMin,
+      hiddenCols: state.hiddenCols, knownCols: ALL_METRIC_KEYS, colOrder: state.colOrder, efforts: state.efforts, costMax: state.costMax, timeMax: state.timeMax,
       released: state.released, sort: state.sort, desc: state.desc,
       multi: state.multi, sortKeys: state.sortKeys, costWeight: state.costWeight,
       compare: state.compare.map((i) => JSON.stringify([D.models[i].creator, D.models[i].name])) };
@@ -866,6 +873,7 @@ const fmt = {
   tb: (v) => String(Math.floor(v * 100)),
   fcode: (v) => String(Math.floor(v * 100)),
   agentic: (v) => String(Math.floor(v)),
+  autobench: (v) => String(Math.floor(v * 100)),
   threed: (v) => String(Math.round(v)),
   no_halluc: (v) => String(Math.floor(v * 100)),
 };
@@ -875,6 +883,7 @@ const fmtExact = {
   tb: (v) => (v * 100).toFixed(1),
   fcode: (v) => (v * 100).toFixed(1),
   agentic: (v) => v.toFixed(1),
+  autobench: (v) => (v * 100).toFixed(1),
   no_halluc: (v) => (v * 100).toFixed(1) + "%",
 };
 
@@ -919,7 +928,7 @@ function rows(list = matchingModels()) {
         if (value == null || !state.multi || key === "effort") return value;
         if (key === "cost") return Number(value.toFixed(value < 0.01 ? 3 : value < 0.1 ? 2 : 1));
         if (key === "time" || key === "threed") return Math.round(value);
-        return Math.floor(key === "tb" || key === "fcode" || key === "no_halluc" ? value * 100 : value);
+        return Math.floor(key === "tb" || ["fcode", "autobench", "no_halluc"].includes(key) ? value * 100 : value);
       };
       const av = sortValue(key === "effort" ? effortValue(a) : a[key]);
       const bv = sortValue(key === "effort" ? effortValue(b) : b[key]);
@@ -944,9 +953,9 @@ function tiers(list) {
   return out;
 }
 
-const GREEN_FLOOR = { score: 50, tb: 0.60, fcode: 0.45, agentic: 80, threed: 1400, no_halluc: 0.70 };
-const WHITE_FLOOR = { score: 40, tb: 0.50, fcode: 0.35, agentic: 70, threed: 1300, no_halluc: 0.50 };
-const GREEN_MIN_SPAN = { score: 10, tb: 0.08, fcode: 0.08, agentic: 3, threed: 150, no_halluc: 0.25 };
+const GREEN_FLOOR = { score: 50, tb: 0.60, fcode: 0.45, agentic: 80, autobench: 0.80, threed: 1400, no_halluc: 0.70 };
+const WHITE_FLOOR = { score: 40, tb: 0.50, fcode: 0.35, agentic: 70, autobench: 0.60, threed: 1300, no_halluc: 0.50 };
+const GREEN_MIN_SPAN = { score: 10, tb: 0.08, fcode: 0.08, agentic: 3, autobench: 0.08, threed: 150, no_halluc: 0.25 };
 const GREEN_CEIL = Object.fromEntries(Object.entries(GREEN_FLOOR).map(([k, floor]) => {
   const maxVal = Math.max(...D.models.map((m) => m[k]).filter((v) => v != null), floor);
   return [k, Math.max(floor + GREEN_MIN_SPAN[k], maxVal)];
@@ -1051,7 +1060,7 @@ function render() {
       if (sharedDa) tipParts.push("Model-level DesignArena 3D score (shared across effort levels)");
       const tip = tipParts.length ? ` title="${escapeHTML(tipParts.join(" · "))}"` : "";
       const styleAttr = st ? ` style="${st}"` : "";
-      return `<td class="${key} ${c}"${styleAttr}${tip}>${measuredTag(key, m) && `<span class="shared-mark">${measuredTag(key, m)}</span>`}${txt}</td>`;
+      return `<td class="${key} ${c}"${styleAttr}${tip}>${txt}</td>`;
     }).join("");
     const index = modelIndexes.get(m), isMain = isMainModel(m);
     const checked = state.compare.includes(index), favorited = favorites.has(modelId(m));
@@ -1209,8 +1218,8 @@ function renderComparison() {
         const pct = maxVal != null && maxVal > floor ? Math.max(10, Math.min(100, ((value - floor) / (maxVal - floor)) * 100)) : 100;
         const wrap = document.createElement("div"); wrap.className = "vs-cell";
         const valEl = document.createElement("span"); valEl.className = "vs-val"; valEl.textContent = text;
-        if (measuredTag(key, model)) {
-          const tag = document.createElement("span"); tag.className = "shared-mark"; tag.textContent = measuredTag(key, model); valEl.prepend(tag);
+        if (measuredAt(key, model)) {
+          const tag = document.createElement("span"); tag.className = "shared-mark"; tag.textContent = measuredAt(key, model); valEl.prepend(tag);
         }
         const track = document.createElement("span"); track.className = "vs-track"; track.setAttribute("aria-hidden", "true");
         const fill = document.createElement("span"); fill.className = "vs-fill"; fill.style.width = `${pct.toFixed(1)}%`;
@@ -1224,7 +1233,7 @@ function renderComparison() {
           if (values.filter((v) => v === value).length > 1) cell.title += " · Tie";
         }
       }
-      if (shared) cell.title += measuredTag(key, model) ? ` · Measured at ${model.lb_effort} only` : " · Model-level score (shared across efforts)";
+      if (shared) cell.title += measuredAt(key, model) ? ` · Measured at ${model.lb_effort} only` : " · Model-level score (shared across efforts)";
       if (key === "time" && value != null && fastest > 0 && value > fastest) {
         cell.title += ` · ${((value / fastest - 1) * 100).toFixed(1)}% slower than fastest`;
       }
@@ -1245,7 +1254,7 @@ function recommended(models) {
     .sort((a, b) => b.value - a.value || a.model.cost - b.model.cost || a.model.time - b.model.time);
 }
 
-const shortHead = { score: "Intelli", tb: "Term", fcode: "FrCode", agentic: "Agent", no_halluc: "No-Hal" };
+const shortHead = { score: "Intelli", tb: "Term", fcode: "FrCode", agentic: "Agent", autobench: "AutoB", no_halluc: "No-Hal" };
 let recommendationCache;
 function renderRecommendations(models = matchingModels()) {
   // Cost and time decide the ranking, so they always show; the other columns follow the table above.
@@ -1297,11 +1306,8 @@ function renderRecommendations(models = matchingModels()) {
         const isValue = column === metrics.length + 3;
         if (isValue) cell.innerHTML = `<div class="value-cell"><span class="vs-track"><span class="vs-fill" style="width:${value / ranked[0].value * 100}%"></span></span><b>${text}</b></div>`;
         else cell.textContent = text;
-        const tagText = measuredTag(metrics[column - 3]?.key, model);
-        if (tagText) {
-          const tag = document.createElement("span"); tag.className = "shared-mark"; tag.textContent = tagText; cell.prepend(tag);
-          cell.title = `Measured at ${tagText} only`;
-        }
+        const at = measuredAt(metrics[column - 3]?.key, model);
+        if (at) cell.title = `Measured at ${at} only`;
         if (isValue && value === ranked[0].value) cell.className = "winner";
       }
     }
@@ -1393,7 +1399,7 @@ function openColFilter(col, anchor) {
   activeFilterCol = col;
   filterPopover.replaceChildren();
   const head = document.createElement("div"); head.className = "col-filter-head";
-  const titles = { model: "Filter Model", effort: "Filter Effort", cost: "Max Cost", time: "Max Time", score: "Min Intelli", tb: "Min Term", fcode: "Min FrontierCode", agentic: "Min Agentic", threed: "Min 3D", no_halluc: "Min No-Halluc" };
+  const titles = { model: "Filter Model", effort: "Filter Effort", cost: "Max Cost", time: "Max Time", score: "Min Intelli", tb: "Min Term", fcode: "Min FrontierCode", agentic: "Min Agentic", autobench: "Min AutomationBench", threed: "Min 3D", no_halluc: "Min No-Halluc" };
   const title = document.createElement("span"); title.textContent = titles[col] || "Filter";
   const clear = document.createElement("button"); clear.type = "button"; clear.className = "col-filter-clear"; clear.textContent = "Clear";
   head.append(title, clear);
@@ -1573,7 +1579,7 @@ $("clear-filters").addEventListener("click", () => {
 });
 const PRESETS_KEY = "ai-analysis.presets.v1";
 const BUILTIN_PRESETS = [];
-const DEFAULT_STATE = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, fcodeMin: 0, agenticMin: 0, threedMin: 0, noHallucMin: 0, hiddenCols: [], colOrder: [], efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 };
+const DEFAULT_STATE = { maker: "all", makers: [], makerMulti: false, top: 20, q: "", min: 40, terminalMin: 0, fcodeMin: 0, agenticMin: 0, autobenchMin: 0, threedMin: 0, noHallucMin: 0, hiddenCols: [], colOrder: [], efforts: [], costMax: 0, timeMax: 0, released: "latest", sort: "cost", desc: false, sel: null, compare: [], multi: false, sortKeys: [{ key: "cost", desc: false }], costWeight: 60 };
 function loadPresets() {
   try {
     const raw = JSON.parse(localStorage.getItem(PRESETS_KEY));
@@ -1599,9 +1605,10 @@ function presetSummary(p) {
   if (s.terminalMin > 0) parts.push(`Term≥${s.terminalMin}`);
   if (s.fcodeMin > 0) parts.push(`FrCode≥${s.fcodeMin}`);
   if (s.agenticMin > 0) parts.push(`Agent≥${s.agenticMin}`);
+  if (s.autobenchMin > 0) parts.push(`AutoB≥${s.autobenchMin}`);
   if (s.threedMin > 0) parts.push(`3D≥${s.threedMin}`);
   if (s.noHallucMin > 0) parts.push(`No-Hal≥${s.noHallucMin}`);
-  if (Array.isArray(s.hiddenCols) && s.hiddenCols.length) parts.push(`Cols:${ALL_METRIC_KEYS.length - s.hiddenCols.length}/${ALL_METRIC_KEYS.length}`);
+  if (Array.isArray(s.hiddenCols) && customHidden(s.hiddenCols)) parts.push(`Cols:${ALL_METRIC_KEYS.length - s.hiddenCols.length}/${ALL_METRIC_KEYS.length}`);
   else if (Array.isArray(s.colOrder) && s.colOrder.length) parts.push("Cols:custom");
   if (s.costMax > 0) parts.push(`Cost≤$${s.costMax}`);
   if (s.timeMax > 0) parts.push(`Time≤${s.timeMax}s`);
@@ -1612,7 +1619,7 @@ function presetSummary(p) {
   return parts.length ? parts.join(" · ") : "Default view";
 }
 function applySnapshot(snapshotJson, favList = null) {
-  Object.assign(state, { ...DEFAULT_STATE, makers: [], hiddenCols: [], colOrder: [], efforts: [], compare: [], sortKeys: [{ key: "cost", desc: false }] });
+  Object.assign(state, { ...DEFAULT_STATE, makers: [], hiddenCols: [...DEFAULT_HIDDEN], colOrder: [], efforts: [], compare: [], sortKeys: [{ key: "cost", desc: false }] });
   closeColFilter();
   restoreSettings(snapshotJson, false);
   if (Array.isArray(favList)) {
@@ -1765,8 +1772,8 @@ function syncColVisibility() {
   clearFilters.textContent = filtered.length ? `Filters ${filtered.length} ×` : "Filters 0";
   clearFilters.title = filtered.length ? `Clear column filters: ${filtered.map((col) => sortMeta(col).head).join(", ")}` : "No column filters. Set them with the funnels in the table header.";
   const vis = ALL_METRIC_KEYS.length - state.hiddenCols.length;
-  colsTrigger.textContent = state.hiddenCols.length ? `Columns ${vis}/${ALL_METRIC_KEYS.length}` : "Columns";
-  colsTrigger.classList.toggle("has-hidden", state.hiddenCols.length > 0 || state.colOrder.length > 0);
+  colsTrigger.textContent = customHidden(state.hiddenCols) ? `Columns ${vis}/${ALL_METRIC_KEYS.length}` : "Columns";
+  colsTrigger.classList.toggle("has-hidden", customHidden(state.hiddenCols) || state.colOrder.length > 0);
 }
 function setColsOpen(open, returnFocus = false) {
   if (open) { closeColFilter(); setPresetsOpen(false); }
@@ -1790,8 +1797,8 @@ function renderColsPopover() {
   const head = document.createElement("div"); head.className = "hidden-head";
   const title = document.createElement("strong"); title.textContent = "Columns";
   const resetCols = document.createElement("button"); resetCols.type = "button"; resetCols.className = "quiet-button";
-  resetCols.textContent = "Reset"; resetCols.disabled = state.hiddenCols.length === 0 && state.colOrder.length === 0;
-  resetCols.addEventListener("click", () => { state.hiddenCols = []; state.colOrder = []; render(); renderColsPopover(); });
+  resetCols.textContent = "Reset"; resetCols.disabled = !customHidden(state.hiddenCols) && state.colOrder.length === 0;
+  resetCols.addEventListener("click", () => { state.hiddenCols = [...DEFAULT_HIDDEN]; state.colOrder = []; render(); renderColsPopover(); });
   head.append(title, resetCols);
   colsPopover.append(head);
   const wrap = document.createElement("div"); wrap.className = "col-filter-checks";

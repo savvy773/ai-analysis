@@ -43,6 +43,7 @@ SORTS = {
     "tb": ("tb", True),
     "fcode": ("fcode", True),
     "agentic": ("agentic", True),
+    "autobench": ("autobench", True),
     "threed": ("threed", True),
     "no_halluc": ("no_halluc", True),
 }
@@ -76,6 +77,7 @@ class Model:
     lb_shared: bool = False  # LiveBench 2.0 대표 점수가 effort별로 공유됨
     lb_effort: str | None = None  # LiveBench가 실제로 잰 effort
     fcode: float | None = None  # FrontierCode: 실제 저장소의 여러 파일 수정 (0..1)
+    autobench: float | None = None  # AutomationBench: 업무용 앱 자동화 (0..1)
     threed: float | None = None  # DesignArena 3D Elo
     threed_shared: bool = False  # DesignArena 3D 대표 점수가 effort별로 공유됨
     no_halluc: float | None = None  # AA Omniscience Non-Hallucination (0..1)
@@ -421,6 +423,7 @@ def to_models(raw: list[dict], livebench: dict[str, dict] | None = None,
             lb_shared=lb_shared,
             lb_effort=lb_effort,
             fcode=numeric((m.get("scores") or {}).get(fcode_key)),
+            autobench=numeric((m.get("scores") or {}).get("automationbench-aa")),
             threed=threed,
             threed_shared=threed_shared,
             no_halluc=numeric((m.get("scores") or {}).get("omniscience-non-hallucination")),
@@ -608,7 +611,8 @@ def cells(m: Model) -> dict[str, str]:
         "score": fmt(m.score, ".1f"),
         "tb": fmt(None if m.tb is None else m.tb * 100, ".1f"),
         "fcode": fmt(None if m.fcode is None else m.fcode * 100, ".1f"),
-        "agentic": fmt(m.agentic, ".1f", prefix=f"{m.lb_effort} " if m.lb_shared and m.lb_effort else ""),
+        "agentic": fmt(m.agentic, ".1f"),
+        "autobench": fmt(None if m.autobench is None else m.autobench * 100, ".1f"),
         "threed": fmt(m.threed, ".0f"),
         "no_halluc": fmt(None if m.no_halluc is None else m.no_halluc * 100, ".0f"),
     }

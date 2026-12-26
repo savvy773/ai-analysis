@@ -9,7 +9,8 @@
 | Intelligence | Intelligence Index | Artificial Analysis |
 | Terminal | Terminal-Bench — 터미널 에이전트 코딩. 가장 많은 모델이 가진 버전 하나를 자동 선택 (2026-12 기준 4.1) | Artificial Analysis |
 | FrontierCode (표에서는 FrCode) | 실제 저장소에서 여러 파일을 고친 결과를 관리자가 받아들일 만한 비율(%). effort마다 따로 잰 값이라 medium과 high를 비교할 때 쓴다. 버전은 Terminal과 같은 방식으로 하나만 고른다 (2026-12 기준 2.0) | Artificial Analysis |
-| Agentic | 여러 단계 코딩 작업(Long Agentic) 평균. 모델마다 effort 하나로만 재므로, 다른 effort 행에는 잰 effort를 작게 붙인다(예: `max 80`). 그 행의 실력이 아니라 참고값이다 | LiveBench |
+| Agentic | 여러 단계 코딩 작업(Long Agentic) 평균. 모델마다 effort 하나로만 재므로, 다른 effort 행의 점수에 마우스를 올리면 실제로 잰 effort가 나오고, 아래 Compare 표에는 `max 80`처럼 함께 적는다. 그 행의 실력이 아니라 참고값이다 | LiveBench |
+| AutomationBench (표에서는 AutoB) | 업무용 앱을 규칙대로 다뤄 일을 끝낸 비율(%). 코딩 시험은 아니며 effort마다 따로 잰 값이다. 처음에는 숨겨져 있고 Columns에서 켠다. 터미널 표에는 나오지 않는다 | Artificial Analysis |
 | No-Halluc (표에서는 No-Hal) | 답을 모를 때 지어내지 않고 모른다고 한 비율. 높을수록 좋다 | Artificial Analysis |
 | 3D | 두 모델의 3D 장면을 보고 고르는 블라인드 투표 점수 | DesignArena |
 

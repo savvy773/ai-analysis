@@ -23,7 +23,7 @@ def render_markdown(rows: list[d.Model]) -> str:
     lines = ["| " + " | ".join(st.HEAD) + " |", "|" + "---|" * len(st.HEAD)]
     for i, m in enumerate(rows, 1):
         v = d.cells(m)
-        lines.append("| " + " | ".join([str(i), m.name, *(v[k] for _, k in st.METRICS)]) + " |")
+        lines.append("| " + " | ".join([str(i), m.name, *(v[k] for _, k in st.TABLE_METRICS)]) + " |")
     return "\n".join(lines)
 
 
@@ -36,7 +36,7 @@ def render_table(rows: list[d.Model], title: str) -> Table:
         v = d.cells(m)
         color = st.MAKER_COLOR.get(m.creator)
         row = [f"[{st.MISSING}]{i}[/]", f"[{color}]{m.name}[/]" if color else m.name]
-        for _, k in st.METRICS:
+        for _, k in st.TABLE_METRICS:
             style, is_best = st.cell_style(k, m.get(k), tier)
             if k == "cost" and not is_best:
                 style = f"bold {style}".strip()

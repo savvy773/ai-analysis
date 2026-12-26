@@ -12,7 +12,7 @@ Compare AI models by cost, response time, and coding performance in a local brow
 - Use **Save** to store current settings and favorites as defaults. **Reset** restores those defaults and clears comparison selections. Both buttons provide visual feedback and a confirmation message.
 - Explore five recommendations based on relative cost and response time. The default weights are 60% cost and 40% time; adjust them with the slider. The time ratio is raised to the power of 1.5 to penalize slower models. These recommendations measure cost and time within your filters, rather than overall model quality.
 
-LiveBench measures each model at one effort level; on the other rows a small tag shows which one (for example `max 80`). Missing scores are shown as a dash. Use **Columns** to show, hide, and reorder the metrics.
+LiveBench measures each model at one effort level; hover a score on the other rows to see which one. Missing scores are shown as a dash. Use **Columns** to show, hide, and reorder the metrics.
 
 ## Quick start
 

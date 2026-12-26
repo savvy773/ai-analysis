@@ -2,7 +2,10 @@
 from . import data as d
 
 # (헤더, 값 키) — 왼쪽일수록 중요
-METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("FrontierCode", "fcode"), ("Agentic", "agentic"), ("No-Halluc", "no_halluc"), ("3D", "threed")]
+METRICS = [("Cost", "cost"), ("Time", "time"), ("Intelligence", "score"), ("Terminal", "tb"), ("FrontierCode", "fcode"), ("Agentic", "agentic"), ("AutomationBench", "autobench"), ("No-Halluc", "no_halluc"), ("3D", "threed")]
+# 처음에는 숨기는 열: 리포트의 Columns에서 켠다. 터미널 표에는 넣지 않는다
+OPTIONAL = {"autobench"}
+TABLE_METRICS = [(h, k) for h, k in METRICS if k not in OPTIONAL]
 # 헤더 설명: 어느 쪽이 좋은지 → 무엇을 재는지 → 출처
 METRIC_HELP = {
     "cost": (
@@ -33,7 +36,12 @@ METRIC_HELP = {
     "agentic": (
         "Higher is better.\n"
         "How well it handles multi-step coding work.\n"
-        "Source: LiveBench · green from 80 · one score per model; the small tag is the effort it was measured at"
+        "Source: LiveBench · green from 80 · one score per model; hover a score to see the effort it was measured at"
+    ),
+    "autobench": (
+        "Higher is better.\n"
+        "How much of a job it finishes in simulated business apps without breaking the rules (%). Not a coding test.\n"
+        "Source: AutomationBench, run by Artificial Analysis · green from 80"
     ),
     "threed": (
         "Higher is better.\n"
@@ -46,7 +54,7 @@ METRIC_HELP = {
         "Source: Artificial Analysis · green from 70"
     ),
 }
-HEAD = ["#", "Model", *(h for h, _ in METRICS)]
+HEAD = ["#", "Model", *(h for h, _ in TABLE_METRICS)]
 
 # 어두운 배경에서 눈이 덜 피로한 톤
 MAKER_COLOR = {"Anthropic": "#d29a80", "OpenAI": "#78b99e", "Google": "#8caad9"}

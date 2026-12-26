@@ -214,6 +214,11 @@ class SourceNumbersTest(unittest.TestCase):
         self.assertEqual([m.fcode for m in models], [0.53, 0.31, None])
         self.assertEqual([m.name for m in d.select(models, min_fcode=40)], ["a"])
 
+    def test_automationbench_is_read_per_effort(self):
+        raw = [{"slug": e, "shortName": f"A ({e})", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2,
+                "scores": {"automationbench-aa": v}} for e, v in (("low", 0.794), ("max", 0.918))]
+        self.assertEqual([d.cells(m)["autobench"] for m in d.to_models(raw)], ["79.4", "91.8"])
+
     def test_release_date_keeps_newer_lower_numbered_line_in_latest(self):
         raw = [
             {"slug": "a", "shortName": "Claude Sonnet 5.5", "intelligenceIndex": 50, "intelligenceIndexCostPerTask": 0.2, "releaseDate": "2026-09-22"},
