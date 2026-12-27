@@ -72,6 +72,8 @@ class WebBuildTest(unittest.TestCase):
         self.assertIn("data-hide", html)
         self.assertIn("data-main", html)
         self.assertIn("vs-track", html)
+        self.assertIn('id="vs-summary"', html)  # Compare says what the extra cost buys
+        self.assertIn("behind(value) < CLOSE", html)  # near-equal values are not painted best or last
         self.assertNotIn("links-trigger", html)
         for cls in ("effort-minimal", "effort-low", "effort-medium", "effort-high", "effort-xhigh", "effort-max",
                     "hi-1", "hi-2", "hi-3", "hi-4", "contain: layout style", "min-height: 38px",

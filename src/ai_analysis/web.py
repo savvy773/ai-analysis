@@ -379,6 +379,20 @@ input { flex: 1; min-width: 160px; }
 #vs-result th:not(:first-child), #vs-result td:not(:first-child) { width: 180px; text-align: right; }
 .vs-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .vs-val { line-height: 1.15; }
+.vs-delta { margin-right: 7px; font-size: 10.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.gain { color: #047857; --vs-bar: #059669; } .loss { color: #be123c; --vs-bar: #e11d48; } .close { color: var(--muted); --vs-bar: #94a3b8; }
+@media (prefers-color-scheme: dark) { .gain { color: #34d399; --vs-bar: #34d399; } .loss { color: #fda4af; --vs-bar: #fb7185; } .close { --vs-bar: #64748b; } }
+.base-tag { margin-left: 5px; padding: 1px 5px; border-radius: 4px; font-size: 9.5px; font-weight: 500; color: var(--muted); background: var(--chip); }
+#vs-summary { margin-bottom: 8px; overflow-x: auto; }
+#vs-summary table { width: 100%; min-width: 760px; table-layout: fixed; }
+#vs-summary th { height: 28px; padding: 3px 9px; font-size: 11px; text-align: left; text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+#vs-summary td { height: 38px; padding: 4px 9px; font-size: 12px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#vs-summary tbody tr { cursor: default; }
+#vs-summary th:first-child { width: 23%; } #vs-summary th:last-child { width: 29%; }
+.trade { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.trade b { flex: none; width: 46px; text-align: right; font-weight: 600; }
+.trade .vs-track { flex: 1; max-width: none; margin: 0; height: 5px; }
+.verdict b { display: block; font-size: 12px; line-height: 1.3; } .verdict small { display: block; font-size: 10.5px; line-height: 1.3; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
 .vs-track { width: 100%; max-width: 110px; margin-left: auto; height: 3px; border-radius: 999px; background: rgba(148, 163, 184, .16); overflow: hidden; }
 .vs-fill { display: block; height: 100%; border-radius: 999px; background: var(--vs-bar, var(--accent)); }
 @media (max-width: 600px) {
@@ -554,13 +568,14 @@ a { color: var(--accent); }
     <div class="compare-heading">
       <div class="comparison-meta">
         <h2 id="vs-title">Compare <span id="compare-count">0 / 4</span></h2>
-        <p class="sub">Green: best · Blue / gold: mid · Rose: last · Bar = value scale</p>
+        <p class="sub" id="vs-legend">Percent = difference from the cheapest pick · Gray: under 5%, about the same</p>
       </div>
       <div class="compare-actions">
         <button id="compare-mains" class="quiet-button" type="button" title="Compare all Main (M) models across providers.">VS Mains</button>
         <button id="clear-compare" class="quiet-button" type="button">Clear</button>
       </div>
     </div>
+    <div class="card" id="vs-summary" aria-live="polite" hidden></div>
     <div class="card" id="vs-result" aria-live="polite"></div>
   </section>
   <section class="recommendations" aria-labelledby="recommendations-title">
@@ -1157,6 +1172,55 @@ function renderDetail(m) {
     `</div>`;
 }
 
+// Differences under this share are noise to a person choosing a model: gray, never red or green.
+const CLOSE = 5;
+// Past this many percent of extra cost for each percent of score, a gain is no longer a bargain.
+const STEEP = 15;
+const change = (value, base) => value != null && base > 0 ? (value / base - 1) * 100 : null;
+const signed = (pct) => pct == null ? "–" : Math.round(pct) === 0 ? "0%" : `${pct > 0 ? "+" : "−"}${Math.abs(Math.round(pct))}%`;
+const changeTone = (pct, high) => pct == null || Math.abs(pct) < CLOSE ? "close" : (pct > 0) === high ? "gain" : "loss";
+const cheapest = (models) => models.reduce((best, m) => m.cost > 0 && !(best.cost <= m.cost) ? m : best, models[0]);
+
+// What a dearer pick gives (scores) against what it asks (cost, time), next to the cheapest one.
+function tradeOff(model, base) {
+  // An Elo has no zero, and a score measured at another effort says nothing about this one: both stay out of the average.
+  const scores = visibleMetrics().filter(({ key }) => !["cost", "time", "threed"].includes(key) && !measuredAt(key, model) && !measuredAt(key, base))
+    .map(({ head, key }) => ({ head, pct: change(model[key], base[key]) })).filter(({ pct }) => pct != null);
+  const score = scores.length ? scores.reduce((sum, { pct }) => sum + pct, 0) / scores.length : null;
+  return { scores, score, cost: change(model.cost, base.cost), time: change(model.time, base.time) };
+}
+function verdict({ score, cost, time }, base) {
+  const { base: name, effort } = splitModelName(base.name), keep = effort ? `${name} ${effort}` : name;
+  if (score == null) return { tone: "close", title: "No shared scores", note: "Compare cost and time only" };
+  if (score <= -CLOSE) return time <= -CLOSE
+    ? { tone: "close", title: "Faster, but weaker", note: `${keep} scores higher and costs no more` }
+    : { tone: "loss", title: "Not worth it", note: `${keep} scores higher and costs no more` };
+  if (score < CLOSE) {
+    if (time <= -CLOSE) return { tone: "gain", title: "Same level, faster", note: cost >= CLOSE ? "You pay for speed, not quality" : "Similar cost too" };
+    return cost >= CLOSE || time >= CLOSE
+      ? { tone: "loss", title: "Not worth it", note: `Same level: stay with ${keep}` }
+      : { tone: "close", title: "No real difference", note: "Either one is fine" };
+  }
+  if (!(cost >= CLOSE)) return { tone: "gain", title: "Clearly better", note: time >= CLOSE ? "Similar cost, but slower" : "Higher scores, similar cost" };
+  if (cost / score > STEEP) return { tone: "close", title: "Better, at a steep price", note: `+1% score costs +${(cost / score).toFixed(0)}%` };
+  return { tone: "gain", title: "Real step up", note: `+1% score costs +${(cost / score).toFixed(cost / score < 10 ? 1 : 0)}%` };
+}
+function renderTradeOffs(models, base) {
+  const box = $("vs-summary"), others = models.filter((m) => m !== base);
+  const rows = others.map((model) => ({ model, trade: tradeOff(model, base) }));
+  const scale = Math.max(1, ...rows.flatMap(({ trade }) => [trade.score, trade.cost, trade.time].map((v) => Math.abs(v ?? 0))));
+  const nameHTML = (m) => { const { base: name, effort } = splitModelName(m.name); return `${escapeHTML(name)} ${effortBadgeHTML(effort)}`; };
+  const bar = (pct, high, title) => `<td title="${escapeHTML(title)}"><div class="trade ${changeTone(pct, high)}"><b>${signed(pct)}</b><span class="vs-track" aria-hidden="true"><span class="vs-fill" style="width:${pct == null ? 0 : Math.max(1.5, Math.abs(pct) / scale * 100).toFixed(1)}%"></span></span></div></td>`;
+  box.innerHTML = `<table><thead><tr><th title="Every percent is measured against this one, the cheapest of your picks.">vs ${nameHTML(base)}</th><th title="Average difference of the scores shown below. Left out: 3D and scores measured at another effort.">You get: score</th><th>You pay: cost</th><th>You wait: time</th><th title="Under ${CLOSE}% counts as the same level.">Verdict</th></tr></thead><tbody>` +
+    rows.map(({ model, trade }) => {
+      const v = verdict(trade, base);
+      return `<tr><td title="${escapeHTML(model.name)}" style="color:${modelTone(model).color};font-weight:600">${nameHTML(model)}</td>` +
+        bar(trade.score, true, trade.scores.map(({ head, pct }) => `${head} ${signed(pct)}`).join(" · ") || "No shared scores") +
+        bar(trade.cost, false, `${fmt.cost(base.cost)} → ${fmt.cost(model.cost)}`) + bar(trade.time, false, `${fmt.time(base.time)} → ${fmt.time(model.time)}`) +
+        `<td class="verdict" title="${escapeHTML(`${v.title}. ${v.note}`)}"><b class="${v.tone}">${escapeHTML(v.title)}</b><small>${escapeHTML(v.note)}</small></td></tr>`;
+    }).join("") + "</tbody></table>";
+}
+
 function renderComparison() {
   const mains = mainModelIndices();
   // Models keep the order they were picked in; efforts of one model stand together, low to max.
@@ -1175,11 +1239,14 @@ function renderComparison() {
   renderClearFavorites();
   $("clear-compare").disabled = state.compare.length === 0;
   container.classList.toggle("is-empty", models.length < 2);
+  $("vs-summary").hidden = $("vs-legend").hidden = models.length < 2;
   if (models.length < 2) {
     const message = document.createElement("div"); message.className = "empty";
     message.textContent = models.length ? `${models[0].name} selected. Check another model.` : "Check 2 to 4 models in the VS column to compare.";
     container.append(message); return;
   }
+  const base = cheapest(models);
+  renderTradeOffs(models, base);
   const table = document.createElement("table");
   const header = table.createTHead().insertRow();
   const label = document.createElement("th"); label.textContent = "Metric"; header.append(label);
@@ -1191,6 +1258,10 @@ function renderComparison() {
     if (isMainModel(model)) {
       const tag = document.createElement("span"); tag.className = "main-badge"; tag.textContent = "M";
       tag.title = `${model.creator} Main model`;
+      th.append(tag);
+    }
+    if (model === base) {
+      const tag = document.createElement("span"); tag.className = "base-tag"; tag.textContent = "base";
       th.append(tag);
     }
     th.title = model.name;
@@ -1224,14 +1295,20 @@ function renderComparison() {
         if (measuredAt(key, model)) {
           const tag = document.createElement("span"); tag.className = "shared-mark"; tag.textContent = measuredAt(key, model); valEl.prepend(tag);
         }
+        const delta = model === base || key === "threed" || measuredAt(key, model) || measuredAt(key, base) ? null : change(value, base[key]);
+        if (delta != null) {
+          const tag = document.createElement("span"); tag.className = `vs-delta ${changeTone(delta, high)}`; tag.textContent = signed(delta); valEl.prepend(tag);
+        }
         const track = document.createElement("span"); track.className = "vs-track"; track.setAttribute("aria-hidden", "true");
         const fill = document.createElement("span"); fill.className = "vs-fill"; fill.style.width = `${pct.toFixed(1)}%`;
         track.append(fill); wrap.append(valEl, track); cell.append(wrap);
         if (ranked.length === 1) cell.title = values.length > 1 ? "Tie among available values" : "Only available value";
         else {
           const rank = ranked.indexOf(value), last = ranked.length - 1;
-          cell.className = rank === 0 ? "winner" : rank === last ? "rank-last" :
-            rank / last <= .5 ? "rank-middle-good" : "rank-middle-poor";
+          // Colour only where the gap is real: a row of near-equal values stays plain.
+          const best = ranked[0], behind = (v) => Math.abs(change(v, best) ?? 100);
+          cell.className = rank === 0 ? (behind(ranked[last]) < CLOSE ? "" : "winner") : behind(value) < CLOSE ? "" :
+            rank === last ? "rank-last" : rank / last <= .5 ? "rank-middle-good" : "rank-middle-poor";
           cell.title = `Rank ${rank + 1} of ${ranked.length}`;
           if (values.filter((v) => v === value).length > 1) cell.title += " · Tie";
         }
