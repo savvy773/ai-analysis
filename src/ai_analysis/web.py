@@ -352,14 +352,10 @@ input { flex: 1; min-width: 160px; }
 .effort-col .sort-button { padding: 0 1px 0 4px; }
 .sort-button:hover { color: var(--sort); background: color-mix(in srgb, var(--sort) 14%, transparent); }
 #q[aria-invalid="true"] { border-color: #e57373; }
-.rank-middle-good { color: #0369a1; --vs-bar: #0284c7; }
-.rank-middle-poor { color: #b45309; --vs-bar: #d97706; }
-.rank-last { color: #be123c; --vs-bar: #e11d48; }
-@media (prefers-color-scheme: dark) {
-  .rank-middle-good { color: #7dd3fc; --vs-bar: #38bdf8; }
-  .rank-middle-poor { color: #fcd34d; --vs-bar: #fbbf24; }
-  .rank-last { color: #fda4af; --vs-bar: #fb7185; }
-}
+/* One green for the whole Compare table: --s (0–100%) says how close a value is to the best of its row. */
+.grade { --ink: #047857; --bar: #059669; color: color-mix(in oklab, var(--ink) var(--s), var(--muted)); }
+.grade.top { background: rgba(16, 185, 129, .08); font-weight: 700; }
+@media (prefers-color-scheme: dark) { .grade { --ink: #34d399; --bar: #34d399; } }
 .winner { color: #047857; background: rgba(16, 185, 129, .08); --vs-bar: #059669; font-weight: 700; }
 @media (prefers-color-scheme: dark) {
   .winner { color: #34d399; background: rgba(16, 185, 129, .09); --vs-bar: #34d399; }
@@ -368,27 +364,34 @@ input { flex: 1; min-width: 160px; }
   border: 1px solid currentColor; border-radius: 4px; }
 #vs-result th { text-transform: none; letter-spacing: 0; white-space: nowrap; cursor: default; }
 #vs-result tbody tr { cursor: default; }
+/* Columns keep one width however many models are picked: two sit on the left instead of stretching across. */
+#vs-result:not(.is-empty) { width: fit-content; max-width: 100%; }
 #vs-result { overflow: auto; overflow-anchor: none; min-height: 0; contain: layout style; }
 #vs-result.is-empty { min-height: 38px; border-style: dashed; background: transparent; box-shadow: none; display: flex; align-items: center; justify-content: center; }
 #vs-result.is-empty .empty { padding: 6px 14px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
 #vs-result th { height: 28px; padding: 3px 9px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
 #vs-result td { height: 28px; padding: 3px 9px; line-height: 15px; font-size: 12px; }
-#vs-result th:first-child, #vs-result td:first-child { width: 96px; }
+#vs-result th:first-child, #vs-result td:first-child { width: 104px; }
 #vs-result td:first-child { color: var(--muted); font-size: 11px; font-weight: 500; }
+#vs-result .differs td:first-child { color: var(--text); font-weight: 700; }
+#vs-result td { --vs-bar: color-mix(in srgb, var(--muted) 55%, transparent); }
+#vs-result td.grade { --vs-bar: color-mix(in oklab, var(--bar) var(--s), color-mix(in srgb, var(--muted) 55%, transparent)); }
 .vs-dir { margin-left: 3px; font-size: 10px; opacity: .65; }
-#vs-result th:not(:first-child), #vs-result td:not(:first-child) { width: 180px; text-align: right; }
+#vs-result th:not(:first-child), #vs-result td:not(:first-child) { text-align: right; }
+#vs-result .vs-diff { width: 67px; padding-left: 4px; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#vs-result th.vs-diff { color: var(--muted); font-size: 11px; }
+#vs-result .differs .vs-diff.gain { background: color-mix(in srgb, #10b981 12%, transparent); } #vs-result .differs .vs-diff.loss { background: color-mix(in srgb, #f43f5e 11%, transparent); }
 .vs-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .vs-val { line-height: 1.15; }
-.vs-delta { margin-right: 7px; font-size: 10.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .gain { color: #047857; --vs-bar: #059669; } .loss { color: #be123c; --vs-bar: #e11d48; } .close { color: var(--muted); --vs-bar: #94a3b8; }
 @media (prefers-color-scheme: dark) { .gain { color: #34d399; --vs-bar: #34d399; } .loss { color: #fda4af; --vs-bar: #fb7185; } .close { --vs-bar: #64748b; } }
-.base-tag { margin-left: 5px; padding: 1px 5px; border-radius: 4px; font-size: 9.5px; font-weight: 500; color: var(--muted); background: var(--chip); }
 #vs-summary { margin-bottom: 8px; overflow-x: auto; }
-#vs-summary table { width: 100%; min-width: 760px; table-layout: fixed; }
+#vs-summary { width: fit-content; max-width: 100%; }
+#vs-summary table { width: 880px; table-layout: fixed; }
 #vs-summary th { height: 28px; padding: 3px 9px; font-size: 11px; text-align: left; text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; }
 #vs-summary td { height: 38px; padding: 4px 9px; font-size: 12px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #vs-summary tbody tr { cursor: default; }
-#vs-summary th:first-child { width: 23%; } #vs-summary th:last-child { width: 29%; }
+#vs-summary th:first-child { width: 225px; } #vs-summary th:last-child { width: 285px; }
 .trade { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
 .trade b { flex: none; width: 46px; text-align: right; font-weight: 600; }
 .trade .vs-track { flex: 1; max-width: none; margin: 0; height: 5px; }
@@ -568,7 +571,7 @@ a { color: var(--accent); }
     <div class="compare-heading">
       <div class="comparison-meta">
         <h2 id="vs-title">Compare <span id="compare-count">0 / 4</span></h2>
-        <p class="sub" id="vs-legend">Percent = difference from the cheapest pick · Gray: under 5%, about the same</p>
+        <p class="sub" id="vs-legend">Diff = against the cheapest pick · Stronger green = closer to the best · Bold = 5% apart or more</p>
       </div>
       <div class="compare-actions">
         <button id="compare-mains" class="quiet-button" type="button" title="Compare all Main (M) models across providers.">VS Mains</button>
@@ -1260,13 +1263,14 @@ function renderComparison() {
       tag.title = `${model.creator} Main model`;
       th.append(tag);
     }
-    if (model === base) {
-      const tag = document.createElement("span"); tag.className = "base-tag"; tag.textContent = "base";
-      th.append(tag);
-    }
     th.title = model.name;
     th.style.color = modelTone(model).color; header.append(th);
+    th.style.width = `${models.length < 4 ? 205 : 183}px`;
+    if (model === base) continue;
+    const diff = document.createElement("th"); diff.className = "vs-diff"; diff.textContent = "Diff"; diff.title = `${model.name} against ${base.name}`;
+    header.append(diff);
   }
+  table.style.width = `${[...header.cells].reduce((sum, th) => sum + (parseInt(th.style.width) || (th.className ? 67 : 104)), 0)}px`;
   const body = table.createTBody();
   for (const { head, key, high } of visibleMetrics()) {
     const row = body.insertRow(); const label = row.insertCell();
@@ -1280,6 +1284,9 @@ function renderComparison() {
     const floor = maxVal != null && high ? Math.max(0, maxVal - Math.max(spread * 1.8, maxVal * 0.60)) : 0;
     const displayVals = new Set(values.map((v) => fmt[key](v)));
     const useExact = Boolean(fmtExact[key]) && ranked.length > 1 && displayVals.size < ranked.length;
+    // The metric's name stands out only where the picks really differ, so the eye finds those rows first.
+    const spreadPct = ranked.length > 1 ? Math.abs(change(ranked.at(-1), ranked[0]) ?? 100) : 0;
+    row.className = spreadPct >= CLOSE ? "differs" : "";
     const fastest = key === "time" ? Math.min(...values) : null;
     for (const model of models) {
       const value = model[key], cell = row.insertCell();
@@ -1295,20 +1302,16 @@ function renderComparison() {
         if (measuredAt(key, model)) {
           const tag = document.createElement("span"); tag.className = "shared-mark"; tag.textContent = measuredAt(key, model); valEl.prepend(tag);
         }
-        const delta = model === base || key === "threed" || measuredAt(key, model) || measuredAt(key, base) ? null : change(value, base[key]);
-        if (delta != null) {
-          const tag = document.createElement("span"); tag.className = `vs-delta ${changeTone(delta, high)}`; tag.textContent = signed(delta); valEl.prepend(tag);
-        }
         const track = document.createElement("span"); track.className = "vs-track"; track.setAttribute("aria-hidden", "true");
         const fill = document.createElement("span"); fill.className = "vs-fill"; fill.style.width = `${pct.toFixed(1)}%`;
         track.append(fill); wrap.append(valEl, track); cell.append(wrap);
         if (ranked.length === 1) cell.title = values.length > 1 ? "Tie among available values" : "Only available value";
         else {
-          const rank = ranked.indexOf(value), last = ranked.length - 1;
-          // Colour only where the gap is real: a row of near-equal values stays plain.
-          const best = ranked[0], behind = (v) => Math.abs(change(v, best) ?? 100);
-          cell.className = rank === 0 ? (behind(ranked[last]) < CLOSE ? "" : "winner") : behind(value) < CLOSE ? "" :
-            rank === last ? "rank-last" : rank / last <= .5 ? "rank-middle-good" : "rank-middle-poor";
+          const rank = ranked.indexOf(value);
+          // Same green, weaker the further behind: one point is barely visible, a real gap is.
+          const gap = Math.abs(change(value, ranked[0]) ?? 100);
+          cell.className = rank === 0 && spreadPct >= CLOSE ? "grade top" : "grade";
+          cell.style.setProperty("--s", `${Math.round(100 * (1 - Math.min(1, gap / (high ? 25 : 100)) ** .7))}%`);
           cell.title = `Rank ${rank + 1} of ${ranked.length}`;
           if (values.filter((v) => v === value).length > 1) cell.title += " · Tie";
         }
@@ -1318,7 +1321,13 @@ function renderComparison() {
         cell.title += ` · ${((value / fastest - 1) * 100).toFixed(1)}% slower than fastest`;
       }
       if (value != null) cell.setAttribute("aria-label", `${text}, ${cell.title}`);
-
+      if (model === base) continue;
+      const elsewhere = measuredAt(key, model) || measuredAt(key, base);
+      const delta = key === "threed" || elsewhere ? null : change(value, base[key]);
+      const diff = row.insertCell();
+      diff.className = `vs-diff ${changeTone(delta, high)}`;
+      diff.textContent = delta == null ? "" : signed(delta);
+      diff.title = delta != null ? `Against ${base.name}` : elsewhere ? `Not compared: measured at ${elsewhere} only` : key === "threed" ? "Not compared: an Elo has no zero to take a percent of" : "No data to compare";
     }
   }
   container.append(table);
